@@ -25,7 +25,7 @@ import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { InputGroup } from "../form/input-group";
 import type { RequiredValidation } from "../form/validation";
 import { FIELD_STACK, INLINE_ACTION } from "../form/styles";
-import { clearLabel, dateMaxLabel, formatDateTime, dateMinLabel, dateUnavailableLabel, hasDsStrings, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, todayLabel } from "../i18n";
+import { clearLabel, dateMaxLabel, formatDateTime, dateMinLabel, dateUnavailableLabel, hasDsStrings, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, timeLabel, todayLabel } from "../i18n";
 import { POPOVER } from "../selection/listbox";
 import { Calendar, CalendarInPopoverContext, RangeCalendar, type DateMarker, type FirstDayOfWeek } from "./calendar";
 import { TimeField, fixedSegments, formValue, invalidProps, useDateValidation, type DateFieldProps } from "./fields";
@@ -44,7 +44,26 @@ function CalendarButton() {
   );
 }
 
-export type DatePickerProps = Omit<DateFieldProps, "granularity" | "hideYear" | "value"> & {
+type DatePickerCommon = Omit<DateFieldProps, "granularity" | "hideYear" | "value" | "defaultValue" | "onChange" | "minValue" | "maxValue" | "validate"> & {
+  isDateUnavailable?: (date: CalendarDate) => boolean;
+  unavailableReason?: (date: CalendarDate) => string | undefined;
+  getDateMarkers?: (date: CalendarDate) => DateMarker | undefined;
+  firstDayOfWeek?: FirstDayOfWeek;
+  /** "Today" in the calendar and the Today action: the location's zone; the device's by default. */
+  timeZone?: string;
+  /** Close the calendar once a day is picked (default; with `granularity="hour"` it stays open for the time). */
+  shouldCloseOnSelect?: boolean;
+};
+
+type DatePickerDate = {
+  /**
+   * `month`: a year and a month, for a report or history range. The field types month and year
+   * (as DateField `granularity="month"`), the value is that month's first day, and the popover is a grid of the
+   * twelve months under a year stepper, with "This month" and "Clear"; `minValue` and `maxValue` count by month.
+   * The day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`.
+   * `hour`: a date and a time (see below).
+   */
+  granularity?: "day" | "month";
   /**
    * A calendar date, no time zone; with `granularity="month"` the month's first day.
    *
@@ -54,27 +73,42 @@ export type DatePickerProps = Omit<DateFieldProps, "granularity" | "hideYear" | 
    * it empty, or at the value given.
    */
   value?: CalendarDate | null;
-  isDateUnavailable?: (date: CalendarDate) => boolean;
-  unavailableReason?: (date: CalendarDate) => string | undefined;
-  getDateMarkers?: (date: CalendarDate) => DateMarker | undefined;
-  firstDayOfWeek?: FirstDayOfWeek;
-  /** "Today" in the calendar and the Today action: the location's zone; the device's by default. */
-  timeZone?: string;
-  /** Close the calendar once a day is picked (default). */
-  shouldCloseOnSelect?: boolean;
-  /**
-   * `month`: a year and a month, for a report or history range. The field types month and year
-   * (as DateField `granularity="month"`), the value is that month's first day, and the popover is a grid of the
-   * twelve months under a year stepper, with "This month" and "Clear"; `minValue` and `maxValue` count by month.
-   * The day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`.
-   */
-  granularity?: "day" | "month";
+  defaultValue?: CalendarDate | null;
+  onChange?: (value: CalendarDate | null) => void;
+  minValue?: CalendarDate;
+  maxValue?: CalendarDate;
+  validate?: (value: CalendarDate | null) => string | string[] | true | null | undefined;
+  minuteStep?: never;
+  hourCycle?: never;
 };
+
+type DatePickerDateTime = {
+  /**
+   * `hour`: a date and a time, as DateRangePicker `granularity="hour"`. The field types the date, then hours and
+   * minutes; the popover has the calendar and a time field under it, and stays open when a day is picked so the
+   * time can follow. The value is a `CalendarDateTime` with no zone: the location's wall-clock time.
+   */
+  granularity: "hour";
+  /** A date and a time, no zone (the location's wall clock); typed in part, `null` as on the day picker. */
+  value?: CalendarDateTime | null;
+  defaultValue?: CalendarDateTime | null;
+  onChange?: (value: CalendarDateTime | null) => void;
+  minValue?: CalendarDate | CalendarDateTime;
+  maxValue?: CalendarDate | CalendarDateTime;
+  validate?: (value: CalendarDateTime | null) => string | string[] | true | null | undefined;
+  /** Arrow keys step the minutes by this much (15 or 30); typed minutes stay as typed. */
+  minuteStep?: number;
+  /** 24-hour in tr and me, 12-hour in en-US; from the locale unless set. */
+  hourCycle?: 12 | 24;
+};
+
+export type DatePickerProps = DatePickerCommon & (DatePickerDate | DatePickerDateTime);
 
 const MONTH_ONLY = fixedSegments("month");
 
 /** React Aria's bound format for a calendar date (numeric day, month, year), and a month's ("March 2026"). */
 const DAY_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" };
+const DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = { ...{ year: "numeric", month: "numeric", day: "numeric" }, hour: "numeric", minute: "2-digit", timeZone: "UTC" };
 const MONTH_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", timeZone: "UTC" };
 
 /**
@@ -91,9 +125,12 @@ function boundsErrors(
   bounds: { minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean },
   locale: string,
   month: boolean,
+  withTime = false,
 ): string[] | null {
   if (value == null || !hasDsStrings(locale)) return null;
-  const format = (date: DateValue) => formatDateTime(locale, month ? MONTH_FORMAT : DAY_FORMAT, date.toDate("UTC"));
+  // A bound with a time is written with it ("1.12.2026 09:00"); a date-only bound stays a date.
+  const format = (date: DateValue) =>
+    formatDateTime(locale, month ? MONTH_FORMAT : withTime && "hour" in date ? DATE_TIME_FORMAT : DAY_FORMAT, date.toDate("UTC"));
   const errors: string[] = [];
   if (bounds.minValue && value.compare(bounds.minValue) < 0) errors.push(dateMinLabel(locale, format(bounds.minValue), month));
   if (bounds.maxValue && value.compare(bounds.maxValue) > 0) errors.push(dateMaxLabel(locale, format(bounds.maxValue), month));
@@ -147,22 +184,54 @@ function PickerActions({ timeZone, month }: { timeZone?: string; month?: { minVa
   );
 }
 
+/** The time under the calendar for a date and time: React Aria's own time state, so a picked day keeps it. */
+function PickerTime({ timeZone, minuteStep, hourCycle }: { timeZone?: string; minuteStep?: number; hourCycle?: 12 | 24 }) {
+  const state = React.useContext(DatePickerStateContext);
+  const { locale } = useLocale();
+  if (!state) return null;
+  return (
+    <div data-slot="date-picker-time">
+      <TimeField
+        label={timeLabel(locale)}
+        value={state.timeValue ?? null}
+        timeZone={timeZone}
+        minuteStep={minuteStep}
+        hourCycle={hourCycle}
+        onChange={(time) => time && state.setTimeValue(time as TimeValue)}
+      />
+    </div>
+  );
+}
+
 /**
  * A DateField with a calendar popover: type when you know the date, pick when you are browsing. The label
  * names the field and the calendar button; picking fills the field and closes (unless
  * `shouldCloseOnSelect={false}`). For a period (a stay, a trip) use DateRangePicker; for a birth date, DateField. For a
- * year and a month (a history from–to filter), `granularity="month"`: a month grid instead of the days.
+ * year and a month (a history from–to filter), `granularity="month"`: a month grid instead of the days. For a date
+ * and a time (a meeting, a delivery slot), `granularity="hour"`: hours and minutes after the date, a time under the calendar.
  */
 export function DatePicker({
   label, description, errorMessage, isOptional, validate, onBlur, onChange, value, defaultValue,
-  isDateUnavailable, unavailableReason, getDateMarkers, firstDayOfWeek, timeZone, shouldCloseOnSelect = true, granularity = "day", requiredValidation, id, ...rest
+  isDateUnavailable, unavailableReason, getDateMarkers, firstDayOfWeek, timeZone, shouldCloseOnSelect: closeProp, granularity = "day",
+  minuteStep, hourCycle, requiredValidation, id, ...rest
 }: DatePickerProps) {
   const month = granularity === "month";
+  const withTime = granularity === "hour";
+  const shouldCloseOnSelect = closeProp ?? !withTime;
   const { locale } = useLocale();
-  const { timing, reporter, emptyError, value: held, reported } = useDateValidation<CalendarDate>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
+  const { timing, reporter, emptyError, value: held, reported } = useDateValidation<DateValue>({
+    validate: validate as ((value: DateValue | null) => string | string[] | true | null | undefined) | undefined,
+    value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur,
+    onChange: onChange as ((value: DateValue | null) => void) | undefined,
+  });
+  // The app's check sees a day: with a time, the calendar date the value falls on.
+  const dayUnavailable = isDateUnavailable && ((date: DateValue) => isDateUnavailable(toCalendarDate(date)));
   const invalid = invalidProps(emptyError, rest.isInvalid, errorMessage);
   // A month's value is its first day: a minimum later in its month still lets that month through.
-  const minValue = month && rest.minValue ? rest.minValue.set({ day: 1 }) : rest.minValue;
+  // Month mode only takes calendar dates (its props are the date branch).
+  const monthMin = rest.minValue as CalendarDate | undefined;
+  const monthMax = rest.maxValue as CalendarDate | undefined;
+  const minValue: DateValue | undefined = month && rest.minValue ? rest.minValue.set({ day: 1 }) : rest.minValue;
   const ownValidate = timing.validate as ((value: DateValue | null) => string | string[] | true | null | undefined) | undefined;
   const frame = React.useRef<HTMLDivElement>(null);
   // Picking in the calendar returns focus to the field (its first segment), not to the calendar button.
@@ -170,7 +239,7 @@ export function DatePicker({
   const picked = React.useRef(false);
   const open = React.useRef(false);
   return (
-    <AriaDatePicker<CalendarDate>
+    <AriaDatePicker<DateValue>
       onOpenChange={(isOpen) => {
         open.current = isOpen;
         if (isOpen) {
@@ -186,23 +255,25 @@ export function DatePicker({
       isInvalid={invalid.isInvalid}
       value={held}
       defaultValue={defaultValue}
-      granularity="day"
-      isDateUnavailable={isDateUnavailable as ((date: DateValue) => boolean) | undefined}
+      // "hour" means "with a time": hours and minutes, as on DateRangePicker (React Aria's "hour" would drop the minutes).
+      granularity={withTime ? "minute" : "day"}
+      hourCycle={hourCycle}
+      isDateUnavailable={dayUnavailable}
       firstDayOfWeek={firstDayOfWeek}
       shouldCloseOnSelect={shouldCloseOnSelect}
       validationBehavior={timing.validationBehavior}
       // The field's own check first (it wins over the built-in one, as in React Aria), then the bounds in the app's locale.
       validate={(next) => {
         const own = ownValidate?.(next);
-        return isError(own) ? own : boundsErrors(next, { minValue, maxValue: rest.maxValue, isDateUnavailable: isDateUnavailable as ((date: DateValue) => boolean) | undefined }, locale, month);
+        return isError(own) ? own : boundsErrors(next, { minValue, maxValue: rest.maxValue, isDateUnavailable: dayUnavailable }, locale, month, withTime);
       }}
       onBlur={timing.onBlur}
       onChange={(next) => {
         if (open.current) picked.current = true;
-        (timing.onChange as (value: CalendarDate | null) => void)(next);
+        (timing.onChange as (value: DateValue | null) => void)(next);
       }}
       data-slot="date-picker"
-      data-granularity={month ? "month" : undefined}
+      data-granularity={month ? "month" : withTime ? "hour" : undefined}
       className={FIELD_STACK}
     >
       {({ isInvalid, isDisabled }) => (
@@ -210,7 +281,7 @@ export function DatePicker({
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
           <div ref={frame} className="contents">
           <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
-            <Segments fixed={month ? MONTH_ONLY : undefined} onReport={reporter("date")} id={id} formValue={formValue(reported)} />
+            <Segments fixed={month ? MONTH_ONLY : undefined} minuteStep={minuteStep} onReport={reporter("date")} id={id} formValue={formValue(reported)} />
             <CalendarButton />
           </InputGroup>
           </div>
@@ -220,8 +291,8 @@ export function DatePicker({
             <Dialog data-slot="date-picker-dialog" className="flex flex-col gap-ds-100 outline-hidden">
               {month ? (
                 <>
-                  <MonthGrid minValue={rest.minValue} maxValue={rest.maxValue} timeZone={timeZone} shouldCloseOnSelect={shouldCloseOnSelect} />
-                  <PickerActions timeZone={timeZone} month={{ minValue: rest.minValue, maxValue: rest.maxValue }} />
+                  <MonthGrid minValue={monthMin} maxValue={monthMax} timeZone={timeZone} shouldCloseOnSelect={shouldCloseOnSelect} />
+                  <PickerActions timeZone={timeZone} month={{ minValue: monthMin, maxValue: monthMax }} />
                 </>
               ) : (
                 <>
@@ -234,6 +305,7 @@ export function DatePicker({
                       timeZone={timeZone}
                     />
                   </CalendarInPopoverContext.Provider>
+                  {withTime && <PickerTime timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle} />}
                   <PickerActions timeZone={timeZone} />
                 </>
               )}
@@ -267,6 +339,10 @@ export type DateRangePickerProps = {
   onChange?: (value: DateRangePickerValue | null) => void;
   /** `hour` adds start and end times. */
   granularity?: "day" | "hour";
+  /** With `hour`: arrow keys step the minutes by this much (15 or 30); typed minutes stay as typed. */
+  minuteStep?: number;
+  /** With `hour`: 24-hour in tr and me, 12-hour in en-US; from the locale unless set. */
+  hourCycle?: 12 | 24;
   /** Now plus the lead time. */
   minValue?: DateValue;
   maxValue?: DateValue;
@@ -375,15 +451,15 @@ function Duration({ footer, dayCount }: { footer?: React.ReactNode; dayCount: "e
 }
 
 /** Start and end times under the calendar when the range has hours. */
-function RangeTimes({ timeZone }: { timeZone?: string }) {
+function RangeTimes({ timeZone, minuteStep, hourCycle }: { timeZone?: string; minuteStep?: number; hourCycle?: 12 | 24 }) {
   const state = React.useContext(DateRangePickerStateContext);
   const { locale } = useLocale();
   if (!state) return null;
   return (
     <div data-slot="date-range-times" className="grid grid-cols-2 gap-ds-200">
-      <TimeField label={rangeStartTimeLabel(locale)} value={state.timeRange?.start ?? null} timeZone={timeZone}
+      <TimeField label={rangeStartTimeLabel(locale)} value={state.timeRange?.start ?? null} timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle}
         onChange={(time) => time && state.setTime("start", time as TimeValue)} />
-      <TimeField label={rangeEndTimeLabel(locale)} value={state.timeRange?.end ?? null} timeZone={timeZone}
+      <TimeField label={rangeEndTimeLabel(locale)} value={state.timeRange?.end ?? null} timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle}
         onChange={(time) => time && state.setTime("end", time as TimeValue)} />
     </div>
   );
@@ -460,7 +536,7 @@ const OVERLINE = "text-heading-xxsmall text-ds-text-subtle group-data-[disabled]
 export function DateRangePicker({
   label, description, errorMessage, isOptional, granularity = "day", isDateUnavailable, unavailableReason, allowsNonContiguousRanges,
   startLabel, endLabel, firstDayOfWeek, timeZone, footer, validate, onBlur, onChange, value, defaultValue, requiredValidation, id,
-  presets, presetId, defaultPresetId = null, onPresetChange, dayCount = "elapsed", ...rest
+  presets, presetId, defaultPresetId = null, onPresetChange, dayCount = "elapsed", minuteStep, hourCycle, ...rest
 }: DateRangePickerProps) {
   const { locale } = useLocale();
   const wide = useWide();
@@ -491,6 +567,7 @@ export function DateRangePicker({
       defaultValue={defaultValue as Span<DateValue> | null | undefined}
       // "hour" means "with a time": the halves show hours and minutes (React Aria's "hour" would drop the minutes).
       granularity={granularity === "hour" ? "minute" : "day"}
+      hourCycle={hourCycle}
       isDateUnavailable={isDateUnavailable as ((date: DateValue) => boolean) | undefined}
       allowsNonContiguousRanges={allowsNonContiguousRanges}
       firstDayOfWeek={firstDayOfWeek}
@@ -508,12 +585,12 @@ export function DateRangePicker({
           <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
             <div data-slot="date-range-start" data-field-part className={HALF}>
               <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{startLabel ?? rangeStartLabel(locale)}</span>
-              <Segments slot="start" onReport={reporter("start")} id={id} formValue={formValue(reported?.start)} />
+              <Segments slot="start" minuteStep={minuteStep} onReport={reporter("start")} id={id} formValue={formValue(reported?.start)} />
             </div>
             <span aria-hidden data-slot="date-range-separator" className="w-px self-stretch bg-ds-border my-ds-100" />
             <div data-slot="date-range-end" data-field-part className={HALF}>
               <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{endLabel ?? rangeEndLabel(locale)}</span>
-              <Segments slot="end" onReport={reporter("end")} formValue={formValue(reported?.end)} />
+              <Segments slot="end" minuteStep={minuteStep} onReport={reporter("end")} formValue={formValue(reported?.end)} />
             </div>
             <CalendarButton />
           </InputGroup>
@@ -544,7 +621,7 @@ export function DateRangePicker({
                   timeZone={timeZone}
                 />
               </CalendarInPopoverContext.Provider>
-              {granularity === "hour" && <RangeTimes timeZone={timeZone} />}
+              {granularity === "hour" && <RangeTimes timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle} />}
               <Duration footer={footer} dayCount={dayCount} />
               </div>
             </Dialog>

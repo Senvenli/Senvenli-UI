@@ -90,7 +90,7 @@
             "month",
             "hour"
           ],
-          "description": "`month`: a year and a month, for a report or history range. The field types month and year\n(as DateField `granularity=\"month\"`), the value is that month's first day, and the popover is a grid of the\ntwelve months under a year stepper, with \"This month\" and \"Clear\"; `minValue` and `maxValue` count by month.\nThe day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`."
+          "description": "`month`: a year and a month, for a report or history range. The field types month and year\n(as DateField `granularity=\"month\"`), the value is that month's first day, and the popover is a grid of the\ntwelve months under a year stepper, with \"This month\" and \"Clear\"; `minValue` and `maxValue` count by month.\nThe day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`.\n`hour`: a date and a time (see below)."
         },
         "isRequired": {
           "type": "boolean"
@@ -106,12 +106,6 @@
   ],
   "props": {
     "DatePicker": [
-      {
-        "name": "defaultValue",
-        "type": "CalendarDate | DateRangePickerValue",
-        "required": false,
-        "origin": "own"
-      },
       {
         "name": "autoFocus",
         "type": "boolean",
@@ -134,12 +128,6 @@
       {
         "name": "onBlur",
         "type": "(event: FocusEvent<Element, Element>) => void",
-        "required": false,
-        "origin": "own"
-      },
-      {
-        "name": "onChange",
-        "type": "(value: CalendarDate | null) => void | (value: DateRangePickerValue | null) => void",
         "required": false,
         "origin": "own"
       },
@@ -235,32 +223,6 @@
         }
       },
       {
-        "name": "minValue",
-        "type": "CalendarDate | DateValue",
-        "required": false,
-        "origin": "own"
-      },
-      {
-        "name": "maxValue",
-        "type": "CalendarDate | DateValue",
-        "required": false,
-        "origin": "own"
-      },
-      {
-        "name": "validate",
-        "type": "(value: CalendarDate | null) => string | true | string[] | null | undefined | (value: Span<DateValue> | null) => string | true | string[] | null | undefined",
-        "required": false,
-        "origin": "own",
-        "description": "Your own check; return the message to show, or nothing when the date is fine."
-      },
-      {
-        "name": "value",
-        "type": "CalendarDate | DateRangePickerValue",
-        "required": false,
-        "origin": "own",
-        "description": "A calendar date, no time zone; with `granularity=\"month\"` the month's first day.\n\nWhile the user leaves a date typed in part or impossible (\"31.aa.2026\", \"31.11.2026\"), the field reports\n`onChange(null)` and keeps the typed parts on screen, so setting `null` changes nothing: the value already is null.\nTo clear the field (an app's own \"Temizle\" or form reset), give it a new `key` along with the value: React remounts\nit empty, or at the value given."
-      },
-      {
         "name": "isDateUnavailable",
         "type": "(date: CalendarDate) => boolean",
         "required": false,
@@ -311,17 +273,17 @@
         "type": "boolean",
         "required": false,
         "origin": "own",
-        "description": "Close the calendar once a day is picked (default).",
+        "description": "Close the calendar once a day is picked (default; with `granularity=\"hour\"` it stays open for the time).",
         "schema": {
           "type": "boolean"
         }
       },
       {
         "name": "granularity",
-        "type": "\"day\" | \"month\" | \"day\" | \"hour\"",
+        "type": "\"day\" | \"month\" | \"hour\" | \"day\" | \"hour\"",
         "required": false,
         "origin": "own",
-        "description": "`month`: a year and a month, for a report or history range. The field types month and year\n(as DateField `granularity=\"month\"`), the value is that month's first day, and the popover is a grid of the\ntwelve months under a year stepper, with \"This month\" and \"Clear\"; `minValue` and `maxValue` count by month.\nThe day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`.",
+        "description": "`month`: a year and a month, for a report or history range. The field types month and year\n(as DateField `granularity=\"month\"`), the value is that month's first day, and the popover is a grid of the\ntwelve months under a year stepper, with \"This month\" and \"Clear\"; `minValue` and `maxValue` count by month.\nThe day-only props (unavailable days, markers, first day of the week) do not apply. Default `day`.\n`hour`: a date and a time (see below).",
         "schema": {
           "type": "string",
           "enum": [
@@ -330,6 +292,43 @@
             "hour"
           ]
         }
+      },
+      {
+        "name": "value",
+        "type": "CalendarDate | CalendarDateTime | DateRangePickerValue",
+        "required": false,
+        "origin": "own",
+        "description": "A calendar date, no time zone; with `granularity=\"month\"` the month's first day.\n\nWhile the user leaves a date typed in part or impossible (\"31.aa.2026\", \"31.11.2026\"), the field reports\n`onChange(null)` and keeps the typed parts on screen, so setting `null` changes nothing: the value already is null.\nTo clear the field (an app's own \"Temizle\" or form reset), give it a new `key` along with the value: React remounts\nit empty, or at the value given."
+      },
+      {
+        "name": "defaultValue",
+        "type": "CalendarDate | CalendarDateTime | DateRangePickerValue",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: CalendarDate | null) => void | (value: CalendarDateTime | null) => void | (value: DateRangePickerValue | null) => void",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "minValue",
+        "type": "CalendarDate | CalendarDate | CalendarDateTime | DateValue",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "maxValue",
+        "type": "CalendarDate | CalendarDate | CalendarDateTime | DateValue",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "validate",
+        "type": "(value: CalendarDate | null) => string | true | string[] | null | undefined | (value: CalendarDateTime | null) => string | true | string[] | null | undefined | (value: Span<DateValue> | null) => string | true | string[] | null | undefined",
+        "required": false,
+        "origin": "own"
       },
       {
         "name": "selectionMode",
@@ -342,6 +341,29 @@
           "enum": [
             "single",
             "range"
+          ]
+        }
+      },
+      {
+        "name": "minuteStep",
+        "type": "number",
+        "required": false,
+        "origin": "own",
+        "description": "Arrow keys step the minutes by this much (15 or 30); typed minutes stay as typed.",
+        "schema": {
+          "type": "number"
+        }
+      },
+      {
+        "name": "hourCycle",
+        "type": "12 | 24",
+        "required": false,
+        "origin": "own",
+        "description": "24-hour in tr and me, 12-hour in en-US; from the locale unless set.",
+        "schema": {
+          "enum": [
+            12,
+            24
           ]
         }
       },
@@ -505,6 +527,7 @@
     "required",
     "thisMonth",
     "thisMonthHasDays",
+    "time",
     "timeIncomplete",
     "today"
   ],

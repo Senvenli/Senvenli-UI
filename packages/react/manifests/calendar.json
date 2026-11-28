@@ -285,6 +285,7 @@
     "required",
     "thisMonth",
     "thisMonthHasDays",
+    "time",
     "timeIncomplete",
     "today"
   ],
