@@ -212,7 +212,7 @@
       },
       {
         "name": "dragAndDrop",
-        "type": "{ onReorder: (keys: Set<Key>, target: { key: Key; position: \"before\" | \"after\" }) => void }",
+        "type": "{ onReorder?: (keys: Set<Key>, target: GridDropTarget) => void; /** * Files dragged in from the computer: dropped between tiles (`target`) or on the grid itself (`null`, an empty * grid). Files that do not match `acceptedFileTypes` are left out; nothing is called when none is left. */ onFileDrop?: (files: File[], target: GridDropTarget | null) => void; /** MIME types, `image/*` or `.ext`, as on DropZone. Any file by default. */ acceptedFileTypes?: readonly string[]; }",
         "required": false,
         "origin": "own",
         "description": "Reordering (photos): drag a tile, or focus its handle and use the keyboard. `onReorder` gets the moved\nkeys and the tile they go before or after."
@@ -296,13 +296,16 @@
     ]
   },
   "tokens": [
+    "ds-background-brand-bold",
     "ds-background-danger",
+    "ds-background-neutral",
     "ds-background-selected",
     "ds-border",
     "ds-border-focused",
     "ds-border-selected",
     "ds-icon-danger",
     "ds-radius-control-small",
+    "ds-radius-full",
     "ds-radius-large",
     "ds-radius-small",
     "ds-shadow-raised",
@@ -318,10 +321,22 @@
     "ds-surface-raised",
     "ds-surface-sunken",
     "ds-text",
+    "ds-text-danger",
     "ds-text-disabled",
     "ds-text-subtle"
   ],
-  "strings": [],
+  "strings": [
+    "cancelUpload",
+    "chooseFiles",
+    "newTab",
+    "onlyOne",
+    "removeFile",
+    "replace",
+    "tooLarge",
+    "upTo",
+    "uploaded",
+    "wrongType"
+  ],
   "quality": {
     "tests": true,
     "a11y": false,
