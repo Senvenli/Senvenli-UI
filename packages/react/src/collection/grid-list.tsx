@@ -6,6 +6,8 @@ import {
   GridList as AriaGridList,
   GridListItem as AriaGridListItem,
   useDragAndDrop,
+  type DropItem,
+  type FileDropItem,
   type Key,
   type Selection,
 } from "react-aria-components";
@@ -13,6 +15,7 @@ import {
 import { cn } from "../utils";
 import { TouchTarget } from "../action/touch-target";
 import { IconGlyph, type IconName } from "../display/icon";
+import { accepts } from "../form/files";
 import { SelectionCheckbox } from "./selection-checkbox";
 
 export type GridTileContent = {
@@ -30,6 +33,15 @@ export type GridTileContent = {
    * move between tiles, and Enter or Space on an action presses it without opening or selecting the tile.
    */
   actions?: readonly GridTileAction[];
+  /** 0–1 while the tile's file uploads: a bar along the bottom of the media area. Omit when done. */
+  progress?: number;
+  /** What went wrong with this tile (an upload that failed), in place of `meta`. */
+  error?: string;
+  /**
+   * A short mark at the bottom start of the media area ("Cover" on the first photo): a `Badge`. It is part of the tile's
+   * content, so also say it in `title` or `meta` when it matters to a screen reader.
+   */
+  badge?: React.ReactNode;
 };
 
 export type GridTileAction = {
@@ -49,6 +61,15 @@ export type GridTileAction = {
   isDisabled?: boolean;
 };
 
+/** @internal The dropped files that match `acceptedFileTypes`, in drop order; folders and text are left out. */
+export async function droppedFiles(items: readonly DropItem[], acceptedFileTypes?: readonly string[]): Promise<File[]> {
+  const files = await Promise.all(items.filter((item): item is FileDropItem => item.kind === "file").map((item) => item.getFile()));
+  return files.filter((file) => accepts(file, acceptedFileTypes));
+}
+
+/** Where a drop lands: before or after a tile. */
+export type GridDropTarget = { key: Key; position: "before" | "after" };
+
 export type TileGridProps<T> = {
   /** Names the grid ("Product photos"). */
   "aria-label": string;
@@ -66,7 +87,16 @@ export type TileGridProps<T> = {
    * Reordering (photos): drag a tile, or focus its handle and use the keyboard. `onReorder` gets the moved
    * keys and the tile they go before or after.
    */
-  dragAndDrop?: { onReorder: (keys: Set<Key>, target: { key: Key; position: "before" | "after" }) => void };
+  dragAndDrop?: {
+    onReorder?: (keys: Set<Key>, target: GridDropTarget) => void;
+    /**
+     * Files dragged in from the computer: dropped between tiles (`target`) or on the grid itself (`null`, an empty
+     * grid). Files that do not match `acceptedFileTypes` are left out; nothing is called when none is left.
+     */
+    onFileDrop?: (files: File[], target: GridDropTarget | null) => void;
+    /** MIME types, `image/*` or `.ext`, as on DropZone. Any file by default. */
+    acceptedFileTypes?: readonly string[];
+  };
   /** Shown when there are no items: an `EmptyState` or a sentence. */
   emptyState?: React.ReactNode;
   /**
@@ -110,10 +140,34 @@ export function TileGrid<T extends object>({
   ref,
 }: TileGridProps<T>) {
   const onReorder = dragAndDrop?.onReorder;
+  const onFileDrop = dragAndDrop?.onFileDrop;
+  const acceptedFileTypes = dragAndDrop?.acceptedFileTypes;
   const entries = items.map((item) => ({ key: itemKey(item), item }));
+  // The insertion cue: React Aria's drop indicator is an element of the collection, which in a CSS grid would take a
+  // cell of its own, so the target tile draws a bar on the edge the drop goes to instead.
+  const [cue, setCue] = React.useState<GridDropTarget | null>(null);
+  const position = (dropPosition: string): "before" | "after" => (dropPosition === "before" ? "before" : "after");
+  const dropped = async (items: readonly DropItem[], target: GridDropTarget | null) => {
+    setCue(null);
+    const kept = await droppedFiles(items, acceptedFileTypes);
+    if (kept.length) onFileDrop?.(kept, target);
+  };
   const { dragAndDropHooks } = useDragAndDrop({
-    getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
-    onReorder: (event) => onReorder?.(event.keys, { key: event.target.key, position: event.target.dropPosition === "before" ? "before" : "after" }),
+    // Tiles drag only when they can be reordered; files can still be dropped in without it.
+    getItems: onReorder ? (keys) => [...keys].map((key) => ({ "text/plain": String(key) })) : undefined,
+    onReorder: onReorder
+      ? (event) => {
+          setCue(null);
+          onReorder(event.keys, { key: event.target.key, position: position(event.target.dropPosition) });
+        }
+      : undefined,
+    onInsert: onFileDrop ? (event) => void dropped(event.items, { key: event.target.key, position: position(event.target.dropPosition) }) : undefined,
+    onRootDrop: onFileDrop ? (event) => void dropped(event.items, null) : undefined,
+    onDropEnter: (event) =>
+      setCue(event.target.type === "item" && event.target.dropPosition !== "on" ? { key: event.target.key, position: position(event.target.dropPosition) } : null),
+    onDropExit: (event) =>
+      setCue((current) => (current && event.target.type === "item" && current.key === event.target.key ? null : current)),
+    onDragEnd: () => setCue(null),
   });
   return (
     <AriaGridList
@@ -127,18 +181,22 @@ export function TileGrid<T extends object>({
       defaultSelectedKeys={defaultSelectedKeys}
       onSelectionChange={onSelectionChange}
       onAction={onAction}
-      dragAndDropHooks={onReorder ? dragAndDropHooks : undefined}
+      dragAndDropHooks={onReorder || onFileDrop ? dragAndDropHooks : undefined}
       renderEmptyState={emptyState != null && emptyState !== false ? () => <div className="col-span-full py-ds-500 text-center text-body text-ds-text-subtle">{emptyState}</div> : undefined}
       data-slot="grid-list"
       className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-ds-200 outline-hidden"
     >
       {({ key, item }) => {
         const tile = renderItem(item);
+        const uploading = tile.progress !== undefined && tile.progress < 1 && !tile.error;
+        const percent = Math.round((tile.progress ?? 0) * 100);
         return (
           <AriaGridListItem
             id={key}
             textValue={tile.title}
             data-slot="grid-list-tile"
+            data-state={tile.error ? "error" : uploading ? "uploading" : undefined}
+            data-drop={cue && cue.key === key ? cue.position : undefined}
             className={cn(
               "group/tile relative flex flex-col overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised outline-hidden",
               (onAction || selectionMode !== "none") && "cursor-pointer data-[hovered]:bg-ds-surface-hovered",
@@ -146,6 +204,9 @@ export function TileGrid<T extends object>({
               // Focus is an inset ring (no outer ring); a selected tile also shows its checkbox, so the two never rely on color alone.
               "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
               "data-[dragging]:opacity-60 data-[drop-target]:ring-2 data-[drop-target]:ring-ds-border-focused",
+              // The insertion cue: a 3px bar on the tile's start or end edge (mirrors in RTL with the grid).
+              "before:pointer-events-none before:absolute before:inset-y-ds-100 before:z-10 before:w-[3px] before:rounded-ds-full before:bg-ds-border-focused before:opacity-0",
+              "data-[drop=before]:before:start-0 data-[drop=before]:before:opacity-100 data-[drop=after]:before:end-0 data-[drop=after]:before:opacity-100",
             )}
           >
             {({ selectionMode: mode, allowsDragging }) => (
@@ -170,6 +231,27 @@ export function TileGrid<T extends object>({
                     <IconGlyph name="grip-vertical" size="small" />
                   </AriaButton>
                 )}
+                {uploading && (
+                  // Along the bottom of the media area, as FileRow's bar.
+                  <span className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[4/3] items-end">
+                    <span
+                      role="progressbar"
+                      aria-label={tile.title}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percent}
+                      data-slot="grid-list-progress"
+                      className="h-1 w-full overflow-hidden bg-ds-background-neutral"
+                    >
+                      <span className="block h-full bg-ds-background-brand-bold" style={{ width: `${percent}%` }} />
+                    </span>
+                  </span>
+                )}
+                {tile.badge != null && tile.badge !== false && (
+                  <span className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[4/3] items-end justify-start p-ds-100">
+                    <span data-slot="grid-list-badge" className="flex">{tile.badge}</span>
+                  </span>
+                )}
                 {tile.actions?.length ? (
                   // Over the media area (the same 4:3 box), after the checkbox and the handle so Tab reaches them last.
                   <span className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[4/3] items-end justify-end p-ds-100">
@@ -193,7 +275,11 @@ export function TileGrid<T extends object>({
                 ) : null}
                 <div className="flex min-w-0 flex-col items-start gap-ds-025 p-ds-150">
                   <bdi data-slot="grid-list-title" className="max-w-full truncate text-body-strong text-ds-text">{tile.title}</bdi>
-                  {tile.meta && <bdi data-slot="grid-list-meta" className="max-w-full truncate text-body-small text-ds-text-subtle">{tile.meta}</bdi>}
+                  {tile.error ? (
+                    <span role="status" data-slot="grid-list-error" className="max-w-full text-body-small text-ds-text-danger">{tile.error}</span>
+                  ) : (
+                    tile.meta && <bdi data-slot="grid-list-meta" className="max-w-full truncate text-body-small text-ds-text-subtle">{tile.meta}</bdi>
+                  )}
                 </div>
               </>
             )}

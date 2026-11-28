@@ -7,5 +7,6 @@ export default [
   { id: "one-open-row", title: "One open row", description: "`replace` selection with no checkboxes, for a list beside the record it opens." },
   { id: "product-photos", title: "Tiles: product photos", description: "`layout=\"grid\"`: tiles people know by their picture, picked as a set." },
   { id: "reorder", title: "Reordering", description: "Drag a tile or use its handle from the keyboard; the tile's own buttons do the same on touch." },
+  { id: "photo-manager", title: "A photo manager", description: "Drop files on the grid or the drop zone, watch them upload, reorder, crop, and make one the cover (always the first photo)." },
   { id: "documents", title: "Tiles that open", description: "An icon as the media, and a press or Enter that opens the tile." },
 ] satisfies ExampleMeta[];
