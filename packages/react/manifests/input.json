@@ -1056,6 +1056,13 @@
         }
       },
       {
+        "name": "validate",
+        "type": "(value: string) => true | ValidationError | null | undefined | (value: number) => true | ValidationError | null | undefined",
+        "required": false,
+        "origin": "aria",
+        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -1121,13 +1128,6 @@
         "schema": {
           "type": "boolean"
         }
-      },
-      {
-        "name": "validate",
-        "type": "(value: string) => true | ValidationError | null | undefined | (value: number) => true | ValidationError | null | undefined",
-        "required": false,
-        "origin": "aria",
-        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
       },
       {
         "name": "validationBehavior",
