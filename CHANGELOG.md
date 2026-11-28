@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.15 (2026-11-28)
+
+- `@senvenli/react` DatePicker: `granularity="hour"` for a date and a time, as on the range picker. The field types the
+  date, then hours and minutes. The popover has a time field under the calendar and stays open when a day is picked.
+  The value is a zoneless `CalendarDateTime`, and the props are typed per granularity. `minuteStep` and `hourCycle` work
+  on both pickers. New DS string `time` ("Time"). Docs: "A date and a time".
+- `@senvenli/react` DatePicker: **Fix** the calendar opening on today's month instead of the value's month when a
+  `timeZone` was set.
+- `@senvenli/react` GridList (`layout="grid"`): tiles take `progress`, `error` and `badge`.
+  `dragAndDrop.onFileDrop(files, target)` takes files dragged in from the computer, filtered by `acceptedFileTypes` as
+  on DropZone, and `onReorder` is now optional. While a drag is over the grid, the target tile shows an insertion bar.
+  Docs: "A photo manager".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.14 (2026-11-28)
 
 - `@senvenli/react` Text: `size="inherit"` for a run that only changes tone, such as a brand accent inside a Heading.
