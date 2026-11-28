@@ -3,7 +3,7 @@ export { Table } from "./table";
 export type { TableColumn, TableProps } from "./table";
 export { GridList } from "./grid-list-public";
 export type { GridListGridProps, GridListProps, GridListStackProps } from "./grid-list-public";
-export type { GridTileAction, GridTileContent } from "./grid-list";
+export type { GridDropTarget, GridTileAction, GridTileContent } from "./grid-list";
 export { GridListItem, GridListSection } from "./list";
 export type { GridListItemProps, GridListSectionData } from "./list";
 export { DataTable } from "./data-table";

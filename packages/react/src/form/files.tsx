@@ -47,7 +47,8 @@ export type FileRules = {
 
 export type RejectedFile = { file: File; reason: string };
 
-function accepts(file: File, types: readonly string[] | undefined) {
+/** @internal Whether a file matches `acceptedFileTypes` (MIME, `image/*`, or `.ext`); also used by GridList's file drop. */
+export function accepts(file: File, types: readonly string[] | undefined) {
   if (!types || types.length === 0) return true;
   const name = file.name.toLowerCase();
   const type = file.type.toLowerCase();
