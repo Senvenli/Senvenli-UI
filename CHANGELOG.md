@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.16 (2026-11-29)
+
+- `@senvenli/tokens`: width tokens `ds-width-small` (24rem), `medium` (35rem), `large` (55rem) and `xlarge` (75rem),
+  not scaled by density. In Tailwind they are `max-w-ds-*`. Regenerate a static theme CSS made with the CLI to have
+  them; the components also work without them.
+- `@senvenli/react` layout: `maxWidth` on Box, Stack, SplitPane and Grid, from that scale. It fills the width up to the
+  measure and does not centre itself (the parent's `align` does). `grow` on Box, Stack and SplitPane takes the space
+  left. Vertical Stack takes `justify` and `minHeight="viewport"` (the small viewport height), for a page frame with a
+  header, a growing middle and a footer. Docs: Stack "A measure" and "A page frame".
+- `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.15 (2026-11-28)
 
 - `@senvenli/react` DatePicker: `granularity="hour"` for a date and a time, as on the range picker. The field types the
