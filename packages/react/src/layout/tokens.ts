@@ -102,6 +102,27 @@ export const JUSTIFY: Record<Justify, string> = {
   between: "justify-between",
 };
 
+export const MAX_WIDTH_TOKENS = ["small", "medium", "large", "xlarge"] as const;
+/** A layout part's measure: small 24rem (a form), medium 35rem, large 55rem (a card), xlarge 75rem. */
+export type MaxWidth = (typeof MAX_WIDTH_TOKENS)[number];
+
+/**
+ * Full width up to the measure, so a capped part in a centring parent still fills to its cap. Each falls back to its
+ * value, so a theme.css generated before the width tokens keeps the cap.
+ */
+export const MAX_WIDTH: Record<MaxWidth, string> = {
+  small: "w-full max-w-[var(--ds-width-small,24rem)]",
+  medium: "w-full max-w-[var(--ds-width-medium,35rem)]",
+  large: "w-full max-w-[var(--ds-width-large,55rem)]",
+  xlarge: "w-full max-w-[var(--ds-width-xlarge,75rem)]",
+};
+
+/** Takes the space left in its flex parent; `min-*-0` lets it shrink below its content (a scrolling middle). */
+export const GROW = "min-h-0 min-w-0 flex-1";
+
+/** At least the viewport's height: the small viewport (`svh`), so nothing jumps as a phone's browser bars collapse. */
+export const MIN_HEIGHT_VIEWPORT = "min-h-svh";
+
 export function borderClass(border: Border | undefined): string | undefined {
   if (!border) return undefined;
   return border === "bold" ? BORDER.bold : BORDER.default;

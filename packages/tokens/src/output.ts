@@ -31,6 +31,17 @@ const SIZE: Array<[string, number, boolean]> = [
   ["icon-large", 20, false],
 ];
 
+/**
+ * Measures in rem for a layout part's `maxWidth`: a form (small), a narrow form (medium), a card (large), wide content
+ * (xlarge). Not scaled by density: a measure follows the text, not the control height.
+ */
+const WIDTH: Array<[string, number]> = [
+  ["small", 24],
+  ["medium", 35],
+  ["large", 55],
+  ["xlarge", 75],
+];
+
 /** Radius steps as multiples of the base ("medium") radius. */
 const RADIUS: Array<[string, number]> = [
   ["xsmall", 1 / 3],
@@ -51,6 +62,7 @@ export function layoutTokens(layout: Layout): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   for (const [name, value] of SPACE) out.push([`ds-space-${name}`, px(value * layout.spacingScale)]);
   for (const [name, value, scales] of SIZE) out.push([`ds-size-${name}`, px(scales ? value * layout.spacingScale : value)]);
+  for (const [name, value] of WIDTH) out.push([`ds-width-${name}`, rem(value)]);
   for (const [name, factor] of RADIUS) out.push([`ds-radius-${name}`, rem(layout.radius * factor)]);
   out.push(["ds-radius-full", "9999px"]);
   // Single-line controls: the same step as above, or fully round with `controlShape: "pill"`.
@@ -88,6 +100,8 @@ export function toCSS(theme: Theme, options: CssOptions = {}): string {
     for (const [name] of layoutTokens(theme.layout)) {
       if (name.startsWith("ds-space-")) lines.push(`  --spacing-ds-${name.slice(9)}: var(--${name});`);
       else if (name.startsWith("ds-size-")) lines.push(`  --spacing-ds-${name.slice(8)}: var(--${name});`);
+      // Tailwind's max-w-* reads the container namespace: max-w-ds-small.
+      else if (name.startsWith("ds-width-")) lines.push(`  --container-ds-${name.slice(9)}: var(--${name});`);
       // A control radius falls back to its plain step, so a theme.css generated before control radii keeps its corners.
       else if (name.startsWith("ds-radius-control-")) lines.push(`  --radius-ds-${name.slice(10)}: var(--${name}, var(--ds-radius-${name.slice(18)}));`);
       else if (name.startsWith("ds-radius-")) lines.push(`  --radius-ds-${name.slice(10)}: var(--${name});`);

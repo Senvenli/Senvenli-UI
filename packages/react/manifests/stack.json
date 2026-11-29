@@ -276,6 +276,32 @@
         }
       },
       {
+        "name": "maxWidth",
+        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
+        "required": false,
+        "origin": "own",
+        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "xlarge"
+          ]
+        }
+      },
+      {
+        "name": "grow",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Takes the space left in a Stack or SplitPane (the middle between a header and a footer).",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
         "name": "role",
         "type": "AriaRole",
         "required": false,
@@ -3468,7 +3494,7 @@
         "type": "Justify",
         "required": false,
         "origin": "own",
-        "description": "Distribution along the inline axis; `start` is the reading start, so RTL flips with it.",
+        "description": "Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack.",
         "schema": {
           "type": "string",
           "enum": [
@@ -3476,6 +3502,19 @@
             "end",
             "center",
             "between"
+          ]
+        }
+      },
+      {
+        "name": "minHeight",
+        "type": "\"viewport\"",
+        "required": false,
+        "origin": "own",
+        "description": "`viewport`: at least the screen's height (an app or sign-in page frame), with a `grow` child taking the space left\nbetween the header and the footer. The small viewport height, so a phone's collapsing browser bars move nothing.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "viewport"
           ]
         }
       },

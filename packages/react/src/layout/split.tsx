@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { cn } from "../utils";
-import { boxClasses, type BoxProps, type LayoutHTMLProps } from "./box";
+import { boxClasses, sizeClasses, type BoxProps, type LayoutHTMLProps } from "./box";
 import { GAP, type Space } from "./tokens";
 
 /** The layout's own width below which the panes stack (a container query, so it holds inside a dialog or a shell). */
@@ -54,7 +54,7 @@ export type SplitPaneProps = BoxProps & {
 
 /** One side of a Split: a Box that is a flex column, so its content can fill it or sit centered. */
 export const SplitPane = React.forwardRef<HTMLElement, SplitPaneProps>(function SplitPane(
-  { as = "div", align = "stretch", padding, paddingInline, paddingBlock, background, radius, shadow, border, children, ...rest },
+  { as = "div", align = "stretch", padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
   ref,
 ) {
   return React.createElement(
@@ -67,6 +67,7 @@ export const SplitPane = React.forwardRef<HTMLElement, SplitPaneProps>(function 
         "relative flex min-w-0 flex-col",
         align === "center" && "items-center justify-center",
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
+        sizeClasses({ maxWidth, grow }),
       ),
     },
     children,
