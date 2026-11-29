@@ -156,6 +156,16 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "autoFocusTitle",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Moves focus to the title when the state appears: an outcome that replaces a form (\"Check your email\" after a\nreset request) or a step the user was waiting for. Needs `headingLevel`, so a heading takes the focus. Use it\ninstead of `announce`, not with it: the focused heading is read out already.",
+        "schema": {
+          "type": "boolean"
+        }
       }
     ]
   },
