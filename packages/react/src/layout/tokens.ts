@@ -138,3 +138,45 @@ export function borderClass(border: Border | undefined): string | undefined {
   if (!border) return undefined;
   return border === "bold" ? BORDER.bold : BORDER.default;
 }
+
+/** Tailwind's viewport breakpoints, as Grid's `columns` uses them: `sm` 640, `md` 768, `lg` 1024, `xl` 1280px. */
+export const BREAKPOINTS = ["sm", "md", "lg", "xl"] as const;
+export type Breakpoint = (typeof BREAKPOINTS)[number];
+
+/**
+ * One value, or a value per viewport breakpoint, mobile-first: `{ base: "small", md: "large" }` is `small` on phones
+ * and `large` from 768px.
+ */
+export type Responsive<T> = T | ({ base?: T } & Partial<Record<Breakpoint, T>>);
+
+/** The measures from each breakpoint up, written out in full so Tailwind finds every class. */
+export const MAX_WIDTH_AT: Record<Breakpoint, Record<MaxWidth, string>> = {
+  sm: { small: "sm:w-full sm:max-w-[var(--ds-width-small,24rem)]", medium: "sm:w-full sm:max-w-[var(--ds-width-medium,35rem)]", large: "sm:w-full sm:max-w-[var(--ds-width-large,55rem)]", xlarge: "sm:w-full sm:max-w-[var(--ds-width-xlarge,75rem)]" },
+  md: { small: "md:w-full md:max-w-[var(--ds-width-small,24rem)]", medium: "md:w-full md:max-w-[var(--ds-width-medium,35rem)]", large: "md:w-full md:max-w-[var(--ds-width-large,55rem)]", xlarge: "md:w-full md:max-w-[var(--ds-width-xlarge,75rem)]" },
+  lg: { small: "lg:w-full lg:max-w-[var(--ds-width-small,24rem)]", medium: "lg:w-full lg:max-w-[var(--ds-width-medium,35rem)]", large: "lg:w-full lg:max-w-[var(--ds-width-large,55rem)]", xlarge: "lg:w-full lg:max-w-[var(--ds-width-xlarge,75rem)]" },
+  xl: { small: "xl:w-full xl:max-w-[var(--ds-width-small,24rem)]", medium: "xl:w-full xl:max-w-[var(--ds-width-medium,35rem)]", large: "xl:w-full xl:max-w-[var(--ds-width-large,55rem)]", xlarge: "xl:w-full xl:max-w-[var(--ds-width-xlarge,75rem)]" },
+};
+
+/** Main-axis distribution from each breakpoint up, written out in full so Tailwind finds every class. */
+export const JUSTIFY_AT: Record<Breakpoint, Record<Justify, string>> = {
+  sm: { start: "sm:justify-start", center: "sm:justify-center", end: "sm:justify-end", between: "sm:justify-between" },
+  md: { start: "md:justify-start", center: "md:justify-center", end: "md:justify-end", between: "md:justify-between" },
+  lg: { start: "lg:justify-start", center: "lg:justify-center", end: "lg:justify-end", between: "lg:justify-between" },
+  xl: { start: "xl:justify-start", center: "xl:justify-center", end: "xl:justify-end", between: "xl:justify-between" },
+};
+
+/** The classes for a value that may differ per breakpoint: the base map for `base`, then each breakpoint's map. */
+export function responsiveClasses<T extends string>(
+  value: Responsive<T> | undefined,
+  base: Record<T, string>,
+  at: Record<Breakpoint, Record<T, string>>,
+): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === "string") return base[value];
+  const parts = [value.base !== undefined ? base[value.base] : undefined];
+  for (const breakpoint of BREAKPOINTS) {
+    const step = value[breakpoint];
+    if (step !== undefined) parts.push(at[breakpoint][step]);
+  }
+  return parts.filter(Boolean).join(" ") || undefined;
+}

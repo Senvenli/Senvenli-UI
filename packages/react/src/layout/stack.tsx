@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "../utils";
 import { boxClasses, sizeClasses, type BoxProps } from "./box";
-import { ALIGN_ITEMS, GAP, JUSTIFY, MIN_HEIGHT_VIEWPORT, type Align, type Justify, type MinHeight, type Space } from "./tokens";
+import { ALIGN_ITEMS, GAP, JUSTIFY, JUSTIFY_AT, MIN_HEIGHT_VIEWPORT, responsiveClasses, type Align, type Justify, type MinHeight, type Responsive, type Space } from "./tokens";
 
 export type StackVerticalProps = Omit<BoxProps, "minHeight"> & {
   /** `vertical` (default): children stacked on the block axis. */
@@ -11,8 +11,11 @@ export type StackVerticalProps = Omit<BoxProps, "minHeight"> & {
   space?: Space;
   /** Cross-axis alignment (inline axis). */
   align?: Exclude<Align, "baseline">;
-  /** Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack. */
-  justify?: Justify;
+  /**
+   * Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack. Or one per
+   * viewport breakpoint, mobile-first: `{ base: "start", md: "center" }` (top on phones, centred on wide screens).
+   */
+  justify?: Responsive<Justify>;
   /**
    * `viewport`: at least the screen's height (an app or sign-in page frame), with a `grow` child taking the space left
    * between the header and the footer. The small viewport height, so a phone's collapsing browser bars move nothing.
@@ -36,7 +39,7 @@ const VerticalStack = React.forwardRef<HTMLElement, Omit<StackVerticalProps, "di
         "flex flex-col",
         space && GAP[space],
         align && ALIGN_ITEMS[align],
-        justify && JUSTIFY[justify],
+        responsiveClasses(justify, JUSTIFY, JUSTIFY_AT),
         minHeight === "viewport" && MIN_HEIGHT_VIEWPORT,
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
         sizeClasses({ maxWidth, grow, minHeight: minHeight === "viewport" ? undefined : minHeight }),
