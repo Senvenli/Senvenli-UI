@@ -7,6 +7,8 @@ import { cn } from "../utils";
 import { hidePasswordLabel, showPasswordLabel, strengthLabels } from "../i18n";
 import { FieldDescription, FieldError, FieldLabel } from "./field-parts";
 import { InputAction, InputGroup } from "./input-group";
+import { useFieldSize } from "../defaults";
+import type { FieldSize } from "./styles";
 import { FIELD_STACK, INPUT } from "./styles";
 import { useFieldValidation, type RequiredValidation } from "./validation";
 import { splitDataAttributes } from "./data-attributes";
@@ -41,6 +43,8 @@ export type PasswordFieldProps = Omit<AriaTextFieldProps, "className" | "style" 
   errorMessage?: React.ReactNode;
   /** Four-segment meter with a word under it (create and reset only). */
   showStrength?: boolean;
+  /** The field's height, as on the other fields: `large` (44px) beside a large button on a sign-in form. */
+  size?: FieldSize;
   placeholder?: string;
   /**
    * Controlled visibility: `true` shows the value as text. Leave it out for the
@@ -61,12 +65,13 @@ export type PasswordFieldProps = Omit<AriaTextFieldProps, "className" | "style" 
 /** A password with a show / hide toggle; never blocks paste and never clears itself. */
 export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
   {
-    label, description, errorMessage, showStrength, autoComplete, placeholder, isRevealed, onRevealChange,
+    label, description, errorMessage, showStrength, autoComplete, placeholder, isRevealed, onRevealChange, size: fieldSize,
     value, defaultValue, onChange, validate, onBlur, requiredValidation, ...rest
   },
   ref,
 ) {
   const { locale } = useLocale();
+  const size = useFieldSize(fieldSize);
   const [ownVisible, setOwnVisible] = React.useState(false);
   const visible = isRevealed ?? ownVisible;
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
@@ -104,7 +109,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>
-          <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid}>
             <Input {...controlData} ref={ref} placeholder={placeholder} data-slot="password-field-input" className={cn(INPUT, "text-body")} />
             <InputAction
               icon={visible ? "eye-off" : "eye"}
