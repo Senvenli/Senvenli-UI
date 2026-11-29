@@ -39,12 +39,29 @@ type FrameProps = {
   details?: React.ReactNode;
   /** Announces the message (title, description, details) as an alert; the actions stay outside it. */
   announce?: boolean;
+  /** Moves focus to the title when the state appears. */
+  autoFocusTitle?: boolean;
   children?: React.ReactNode;
 };
 
 /** The shared layout: icon tile, the message (title, one or two sentences), then the actions. */
-function StateFrame({ slot, icon, isDanger, size, title, headingLevel, description, details, announce, children }: FrameProps) {
+function StateFrame({ slot, icon, isDanger, size, title, headingLevel, description, details, announce, autoFocusTitle, children }: FrameProps) {
   const Title = headingLevel ? (`h${headingLevel}` as const) : "span";
+  const titleRef = React.useRef<HTMLElement>(null);
+  const warned = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoFocusTitle) return;
+    titleRef.current?.focus();
+    if (warned.current) return;
+    if (!headingLevel) {
+      warned.current = true;
+      console.warn("Senvenli EmptyState: autoFocusTitle moves focus to a plain line. Set headingLevel so the focus lands on a heading.");
+    } else if (announce) {
+      warned.current = true;
+      console.warn("Senvenli EmptyState: autoFocusTitle with announce reads the message twice (the alert, then the focused title). Use one.");
+    }
+    // Focus once, when the state appears; a later change of props does not move focus again.
+  }, []);
   return (
     <div
       data-slot={slot}
@@ -63,7 +80,15 @@ function StateFrame({ slot, icon, isDanger, size, title, headingLevel, descripti
         <IconGlyph name={icon} color={isDanger ? "danger" : "subtle"} />
       </div>
       <div role={announce ? "alert" : undefined} data-slot={`${slot}-message`} className={cn("flex flex-col items-center", GAP[size])}>
-        <Title data-slot={`${slot}-title`} className={cn("m-0", TITLE[size])}>{title}</Title>
+        <Title
+          ref={titleRef as React.Ref<HTMLHeadingElement>}
+          data-slot={`${slot}-title`}
+          tabIndex={autoFocusTitle ? -1 : undefined}
+          // Focused by script, not by Tab: no ring, as for any heading a page moves focus to.
+          className={cn("m-0", TITLE[size], autoFocusTitle && "outline-hidden")}
+        >
+          {title}
+        </Title>
         {description != null && (
           <p data-slot={`${slot}-description`} className={cn("m-0 text-ds-text-subtle", DESCRIPTION[size])}>{description}</p>
         )}
@@ -97,6 +122,12 @@ export type EmptyStateProps = {
    * replaces content the user was waiting for (a failed load); not for a first-use or no-results state.
    */
   announce?: boolean;
+  /**
+   * Moves focus to the title when the state appears: an outcome that replaces a form ("Check your email" after a
+   * reset request) or a step the user was waiting for. Needs `headingLevel`, so a heading takes the focus. Use it
+   * instead of `announce`, not with it: the focused heading is read out already.
+   */
+  autoFocusTitle?: boolean;
 };
 
 /**
@@ -104,7 +135,7 @@ export type EmptyStateProps = {
  * use, no results, cleared, or (with `tone="danger"`) a load that failed and its retry. Use it instead of an empty
  * table with only headers.
  */
-export function EmptyState({ icon, title, headingLevel, description, primaryAction, secondaryAction, size = "medium", tone = "neutral", details, announce }: EmptyStateProps) {
+export function EmptyState({ icon, title, headingLevel, description, primaryAction, secondaryAction, size = "medium", tone = "neutral", details, announce, autoFocusTitle }: EmptyStateProps) {
   return (
     <StateFrame
       slot="empty-state"
@@ -116,6 +147,7 @@ export function EmptyState({ icon, title, headingLevel, description, primaryActi
       description={description}
       details={details}
       announce={announce}
+      autoFocusTitle={autoFocusTitle}
     >
       {(primaryAction != null || secondaryAction != null) && (
         <div data-slot="empty-state-actions" className="flex flex-wrap items-center justify-center gap-ds-100">
