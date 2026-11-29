@@ -42,6 +42,16 @@ const WIDTH: Array<[string, number]> = [
   ["xlarge", 75],
 ];
 
+/**
+ * Minimum heights in rem for a layout part's `minHeight`: a panel or card that keeps one height while its content
+ * changes (the steps of a sign-in card). Not scaled by density.
+ */
+const HEIGHT: Array<[string, number]> = [
+  ["small", 20],
+  ["medium", 30],
+  ["large", 40],
+];
+
 /** Radius steps as multiples of the base ("medium") radius. */
 const RADIUS: Array<[string, number]> = [
   ["xsmall", 1 / 3],
@@ -63,6 +73,7 @@ export function layoutTokens(layout: Layout): Array<[string, string]> {
   for (const [name, value] of SPACE) out.push([`ds-space-${name}`, px(value * layout.spacingScale)]);
   for (const [name, value, scales] of SIZE) out.push([`ds-size-${name}`, px(scales ? value * layout.spacingScale : value)]);
   for (const [name, value] of WIDTH) out.push([`ds-width-${name}`, rem(value)]);
+  for (const [name, value] of HEIGHT) out.push([`ds-height-${name}`, rem(value)]);
   for (const [name, factor] of RADIUS) out.push([`ds-radius-${name}`, rem(layout.radius * factor)]);
   out.push(["ds-radius-full", "9999px"]);
   // Single-line controls: the same step as above, or fully round with `controlShape: "pill"`.

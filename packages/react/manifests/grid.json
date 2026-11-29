@@ -335,6 +335,21 @@
         }
       },
       {
+        "name": "minHeight",
+        "type": "\"small\" | \"medium\" | \"large\"",
+        "required": false,
+        "origin": "own",
+        "description": "The least it gets, from the height scale: `small` 20rem, `medium` 30rem, `large` 40rem. For a card or panel whose\ncontent changes (the steps of a sign-in), so the page around it does not jump.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
         "name": "role",
         "type": "AriaRole",
         "required": false,

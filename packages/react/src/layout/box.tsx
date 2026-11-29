@@ -2,8 +2,8 @@ import * as React from "react";
 
 import { cn } from "../utils";
 import {
-  BACKGROUND, GROW, MAX_WIDTH, PADDING, PADDING_BLOCK, PADDING_INLINE, RADIUS, SHADOW, borderClass,
-  type Background, type Border, type MaxWidth, type Radius, type Shadow, type Space,
+  BACKGROUND, GROW, MAX_WIDTH, MIN_HEIGHT, PADDING, PADDING_BLOCK, PADDING_INLINE, RADIUS, SHADOW, borderClass,
+  type Background, type Border, type MaxWidth, type MinHeight, type Radius, type Shadow, type Space,
 } from "./tokens";
 
 /** Visual props shared by Box and Pressable. Token names only. */
@@ -38,10 +38,15 @@ export type LayoutSizeProps = {
   maxWidth?: MaxWidth;
   /** Takes the space left in a Stack or SplitPane (the middle between a header and a footer). */
   grow?: boolean;
+  /**
+   * The least it gets, from the height scale: `small` 20rem, `medium` 30rem, `large` 40rem. For a card or panel whose
+   * content changes (the steps of a sign-in), so the page around it does not jump.
+   */
+  minHeight?: MinHeight;
 };
 
-export function sizeClasses({ maxWidth, grow }: LayoutSizeProps) {
-  return cn(maxWidth && MAX_WIDTH[maxWidth], grow && GROW);
+export function sizeClasses({ maxWidth, grow, minHeight }: LayoutSizeProps) {
+  return cn(maxWidth && MAX_WIDTH[maxWidth], grow && GROW, minHeight && MIN_HEIGHT[minHeight]);
 }
 
 type LayoutElement = "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol" | "li" | "span" | "form" | "fieldset";
@@ -56,7 +61,7 @@ export type BoxProps = BoxStyleProps & LayoutSizeProps & LayoutHTMLProps & {
 
 /** One element whose padding, ground, radius, shadow and border come from tokens. */
 export const Box = React.forwardRef<HTMLElement, BoxProps>(function Box(
-  { as = "div", padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
+  { as = "div", padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, minHeight, children, ...rest },
   ref,
 ) {
   return React.createElement(
@@ -65,7 +70,7 @@ export const Box = React.forwardRef<HTMLElement, BoxProps>(function Box(
       ...rest,
       ref,
       "data-slot": "box",
-      className: cn(boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }), sizeClasses({ maxWidth, grow })) || undefined,
+      className: cn(boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }), sizeClasses({ maxWidth, grow, minHeight })) || undefined,
     },
     children,
   );

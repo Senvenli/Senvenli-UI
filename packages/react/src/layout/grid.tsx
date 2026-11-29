@@ -59,7 +59,7 @@ export type GridProps = BoxProps & {
 
 /** Equal columns, fixed (also per breakpoint) or auto-fit, with a token gap. */
 export const Grid = React.forwardRef<HTMLElement, GridProps>(function Grid(
-  { as = "div", space, columns, minColumnWidth, padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
+  { as = "div", space, columns, minColumnWidth, padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, minHeight, children, ...rest },
   ref,
 ) {
   // A width that is not a positive number cannot drive auto-fit; fall back to one column.
@@ -78,7 +78,7 @@ export const Grid = React.forwardRef<HTMLElement, GridProps>(function Grid(
         autoFit && "grid-cols-[repeat(auto-fit,minmax(min(var(--ds-grid-min),100%),1fr))]",
         space && GAP[space],
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
-        sizeClasses({ maxWidth, grow }),
+        sizeClasses({ maxWidth, grow, minHeight }),
       ),
       style: autoFit ? ({ "--ds-grid-min": `${minColumnWidth}px` } as React.CSSProperties) : undefined,
     },

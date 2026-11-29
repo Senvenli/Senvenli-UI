@@ -157,6 +157,37 @@
         }
       },
       {
+        "name": "maxWidth",
+        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
+        "required": false,
+        "origin": "own",
+        "description": "The widest it gets, from the measure scale (as on Box): `large` (55rem) for a sign-in card.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "xlarge"
+          ]
+        }
+      },
+      {
+        "name": "minHeight",
+        "type": "\"small\" | \"medium\" | \"large\"",
+        "required": false,
+        "origin": "own",
+        "description": "The least it gets, from the height scale (as on Box), so changing content does not move the page.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
         "name": "href",
         "type": "string",
         "required": false,
