@@ -1,8 +1,8 @@
 import * as React from "react";
 
 import { cn } from "../utils";
-import { boxClasses, type BoxProps } from "./box";
-import { ALIGN_ITEMS, GAP, JUSTIFY, type Align, type Justify, type Space } from "./tokens";
+import { boxClasses, sizeClasses, type BoxProps } from "./box";
+import { ALIGN_ITEMS, GAP, JUSTIFY, MIN_HEIGHT_VIEWPORT, type Align, type Justify, type Space } from "./tokens";
 
 export type StackVerticalProps = BoxProps & {
   /** `vertical` (default): children stacked on the block axis. */
@@ -11,11 +11,18 @@ export type StackVerticalProps = BoxProps & {
   space?: Space;
   /** Cross-axis alignment (inline axis). */
   align?: Exclude<Align, "baseline">;
+  /** Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack. */
+  justify?: Justify;
+  /**
+   * `viewport`: at least the screen's height (an app or sign-in page frame), with a `grow` child taking the space left
+   * between the header and the footer. The small viewport height, so a phone's collapsing browser bars move nothing.
+   */
+  minHeight?: "viewport";
 };
 
 /** Vertical flow: children stacked on the block axis with a token gap. */
 const VerticalStack = React.forwardRef<HTMLElement, Omit<StackVerticalProps, "direction">>(function VerticalStack(
-  { as = "div", space, align, padding, paddingInline, paddingBlock, background, radius, shadow, border, children, ...rest },
+  { as = "div", space, align, justify, minHeight, padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
   ref,
 ) {
   return React.createElement(
@@ -28,7 +35,10 @@ const VerticalStack = React.forwardRef<HTMLElement, Omit<StackVerticalProps, "di
         "flex flex-col",
         space && GAP[space],
         align && ALIGN_ITEMS[align],
+        justify && JUSTIFY[justify],
+        minHeight === "viewport" && MIN_HEIGHT_VIEWPORT,
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
+        sizeClasses({ maxWidth, grow }),
       ),
     },
     children,
@@ -48,7 +58,7 @@ export type InlineProps = BoxProps & {
 
 /** Horizontal flow on the inline axis, wrapping by default. */
 export const Inline = React.forwardRef<HTMLElement, InlineProps>(function Inline(
-  { as = "div", space, align = "center", justify, wrap = true, padding, paddingInline, paddingBlock, background, radius, shadow, border, children, ...rest },
+  { as = "div", space, align = "center", justify, wrap = true, padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
   ref,
 ) {
   return React.createElement(
@@ -64,6 +74,7 @@ export const Inline = React.forwardRef<HTMLElement, InlineProps>(function Inline
         ALIGN_ITEMS[align],
         justify && JUSTIFY[justify],
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
+        sizeClasses({ maxWidth, grow }),
       ),
     },
     children,

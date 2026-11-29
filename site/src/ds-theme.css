@@ -21,6 +21,10 @@
   --ds-size-icon-small: 12px;
   --ds-size-icon: 16px;
   --ds-size-icon-large: 20px;
+  --ds-width-small: 24rem;
+  --ds-width-medium: 35rem;
+  --ds-width-large: 55rem;
+  --ds-width-xlarge: 75rem;
   --ds-radius-xsmall: 0.125rem;
   --ds-radius-small: 0.25rem;
   --ds-radius-medium: 0.375rem;
@@ -352,6 +356,10 @@
   --spacing-ds-icon-small: var(--ds-size-icon-small);
   --spacing-ds-icon: var(--ds-size-icon);
   --spacing-ds-icon-large: var(--ds-size-icon-large);
+  --container-ds-small: var(--ds-width-small);
+  --container-ds-medium: var(--ds-width-medium);
+  --container-ds-large: var(--ds-width-large);
+  --container-ds-xlarge: var(--ds-width-xlarge);
   --radius-ds-xsmall: var(--ds-radius-xsmall);
   --radius-ds-small: var(--ds-radius-small);
   --radius-ds-medium: var(--ds-radius-medium);

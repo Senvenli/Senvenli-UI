@@ -3424,6 +3424,32 @@
         }
       },
       {
+        "name": "maxWidth",
+        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
+        "required": false,
+        "origin": "own",
+        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "xlarge"
+          ]
+        }
+      },
+      {
+        "name": "grow",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Takes the space left in a Stack or SplitPane (the middle between a header and a footer).",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
         "name": "role",
         "type": "AriaRole",
         "required": false,
