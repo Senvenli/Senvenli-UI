@@ -54,7 +54,7 @@ export type SplitPaneProps = BoxProps & {
 
 /** One side of a Split: a Box that is a flex column, so its content can fill it or sit centered. */
 export const SplitPane = React.forwardRef<HTMLElement, SplitPaneProps>(function SplitPane(
-  { as = "div", align = "stretch", padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, children, ...rest },
+  { as = "div", align = "stretch", padding, paddingInline, paddingBlock, background, radius, shadow, border, maxWidth, grow, minHeight, children, ...rest },
   ref,
 ) {
   return React.createElement(
@@ -67,7 +67,7 @@ export const SplitPane = React.forwardRef<HTMLElement, SplitPaneProps>(function 
         "relative flex min-w-0 flex-col",
         align === "center" && "items-center justify-center",
         boxClasses({ padding, paddingInline, paddingBlock, background, radius, shadow, border }),
-        sizeClasses({ maxWidth, grow }),
+        sizeClasses({ maxWidth, grow, minHeight }),
       ),
     },
     children,

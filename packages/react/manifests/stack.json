@@ -136,172 +136,6 @@
   "props": {
     "Stack": [
       {
-        "name": "padding",
-        "type": "Space",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "space-0",
-            "space-025",
-            "space-050",
-            "space-075",
-            "space-100",
-            "space-150",
-            "space-200",
-            "space-250",
-            "space-300",
-            "space-400",
-            "space-500",
-            "space-600",
-            "space-800",
-            "space-1000"
-          ]
-        }
-      },
-      {
-        "name": "paddingInline",
-        "type": "Space",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "space-0",
-            "space-025",
-            "space-050",
-            "space-075",
-            "space-100",
-            "space-150",
-            "space-200",
-            "space-250",
-            "space-300",
-            "space-400",
-            "space-500",
-            "space-600",
-            "space-800",
-            "space-1000"
-          ]
-        }
-      },
-      {
-        "name": "paddingBlock",
-        "type": "Space",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "space-0",
-            "space-025",
-            "space-050",
-            "space-075",
-            "space-100",
-            "space-150",
-            "space-200",
-            "space-250",
-            "space-300",
-            "space-400",
-            "space-500",
-            "space-600",
-            "space-800",
-            "space-1000"
-          ]
-        }
-      },
-      {
-        "name": "background",
-        "type": "Background",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "neutral",
-            "danger",
-            "surface",
-            "surface-raised",
-            "surface-sunken",
-            "surface-overlay",
-            "selected",
-            "brand-subtle",
-            "information",
-            "success",
-            "warning"
-          ]
-        }
-      },
-      {
-        "name": "radius",
-        "type": "Radius",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "none",
-            "small",
-            "medium",
-            "large",
-            "full"
-          ]
-        }
-      },
-      {
-        "name": "shadow",
-        "type": "Shadow",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "raised",
-            "overflow",
-            "overlay"
-          ]
-        }
-      },
-      {
-        "name": "border",
-        "type": "Border",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "enum": [
-            false,
-            true,
-            "bold"
-          ]
-        }
-      },
-      {
-        "name": "maxWidth",
-        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
-        "required": false,
-        "origin": "own",
-        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "small",
-            "medium",
-            "large",
-            "xlarge"
-          ]
-        }
-      },
-      {
-        "name": "grow",
-        "type": "boolean",
-        "required": false,
-        "origin": "own",
-        "description": "Takes the space left in a Stack or SplitPane (the middle between a header and a footer).",
-        "schema": {
-          "type": "boolean"
-        }
-      },
-      {
         "name": "role",
         "type": "AriaRole",
         "required": false,
@@ -1491,7 +1325,7 @@
       },
       {
         "name": "children",
-        "type": "React.ReactNode",
+        "type": "ReactNode | undefined | React.ReactNode",
         "required": false,
         "origin": "dom"
       },
@@ -2654,6 +2488,22 @@
         }
       },
       {
+        "name": "radius",
+        "type": "Radius",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "rows",
         "type": "number",
         "required": false,
@@ -2687,6 +2537,130 @@
         "origin": "dom",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "padding",
+        "type": "Space",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "space-0",
+            "space-025",
+            "space-050",
+            "space-075",
+            "space-100",
+            "space-150",
+            "space-200",
+            "space-250",
+            "space-300",
+            "space-400",
+            "space-500",
+            "space-600",
+            "space-800",
+            "space-1000"
+          ]
+        }
+      },
+      {
+        "name": "paddingInline",
+        "type": "Space",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "space-0",
+            "space-025",
+            "space-050",
+            "space-075",
+            "space-100",
+            "space-150",
+            "space-200",
+            "space-250",
+            "space-300",
+            "space-400",
+            "space-500",
+            "space-600",
+            "space-800",
+            "space-1000"
+          ]
+        }
+      },
+      {
+        "name": "paddingBlock",
+        "type": "Space",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "space-0",
+            "space-025",
+            "space-050",
+            "space-075",
+            "space-100",
+            "space-150",
+            "space-200",
+            "space-250",
+            "space-300",
+            "space-400",
+            "space-500",
+            "space-600",
+            "space-800",
+            "space-1000"
+          ]
+        }
+      },
+      {
+        "name": "background",
+        "type": "Background",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "danger",
+            "surface",
+            "surface-raised",
+            "surface-sunken",
+            "surface-overlay",
+            "selected",
+            "brand-subtle",
+            "information",
+            "success",
+            "warning"
+          ]
+        }
+      },
+      {
+        "name": "shadow",
+        "type": "Shadow",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "raised",
+            "overflow",
+            "overlay"
+          ]
+        }
+      },
+      {
+        "name": "border",
+        "type": "Border",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "enum": [
+            false,
+            true,
+            "bold"
+          ]
         }
       },
       {
@@ -2932,6 +2906,31 @@
         "origin": "dom",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "as",
+        "type": "LayoutElement",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "form",
+            "div",
+            "span",
+            "section",
+            "article",
+            "main",
+            "aside",
+            "header",
+            "footer",
+            "nav",
+            "ul",
+            "ol",
+            "li",
+            "fieldset"
+          ]
         }
       },
       {
@@ -3408,28 +3407,29 @@
         }
       },
       {
-        "name": "as",
-        "type": "LayoutElement",
+        "name": "maxWidth",
+        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
         "required": false,
         "origin": "own",
+        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
         "schema": {
           "type": "string",
           "enum": [
-            "form",
-            "div",
-            "span",
-            "section",
-            "article",
-            "main",
-            "aside",
-            "header",
-            "footer",
-            "nav",
-            "ul",
-            "ol",
-            "li",
-            "fieldset"
+            "small",
+            "medium",
+            "large",
+            "xlarge"
           ]
+        }
+      },
+      {
+        "name": "grow",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Takes the space left in a Stack or SplitPane (the middle between a header and a footer).",
+        "schema": {
+          "type": "boolean"
         }
       },
       {
@@ -3507,13 +3507,16 @@
       },
       {
         "name": "minHeight",
-        "type": "\"viewport\"",
+        "type": "\"small\" | \"medium\" | \"large\" | \"viewport\" | \"small\" | \"medium\" | \"large\"",
         "required": false,
         "origin": "own",
-        "description": "`viewport`: at least the screen's height (an app or sign-in page frame), with a `grow` child taking the space left\nbetween the header and the footer. The small viewport height, so a phone's collapsing browser bars move nothing.",
+        "description": "`viewport`: at least the screen's height (an app or sign-in page frame), with a `grow` child taking the space left\nbetween the header and the footer. The small viewport height, so a phone's collapsing browser bars move nothing.\nOr a step of the height scale (`small` 20rem, `medium` 30rem, `large` 40rem), as on Box.",
         "schema": {
           "type": "string",
           "enum": [
+            "small",
+            "medium",
+            "large",
             "viewport"
           ]
         }

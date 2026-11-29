@@ -117,6 +117,17 @@ export const MAX_WIDTH: Record<MaxWidth, string> = {
   xlarge: "w-full max-w-[var(--ds-width-xlarge,75rem)]",
 };
 
+export const MIN_HEIGHT_TOKENS = ["small", "medium", "large"] as const;
+/** A layout part's minimum height: small 20rem, medium 30rem (a sign-in card), large 40rem. */
+export type MinHeight = (typeof MIN_HEIGHT_TOKENS)[number];
+
+/** Each falls back to its value, so a theme.css generated before the height tokens keeps the minimum. */
+export const MIN_HEIGHT: Record<MinHeight, string> = {
+  small: "min-h-[var(--ds-height-small,20rem)]",
+  medium: "min-h-[var(--ds-height-medium,30rem)]",
+  large: "min-h-[var(--ds-height-large,40rem)]",
+};
+
 /** Takes the space left in its flex parent; `min-*-0` lets it shrink below its content (a scrolling middle). */
 export const GROW = "min-h-0 min-w-0 flex-1";
 
