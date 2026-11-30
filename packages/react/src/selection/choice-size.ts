@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 
 import { useComponentDefaults, type ComponentSize } from "../defaults";
