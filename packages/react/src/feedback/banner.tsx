@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import type { Tone } from "../tone";
 import { CloseButton } from "../action/close-button";
@@ -28,6 +29,11 @@ type BannerCommon = {
   onDismiss?: () => void;
   /** The close button's name when "Close" alone is too vague ("Close cookie notice"). */
   dismissLabel?: string;
+  /**
+   * The corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner
+   * (a panel never becomes a pill). The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 export type BannerProps = BannerCommon &
@@ -137,7 +143,7 @@ function publishOffsets() {
 }
 
 function FloatingBanner({
-  tone = "information", title, children, actions, onDismiss, dismissLabel, "aria-label": ariaLabel, avoid, icon,
+  tone = "information", title, children, actions, onDismiss, dismissLabel, "aria-label": ariaLabel, avoid, icon, radius,
 }: Extract<BannerProps, { placement: "floating" }>) {
   const banner = React.useRef<HTMLDivElement>(null);
   const avoidOffset = useAvoidOffset(avoid);
@@ -192,6 +198,7 @@ function FloatingBanner({
         LAYER.floatingBanner,
         "rounded-ds-large bg-ds-surface-overlay px-ds-200 py-ds-150 text-body text-ds-text shadow-ds-overlay inset-ring-1 inset-ring-ds-border",
         glyph ? "grid-cols-[auto_1fr] min-[480px]:grid-cols-[auto_1fr_auto]" : "grid-cols-1 min-[480px]:grid-cols-[1fr_auto]",
+        surfaceRadiusClass(radius),
       )}
     >
       {glyph && <IconGlyph name={glyph} size="large" color={TONE[tone].iconColor} data-slot="banner-icon" />}
@@ -220,7 +227,9 @@ function FloatingBanner({
  * cookie notice).
  */
 export function Banner(props: BannerProps) {
-  if (props.placement === "floating") return <FloatingBanner {...props} />;
+  // Resolved before the branch: the floating banner portals out of the provider's subtree only after mount.
+  const radius = useRadius(props.radius);
+  if (props.placement === "floating") return <FloatingBanner {...props} radius={radius} />;
   const { tone = "information", title, children, actions, onDismiss, dismissLabel } = props;
   const look = TONE[tone];
   return (
@@ -229,7 +238,7 @@ export function Banner(props: BannerProps) {
       role={tone === "danger" ? "alert" : "status"}
       data-slot="banner"
       data-tone={tone}
-      className={cn("flex items-start gap-ds-150 rounded-ds-large p-ds-200 text-body text-ds-text inset-ring-1", look.frame)}
+      className={cn("flex items-start gap-ds-150 rounded-ds-large p-ds-200 text-body text-ds-text inset-ring-1", look.frame, surfaceRadiusClass(radius))}
     >
       <IconGlyph name={look.icon} size="large" color={look.iconColor} data-slot="banner-icon" />
       <div data-slot="banner-body" className="flex min-w-0 flex-1 flex-col gap-ds-050">

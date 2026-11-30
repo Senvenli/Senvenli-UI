@@ -17,6 +17,7 @@ import {
   type SortDescriptor,
 } from "react-aria-components";
 
+import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { IconGlyph } from "../display/icon";
 import { Skeleton } from "../feedback/skeleton";
@@ -97,6 +98,11 @@ export type TableProps<T> = {
   collapseBelow?: "sm" | "md" | "lg";
   /** A collapsed row's own content, in place of the label–value lines (the card keeps its selection and action). */
   renderCollapsedRow?: (row: T) => React.ReactNode;
+  /**
+   * The frame's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 const SORT_ICON = { ascending: "arrow-up", descending: "arrow-down" } as const;
@@ -251,12 +257,14 @@ export function TableView<T extends object>({
   renderCollapsedRow,
   virtual,
   component = "Table",
+  radius: ownRadius,
 }: TableProps<T> & {
   virtual?: { height: number };
   /** The component the warnings name: DataTable passes its own. */
   component?: "Table" | "DataTable";
 }) {
   const { locale } = useLocale();
+  const radius = useRadius(ownRadius);
   const [scrolled, setScrolled] = React.useState(false);
   const selectable = selectionMode !== "none";
   const multiple = selectionMode === "multiple";
@@ -478,7 +486,7 @@ export function TableView<T extends object>({
       aria-busy={isLoading || undefined}
       onScroll={maxHeight && !virtual ? (event) => setScrolled(event.currentTarget.scrollTop > 0) : undefined}
       style={maxHeight && !virtual ? { maxHeight } : undefined}
-      className={cn(virtual ? "overflow-hidden" : "overflow-auto", "rounded-ds-large bg-ds-surface-raised shadow-ds-raised", maxHeight && "overscroll-contain")}
+      className={cn(virtual ? "overflow-hidden" : "overflow-auto", "rounded-ds-large bg-ds-surface-raised shadow-ds-raised", maxHeight && "overscroll-contain", surfaceRadiusClass(radius))}
     >
       {isLoading && rows.length > 0 && (
         // Sticky and zero-high, so the bar stays at the top of the frame while the rows scroll under it.

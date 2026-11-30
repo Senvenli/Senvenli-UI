@@ -4,6 +4,7 @@ import type { Density } from "../density";
 import * as React from "react";
 import { useLocale, type Key, type Selection, type SortDescriptor } from "react-aria-components";
 
+import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/button";
 import { EmptyState } from "../feedback/empty-state";
@@ -112,6 +113,11 @@ type DataTableBase<T> = {
   collapseBelow?: "sm" | "md" | "lg";
   /** A collapsed row's own content, in place of the label–value lines. */
   renderCollapsedRow?: (row: T) => React.ReactNode;
+  /**
+   * The table's frame (and its error panel): `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 export type DataTableProps<T> = DataTableBase<T> &
@@ -182,6 +188,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     renderCollapsedRow,
   } = props;
   const { locale } = useLocale();
+  const radius = useRadius(props.radius);
   // The view: the app's (`view`), or the table's own.
   const [own, setOwn] = React.useState<DataTableView>(() => ({ page: 1, sort: defaultSort, search: "", filters: {}, ...props.defaultView }));
   const view = props.view ?? own;
@@ -419,7 +426,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         </Banner>
       )}
       {status === "error" && !refreshFailed ? (
-        <div data-slot="data-table-error" className="rounded-ds-large bg-ds-surface-raised py-ds-400 shadow-ds-raised">
+        <div data-slot="data-table-error" className={cn("rounded-ds-large bg-ds-surface-raised py-ds-400 shadow-ds-raised", surfaceRadiusClass(radius))}>
           <EmptyState
             size="small"
             tone="danger"
@@ -437,6 +444,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       ) : (
         <TableView
           component="DataTable"
+          radius={radius}
           isLoading={isLoading}
           collapseBelow={collapseBelow}
           renderCollapsedRow={renderCollapsedRow}

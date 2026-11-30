@@ -12,6 +12,7 @@ import {
   type Selection,
 } from "react-aria-components";
 
+import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { TouchTarget } from "../action/touch-target";
 import { IconGlyph, type IconName } from "../display/icon";
@@ -104,6 +105,11 @@ export type TileGridProps<T> = {
    * so it is the `returnFocusRef` for a confirm whose action removes the tile it was opened from.
    */
   ref?: React.Ref<HTMLDivElement>;
+  /**
+   * Each tile's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.
+   * The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 /**
@@ -138,7 +144,9 @@ export function TileGrid<T extends object>({
   dragAndDrop,
   emptyState,
   ref,
+  radius: ownRadius,
 }: TileGridProps<T>) {
+  const radius = useRadius(ownRadius);
   const onReorder = dragAndDrop?.onReorder;
   const onFileDrop = dragAndDrop?.onFileDrop;
   const acceptedFileTypes = dragAndDrop?.acceptedFileTypes;
@@ -199,6 +207,7 @@ export function TileGrid<T extends object>({
             data-drop={cue && cue.key === key ? cue.position : undefined}
             className={cn(
               "group/tile relative flex flex-col overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised outline-hidden",
+              surfaceRadiusClass(radius),
               (onAction || selectionMode !== "none") && "cursor-pointer data-[hovered]:bg-ds-surface-hovered",
               "data-[selected]:ring-2 data-[selected]:ring-ds-border-selected",
               // Focus is an inset ring (no outer ring); a selected tile also shows its checkbox, so the two never rely on color alone.

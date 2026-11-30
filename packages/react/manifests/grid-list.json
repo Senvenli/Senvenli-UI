@@ -191,6 +191,23 @@
         "description": "Shown when there are no rows: an `EmptyState` or a sentence."
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The list's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.\nThe provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "layout",
         "type": "\"stack\" | \"grid\"",
         "required": false,
