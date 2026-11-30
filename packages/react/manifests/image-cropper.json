@@ -84,7 +84,20 @@
         "required": false,
         "origin": "own",
         "default": "16 / 9",
-        "description": "16:9 by default; `\"free\"` keeps the image's own shape. Ignored when presets are given."
+        "description": "16:9 by default; `\"free\"` keeps the image's own shape. Ignored when presets are given.",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "free"
+              ]
+            }
+          ]
+        }
       },
       {
         "name": "aspectPresets",

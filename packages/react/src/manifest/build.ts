@@ -222,6 +222,13 @@ function schemaOf(checker: ts.TypeChecker, types: ts.Type[], depth = 0): JsonSch
     const values = [...new Set(parts.map(literal))];
     if (values.length <= MAX_ENUM) return { enum: values };
   }
+  // A number or a few words (`maxRows: number | "none"`): either one.
+  const numeric = parts.filter((t) => t.flags & (ts.TypeFlags.Number | ts.TypeFlags.NumberLiteral));
+  if (numeric.length > 0 && numeric.length < parts.length && depth === 0 && all(ts.TypeFlags.Number | ts.TypeFlags.NumberLiteral | ts.TypeFlags.StringLiteral)) {
+    const number = schemaOf(checker, numeric, depth + 1);
+    const words = schemaOf(checker, parts.filter((t) => t.flags & ts.TypeFlags.StringLiteral), depth + 1);
+    if (number && words) return { anyOf: [number, words] };
+  }
   if (all(ts.TypeFlags.NumberLiteral)) {
     return { type: "number", enum: [...new Set(parts.map((t) => (t as ts.NumberLiteralType).value))] };
   }
