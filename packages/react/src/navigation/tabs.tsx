@@ -14,7 +14,7 @@ import {
 } from "react-aria-components";
 
 import { cn } from "../utils";
-import { MotionScope, useComponentDefaults, type ComponentSize, type WithMotion } from "../defaults";
+import { MotionScope, radiusClass, useComponentDefaults, useRadius, type ComponentRadius, type ComponentSize, type WithMotion } from "../defaults";
 import { Badge } from "../display/badge";
 
 export type TabItem = {
@@ -46,6 +46,11 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical";
   /** `small`, `medium` (default) or `large`; the provider default otherwise. */
   size?: ComponentSize;
+  /**
+   * The boxed tabs' corners (`pills`, `outline`): `none`, `small`, `medium` (the design), `large` or `full`, for the
+   * tab and its sliding fill or frame. `underline` has no box to shape. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 export type TabsVariant = "underline" | "pills" | "outline";
@@ -106,7 +111,7 @@ const TAB_BOXED: Record<ComponentSize, string> = { small: "px-ds-100", medium: "
 type TabsOrientation = "horizontal" | "vertical";
 
 /** What a TabList and its Tabs draw, from Tabs, so composed tabs look the same as `items`. */
-const TabsLook = React.createContext<{ variant: TabsVariant; orientation: TabsOrientation; size: ComponentSize }>({
+const TabsLook = React.createContext<{ variant: TabsVariant; orientation: TabsOrientation; size: ComponentSize; radius?: ComponentRadius }>({
   variant: "underline",
   orientation: "horizontal",
   size: "medium",
@@ -152,7 +157,7 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
 /** One tab: its label, an optional count, and the sliding underline when selected. */
 export function Tab({ id, children, count, isDisabled }: TabProps) {
   const look = React.useContext(TabsLook);
-  const boxed = look.variant !== "underline" && cn("rounded-ds-control-medium", TAB_BOXED[look.size]);
+  const boxed = look.variant !== "underline" && cn("rounded-ds-control-medium", TAB_BOXED[look.size], radiusClass(look.radius));
   return (
     <AriaTab
       id={id}
@@ -160,7 +165,7 @@ export function Tab({ id, children, count, isDisabled }: TabProps) {
       data-slot="tab"
       className={cn(TAB, TAB_SIZE[look.size], boxed, look.orientation === "vertical" && "w-full justify-start")}
     >
-      <SelectionIndicator data-slot="tab-indicator" className={TAB_INDICATOR[look.variant][look.orientation]} />
+      <SelectionIndicator data-slot="tab-indicator" className={cn(TAB_INDICATOR[look.variant][look.orientation], look.variant !== "underline" && radiusClass(look.radius))} />
       {children}
       {count !== undefined && count > 0 && (
         <span data-slot="tab-count" className="flex">
@@ -191,11 +196,12 @@ export function TabPanel({ id, children }: TabPanelProps) {
  * `Tab` and `TabPanel` as children; both render the same parts.
  */
 function TabsBody({
-  items, children, selectedKey, defaultSelectedKey, onSelectionChange, "aria-label": label, variant = "underline", orientation = "horizontal", size: ownSize,
+  items, children, selectedKey, defaultSelectedKey, onSelectionChange, "aria-label": label, variant = "underline", orientation = "horizontal", size: ownSize, radius: ownRadius,
 }: TabsProps) {
   const defaults = useComponentDefaults();
   const size = ownSize ?? defaults.size ?? "medium";
-  const look = React.useMemo(() => ({ variant, orientation, size }), [variant, orientation, size]);
+  const radius = ownRadius ?? defaults.radius;
+  const look = React.useMemo(() => ({ variant, orientation, size, radius }), [variant, orientation, size, radius]);
   return (
     <TabsLook.Provider value={look}>
       <AriaTabs
@@ -241,6 +247,20 @@ export type SegmentedControlProps = {
   defaultValue?: Key;
   onChange?: (value: Key) => void;
   isDisabled?: boolean;
+  /**
+   * The track's corners: `none`, `small`, `medium` (the design), `large` or `full`; the segments inside stay
+   * concentric (the track's radius minus its 2px padding). The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
+};
+
+/** The track's radius as a value, which the segments' corners subtract the padding from. */
+const SEGMENT_TRACK: Record<ComponentRadius, string> = {
+  none: "rounded-none [--ds-segment-track-radius:0px]",
+  small: "rounded-ds-small [--ds-segment-track-radius:var(--ds-radius-small)]",
+  medium: "rounded-ds-medium [--ds-segment-track-radius:var(--ds-radius-medium)]",
+  large: "rounded-ds-large [--ds-segment-track-radius:var(--ds-radius-large)]",
+  full: "rounded-ds-full [--ds-segment-track-radius:9999px]",
 };
 
 /**
@@ -248,11 +268,11 @@ export type SegmentedControlProps = {
  * sit in the 2px-padded track, so their corner is the track's minus that padding: concentric at every radius.
  */
 const SEGMENT_INDICATOR =
-  "absolute inset-0 -z-10 rounded-[max(0px,calc(var(--ds-radius-control-medium,var(--ds-radius-medium))-2px))] bg-ds-background-segment-selected shadow-ds-raised " +
+  "absolute inset-0 -z-10 rounded-[max(0px,calc(var(--ds-segment-track-radius,var(--ds-radius-control-medium,var(--ds-radius-medium)))-2px))] bg-ds-background-segment-selected shadow-ds-raised " +
   "transition-[translate,width] duration-(--ds-duration-medium) ease-ds-standard motion-reduce:transition-none";
 
 const SEGMENT =
-  "inline-flex h-7 cursor-pointer data-[disabled]:cursor-not-allowed items-center rounded-[max(0px,calc(var(--ds-radius-control-medium,var(--ds-radius-medium))-2px))] px-ds-150 text-body font-[500] whitespace-nowrap text-ds-text-subtle outline-hidden " +
+  "inline-flex h-7 cursor-pointer data-[disabled]:cursor-not-allowed items-center rounded-[max(0px,calc(var(--ds-segment-track-radius,var(--ds-radius-control-medium,var(--ds-radius-medium)))-2px))] px-ds-150 text-body font-[500] whitespace-nowrap text-ds-text-subtle outline-hidden " +
   "transition-[background-color,color,box-shadow] duration-(--ds-duration-fast) motion-reduce:transition-none " +
   "data-[hovered]:text-ds-text " +
   "relative isolate data-[selected]:text-ds-text " +
@@ -262,7 +282,8 @@ const SEGMENT =
  * Tabs' compact sibling for switching a filter or a scale (day · week · month), not for views. One
  * option is always chosen; arrow keys move between them.
  */
-export function SegmentedControl({ label, items, value, defaultValue, onChange, isDisabled }: SegmentedControlProps) {
+export function SegmentedControl({ label, items, value, defaultValue, onChange, isDisabled, radius: ownRadius }: SegmentedControlProps) {
+  const radius = useRadius(ownRadius);
   const [own, setOwn] = React.useState<Key | undefined>(defaultValue ?? items[0]?.id);
   const current = value ?? own;
   return (
@@ -279,7 +300,7 @@ export function SegmentedControl({ label, items, value, defaultValue, onChange, 
       }}
       isDisabled={isDisabled}
       data-slot="segmented-control"
-      className={cn("inline-flex w-fit max-w-full self-start gap-0.5 overflow-x-auto rounded-ds-control-medium bg-ds-background-neutral p-0.5", "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}
+      className={cn("inline-flex w-fit max-w-full self-start gap-0.5 overflow-x-auto rounded-ds-control-medium bg-ds-background-neutral p-0.5", "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", radius && SEGMENT_TRACK[radius])}
     >
       {items.map((item) => (
         <AriaToggleButton key={item.id} id={item.id} data-slot="segment" className={SEGMENT}>

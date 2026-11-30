@@ -6,5 +6,6 @@ export default [
   { id: "variants", title: "Variants and sizes", description: "`underline` (default), `pills` and `outline`; `size` small, medium or large." },
   { id: "vertical", title: "Vertical", description: "`orientation=\"vertical\"`: the tabs in a column beside the panel; arrows go up and down." },
   { id: "controlled", title: "Controlled", description: "The app owns the selected tab, for example to keep it in the URL." },
+  { id: "radius", title: "Radius", description: "`radius` on `pills` and `outline` tabs and on SegmentedControl: none, small, medium (the design), large or full; the provider can set it for every component." },
   { id: "segmented-control", title: "SegmentedControl", description: "A small set of options switched inline, with no panels of its own." },
 ] satisfies ExampleMeta[];
