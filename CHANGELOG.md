@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.17 (2026-11-30)
+
+- `@senvenli/tokens`: height tokens `ds-height-small` (20rem), `medium` (30rem) and `large` (40rem), not scaled by
+  density. Regenerate a static theme CSS made with the CLI to have them; the components also work without them.
+- `@senvenli/react` layout:
+  - `minHeight` from that scale on Box, Stack, SplitPane and Grid. Vertical Stack's `minHeight` is `"viewport"` or a
+    step.
+  - `maxWidth` and vertical Stack's `justify` take a value per viewport breakpoint, as Grid's `columns` does:
+    `maxWidth={{ base: "small", md: "large" }}`, `justify={{ base: "start", md: "center" }}`.
+  - Docs: Stack "Per screen size".
+- `@senvenli/react` Card: `maxWidth` (one value or per breakpoint) and `minHeight`, so a sign-in card keeps one height
+  across its steps and narrows where its layout folds. Docs: Card "A steady height".
+- `@senvenli/react` EmptyState: `autoFocusTitle` moves focus to the title when the state appears (an outcome that
+  replaces a form). It needs `headingLevel` and is not for use with `announce`. Docs: "An outcome that takes focus".
+- `@senvenli/react` PasswordField (`Input type="password"`): `size`, as on the other fields.
+- Manifests: a prop that takes a value or a per-breakpoint object keeps its schema when it comes from several union
+  arms (Grid, Card and Stack `maxWidth`).
+- `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.16 (2026-11-29)
 
 - `@senvenli/tokens`: width tokens `ds-width-small` (24rem), `medium` (35rem), `large` (55rem) and `xlarge` (75rem),
