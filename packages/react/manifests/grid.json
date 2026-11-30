@@ -310,17 +310,72 @@
       },
       {
         "name": "maxWidth",
-        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
+        "type": "Responsive<\"small\" | \"medium\" | \"large\" | \"xlarge\">",
         "required": false,
         "origin": "own",
-        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
+        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`. Or one per viewport\nbreakpoint, mobile-first, as Grid's `columns`: `{ base: \"small\", md: \"large\" }` (a narrow card on phones).",
         "schema": {
-          "type": "string",
-          "enum": [
-            "small",
-            "medium",
-            "large",
-            "xlarge"
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "small",
+                "medium",
+                "large",
+                "xlarge"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "base": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "sm": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "md": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "lg": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "xl": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                }
+              }
+            }
           ]
         }
       },

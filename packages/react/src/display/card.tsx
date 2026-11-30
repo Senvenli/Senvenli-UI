@@ -7,7 +7,7 @@ import { Button as AriaButton, Link as AriaLink, type LinkProps as AriaLinkProps
 import { cn } from "../utils";
 import { radiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { IconGlyph, type IconName } from "./icon";
-import { MAX_WIDTH, MIN_HEIGHT, type MaxWidth, type MinHeight } from "../layout/tokens";
+import { MAX_WIDTH, MAX_WIDTH_AT, MIN_HEIGHT, responsiveClasses, type MaxWidth, type MinHeight, type Responsive } from "../layout/tokens";
 
 export type CardVariant = "raised" | "outline" | "sunken";
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -39,8 +39,11 @@ type CardBase = {
   children: React.ReactNode;
   /** The card's name when it is interactive and has no CardHeader title. */
   "aria-label"?: string;
-  /** The widest it gets, from the measure scale (as on Box): `large` (55rem) for a sign-in card. */
-  maxWidth?: MaxWidth;
+  /**
+   * The widest it gets, from the measure scale (as on Box): `large` (55rem) for a sign-in card. Or one per viewport
+   * breakpoint: `{ base: "small", md: "large" }` keeps it narrow where its layout folds.
+   */
+  maxWidth?: Responsive<MaxWidth>;
   /** The least it gets, from the height scale (as on Box), so changing content does not move the page. */
   minHeight?: MinHeight;
 };
@@ -114,7 +117,7 @@ export function CardFrame({
             "transition-shadow duration-(--ds-duration-instant) ease-ds-standard has-[[data-slot=card-link][data-hovered]]:shadow-ds-overlay has-[[data-slot=card-link][data-pressed]]:shadow-ds-raised",
           interactive && variant !== "raised" && "has-[[data-slot=card-link][data-hovered]]:bg-ds-surface-hovered",
           isSelected && "ring-2 ring-ds-border-selected",
-          maxWidth && MAX_WIDTH[maxWidth],
+          responsiveClasses(maxWidth, MAX_WIDTH, MAX_WIDTH_AT),
           minHeight && MIN_HEIGHT[minHeight],
         )}
       >

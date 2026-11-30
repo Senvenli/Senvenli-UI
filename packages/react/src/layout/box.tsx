@@ -2,8 +2,8 @@ import * as React from "react";
 
 import { cn } from "../utils";
 import {
-  BACKGROUND, GROW, MAX_WIDTH, MIN_HEIGHT, PADDING, PADDING_BLOCK, PADDING_INLINE, RADIUS, SHADOW, borderClass,
-  type Background, type Border, type MaxWidth, type MinHeight, type Radius, type Shadow, type Space,
+  BACKGROUND, GROW, MAX_WIDTH, MAX_WIDTH_AT, MIN_HEIGHT, PADDING, PADDING_BLOCK, PADDING_INLINE, RADIUS, SHADOW, borderClass, responsiveClasses,
+  type Background, type Border, type MaxWidth, type MinHeight, type Radius, type Responsive, type Shadow, type Space,
 } from "./tokens";
 
 /** Visual props shared by Box and Pressable. Token names only. */
@@ -33,9 +33,10 @@ export function boxClasses({ padding, paddingInline, paddingBlock, background, r
 export type LayoutSizeProps = {
   /**
    * The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),
-   * `xlarge` 75rem. It fills the width up to that; centre it with the parent's `align="center"`.
+   * `xlarge` 75rem. It fills the width up to that; centre it with the parent's `align="center"`. Or one per viewport
+   * breakpoint, mobile-first, as Grid's `columns`: `{ base: "small", md: "large" }` (a narrow card on phones).
    */
-  maxWidth?: MaxWidth;
+  maxWidth?: Responsive<MaxWidth>;
   /** Takes the space left in a Stack or SplitPane (the middle between a header and a footer). */
   grow?: boolean;
   /**
@@ -46,7 +47,7 @@ export type LayoutSizeProps = {
 };
 
 export function sizeClasses({ maxWidth, grow, minHeight }: LayoutSizeProps) {
-  return cn(maxWidth && MAX_WIDTH[maxWidth], grow && GROW, minHeight && MIN_HEIGHT[minHeight]);
+  return cn(responsiveClasses(maxWidth, MAX_WIDTH, MAX_WIDTH_AT), grow && GROW, minHeight && MIN_HEIGHT[minHeight]);
 }
 
 type LayoutElement = "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol" | "li" | "span" | "form" | "fieldset";

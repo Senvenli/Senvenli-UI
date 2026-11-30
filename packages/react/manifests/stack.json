@@ -3408,17 +3408,72 @@
       },
       {
         "name": "maxWidth",
-        "type": "\"small\" | \"medium\" | \"large\" | \"xlarge\"",
+        "type": "Responsive<\"small\" | \"medium\" | \"large\" | \"xlarge\">",
         "required": false,
         "origin": "own",
-        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`.",
+        "description": "The widest it gets, from the measure scale: `small` 24rem (a form), `medium` 35rem, `large` 55rem (a card),\n`xlarge` 75rem. It fills the width up to that; centre it with the parent's `align=\"center\"`. Or one per viewport\nbreakpoint, mobile-first, as Grid's `columns`: `{ base: \"small\", md: \"large\" }` (a narrow card on phones).",
         "schema": {
-          "type": "string",
-          "enum": [
-            "small",
-            "medium",
-            "large",
-            "xlarge"
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "small",
+                "medium",
+                "large",
+                "xlarge"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "base": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "sm": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "md": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "lg": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                },
+                "xl": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                  ]
+                }
+              }
+            }
           ]
         }
       },
@@ -3491,17 +3546,72 @@
       },
       {
         "name": "justify",
-        "type": "Justify",
+        "type": "Responsive<Justify> | Justify",
         "required": false,
         "origin": "own",
-        "description": "Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack.",
+        "description": "Main-axis distribution (block axis): `center` puts the children in the middle of a taller stack. Or one per\nviewport breakpoint, mobile-first: `{ base: \"start\", md: \"center\" }` (top on phones, centred on wide screens).",
         "schema": {
-          "type": "string",
-          "enum": [
-            "start",
-            "end",
-            "center",
-            "between"
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "start",
+                "end",
+                "center",
+                "between"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "base": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "center",
+                    "between"
+                  ]
+                },
+                "sm": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "center",
+                    "between"
+                  ]
+                },
+                "md": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "center",
+                    "between"
+                  ]
+                },
+                "lg": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "center",
+                    "between"
+                  ]
+                },
+                "xl": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "center",
+                    "between"
+                  ]
+                }
+              }
+            }
           ]
         }
       },
