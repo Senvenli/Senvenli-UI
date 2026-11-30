@@ -1,0 +1,305 @@
+{
+  "$schema": "https://design.senvenli.com/schema/component.full.json",
+  "kind": "component",
+  "family": "charts",
+  "status": "alpha",
+  "import": "@senvenli/react/charts",
+  "name": "span-chart",
+  "title": "Span chart",
+  "exports": [
+    "SpanChart"
+  ],
+  "description": "Periods on one time axis drawn to scale, one bar per row, with an optional reference line that splits the axis into a before and an after.",
+  "keywords": [
+    "span-chart",
+    "timeline",
+    "range bar",
+    "gantt",
+    "periods",
+    "phases"
+  ],
+  "usage": {
+    "when": [
+      "Periods with a start and an end compared on real time: a career, project phases, contracts, product versions.",
+      "When the proportions carry the message (ten years of one thing, then the switch)."
+    ],
+    "instead": [
+      {
+        "use": "timeline",
+        "when": "Events are moments, not durations."
+      },
+      {
+        "use": "stepper",
+        "when": "The steps lie ahead and are a flow to complete."
+      },
+      {
+        "use": "tracker",
+        "when": "One status per day or check."
+      }
+    ]
+  },
+  "a11y": {
+    "builtIn": [
+      "The figure is one image to screen readers, named by `summary` (by default each period with its range, then the reference line).",
+      "A \"Show as table\" button lists every period with its from, to and notes; the axis, tracks and line are hidden from screen readers.",
+      "The draw-in follows the app's motion setting and reduced motion."
+    ],
+    "youProvide": [
+      "A title that says what the periods are, and a `summary` sentence with the main point."
+    ]
+  },
+  "related": [
+    "timeline",
+    "tracker",
+    "bar-chart"
+  ],
+  "genui": {
+    "expose": false
+  },
+  "source": [
+    "src/charts/span-chart.tsx"
+  ],
+  "props": {
+    "SpanChart": [
+      {
+        "name": "tableView",
+        "type": "ChartTableView",
+        "required": false,
+        "origin": "own",
+        "description": "How the data is offered as a table. `swap` (default): a toggle at the end of the chart's top row turns the plot\ninto the table at the same height, scrolling inside, so the card never grows. `hidden`: no toggle; the table is\nthere for screen readers only. `none`: no table at all, for a chart that is already text (BarList).",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "hidden",
+            "none",
+            "swap"
+          ]
+        }
+      },
+      {
+        "name": "isTableOpen",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "The table is showing (`swap`), controlled; or `defaultTableOpen` + `onTableOpenChange`.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "defaultTableOpen",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "onTableOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "What the chart shows, over it; leave it out when a card or a heading already says so.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "Names the chart when it has no visible `title`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "isLoading",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "emptyState",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "data",
+        "type": "readonly SpanChartDatum[]",
+        "required": true,
+        "origin": "own",
+        "description": "One row each, in the order given; up to about six. Rows may overlap in time.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "brand"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "start"
+            ]
+          }
+        }
+      },
+      {
+        "name": "domain",
+        "type": "{ start?: number | undefined; end?: number | undefined; }",
+        "required": false,
+        "origin": "own",
+        "description": "The axis range; from the earliest start to the latest value by default. An open period runs to `end`."
+      },
+      {
+        "name": "ticks",
+        "type": "readonly number[]",
+        "required": false,
+        "origin": "own",
+        "description": "Axis labels, on the same scale as the data; a few evenly spaced values by default. The axis end reads \"now\" when a period is open.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "name": "referenceLine",
+        "type": "SpanChartReferenceLine",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "valueFormatter",
+        "type": "ChartValueFormatter",
+        "required": false,
+        "origin": "own",
+        "default": "years",
+        "description": "Writes a value: the years in the labels, the ticks and the table. The whole part by default (2011.2 → \"2011\")."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The point in one sentence, for screen readers; the rows with their ranges by default.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "ds-background-neutral",
+    "ds-background-neutral-pressed",
+    "ds-background-neutral-subtle-hovered",
+    "ds-background-selected",
+    "ds-border",
+    "ds-border-bold",
+    "ds-border-focused",
+    "ds-chart-1",
+    "ds-chart-2",
+    "ds-chart-3",
+    "ds-chart-4",
+    "ds-chart-5",
+    "ds-chart-neutral",
+    "ds-icon",
+    "ds-icon-brand",
+    "ds-icon-subtle",
+    "ds-radius-control-small",
+    "ds-radius-full",
+    "ds-radius-medium",
+    "ds-radius-small",
+    "ds-radius-xsmall",
+    "ds-shadow-overlay",
+    "ds-space-050",
+    "ds-space-075",
+    "ds-space-100",
+    "ds-space-150",
+    "ds-space-200",
+    "ds-space-300",
+    "ds-space-400",
+    "ds-surface-overlay",
+    "ds-surface-raised",
+    "ds-text",
+    "ds-text-brand",
+    "ds-text-danger",
+    "ds-text-subtle",
+    "ds-text-subtlest",
+    "ds-text-success",
+    "font-ds-mono"
+  ],
+  "strings": [
+    "chartCategory",
+    "chartFrom",
+    "chartNoData",
+    "chartNotes",
+    "chartNow",
+    "chartOther",
+    "chartPeriod",
+    "chartShare",
+    "chartTo",
+    "chartTrend",
+    "chartValue",
+    "gaugeTarget",
+    "hideDataTable",
+    "selection",
+    "showDataTable",
+    "sparklineSummary"
+  ],
+  "quality": {
+    "tests": true,
+    "a11y": false,
+    "docs": false,
+    "visual": false,
+    "dark": false,
+    "rtl": false,
+    "mcp": true,
+    "generic": true
+  }
+}

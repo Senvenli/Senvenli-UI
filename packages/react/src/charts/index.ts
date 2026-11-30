@@ -58,6 +58,8 @@ export type {
   TrackerTone,
 } from "./list-charts";
 export { FlowChart } from "./flow-chart";
+export { SpanChart } from "./span-chart";
+export type { SpanChartDatum, SpanChartProps, SpanChartReferenceLine, SpanChartTone } from "./span-chart";
 export type { FlowChartProps, FlowLink, FlowNode } from "./flow-chart";
 export { Heatmap } from "./report-charts";
 export type { HeatmapCell, HeatmapProps, WaterfallChartStep } from "./report-charts";
