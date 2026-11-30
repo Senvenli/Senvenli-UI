@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.21 (2026-11-30)
+
+- `@senvenli/react` Image: **Fix** a server-rendered picture that failed before the page hydrated showing the
+  browser's broken-picture glyph and alt text instead of the icon fallback. On mount the image now checks for a
+  finished picture with no pixels (as Avatar does), and the alt text never shows over the tile.
+- Docs: Image shows its `radius` scale; the Markdown and JSON links on component and doc pages open the files.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.20 (2026-11-30)
 
 - `@senvenli/react` SpanChart (new): periods on one time axis drawn to scale, one bar per row (rows may overlap),
