@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.18 (2026-11-30)
+
+- `@senvenli/react` TextArea: `minRows` and `maxRows`, in lines of the field's own line height, drive the autosize.
+  `maxRows="none"` lets the field grow with its content, so the page scrolls instead of a box inside it (a long
+  document). Without them the design's 72 / 240px stays. Docs: "A long document".
+- Manifests: a prop that takes a number or a few words (`maxRows: number | "none"`, ImageCropper
+  `aspectRatio: number | "free"`) now has its schema.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.17 (2026-11-30)
 
 - `@senvenli/tokens`: height tokens `ds-height-small` (20rem), `medium` (30rem) and `large` (40rem), not scaled by
