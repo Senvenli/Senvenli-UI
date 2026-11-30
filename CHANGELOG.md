@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.20 (2026-11-30)
+
+- `@senvenli/react` SpanChart (new): periods on one time axis drawn to scale, one bar per row (rows may overlap),
+  with an optional `referenceLine` that splits the axis into a before and an after.
+  - Values are numbers on your scale with `valueFormatter`; a period with no `end` runs to the axis end and reads
+    "now" (new DS string `chartNow`).
+  - Two tones, `neutral` and `brand`, and the usual chart frame with "Show as table" (Period, From, To, Notes).
+  - It stacks by its own width on narrow layouts and draws in briefly on mount (off with the chart animation
+    setting or reduced motion).
+  - Docs: "Product phases" and "A career, drawn to scale".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.19 (2026-11-30)
 
 - `@senvenli/react`: **Fix** a Next.js App Router server component importing `@senvenli/react/display` or
