@@ -53,22 +53,45 @@ type TextAreaFieldProps = Omit<AriaTextFieldProps, "className" | "style" | "chil
    * {@link RequiredValidation} for the whole contract.
    */
   requiredValidation?: RequiredValidation;
+  /**
+   * The least it shows, in lines of text: `10` for a long document. Without it, the design's 72px (about three
+   * lines). The field still grows with its content up to `maxRows`.
+   */
+  minRows?: number;
+  /**
+   * The most it grows to, in lines, before it scrolls; `"none"` to grow with the content and let the page scroll
+   * (a long document, so there is one scroll, not a box inside the page). Without it, the design's 240px.
+   */
+  maxRows?: number | "none";
 };
 
-/** Grows the textarea to its content between the design's minimum and maximum height. */
-function measure(node: HTMLTextAreaElement) {
+type Rows = { minRows?: number; maxRows?: number | "none" };
+
+/** A line count's height: lines times the field's line height, plus its own padding and border. */
+function rowsHeight(node: HTMLTextAreaElement, rows: number) {
+  const style = getComputedStyle(node);
+  const line = parseFloat(style.lineHeight) || 20;
+  const chrome = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+  return rows * line + chrome;
+}
+
+/** Grows the textarea to its content between its minimum and maximum height (the design's, or `minRows`/`maxRows`). */
+function measure(node: HTMLTextAreaElement, { minRows, maxRows }: Rows) {
   node.style.height = "auto";
-  const min = TEXTAREA_MIN_HEIGHT - FRAME_PADDING;
-  const max = TEXTAREA_MAX_HEIGHT - FRAME_PADDING;
+  const min = minRows !== undefined ? rowsHeight(node, minRows) : TEXTAREA_MIN_HEIGHT - FRAME_PADDING;
+  const max = maxRows === "none" ? Number.POSITIVE_INFINITY : maxRows !== undefined ? Math.max(rowsHeight(node, maxRows), min) : Math.max(TEXTAREA_MAX_HEIGHT - FRAME_PADDING, min);
   node.style.height = `${Math.min(Math.max(node.scrollHeight, min), max)}px`;
   node.style.overflowY = node.scrollHeight > max ? "auto" : "hidden";
 }
 
 /** Re-measures on every value change and whenever the width changes (wrapping, fonts, layout). */
-function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: string) {
+function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: string, rows: Rows) {
+  const { minRows, maxRows } = rows;
+  const bounds = React.useRef(rows);
+  bounds.current = rows;
   React.useLayoutEffect(() => {
-    if (ref.current) measure(ref.current);
-  }, [ref, value]);
+    if (ref.current) measure(ref.current, { minRows, maxRows });
+  }, [ref, value, minRows, maxRows]);
   React.useEffect(() => {
     const node = ref.current;
     if (!node || typeof ResizeObserver === "undefined") return;
@@ -76,7 +99,7 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: st
     const observer = new ResizeObserver(() => {
       if (node.clientWidth !== width) {
         width = node.clientWidth;
-        measure(node);
+        measure(node, bounds.current);
       }
     });
     observer.observe(node);
@@ -86,7 +109,7 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: st
 
 /** Multi-line text: notes, damage reports, messages. */
 const TextAreaField = React.forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField(
-  { label, isLabelHidden, description, errorMessage, isOptional, placeholder, maxLength, showCounter = true, value, defaultValue, onChange, validate, onBlur, requiredValidation, ...rest },
+  { label, isLabelHidden, description, errorMessage, isOptional, placeholder, maxLength, showCounter = true, value, defaultValue, onChange, validate, onBlur, requiredValidation, minRows, maxRows, ...rest },
   forwardedRef,
 ) {
   const { locale } = useLocale();
@@ -101,7 +124,7 @@ const TextAreaField = React.forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
   );
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
   const text = value ?? uncontrolled;
-  useAutoGrow(local, text);
+  useAutoGrow(local, text, { minRows, maxRows });
 
   const over = maxLength !== undefined ? text.length - maxLength : 0;
   const limitCheck = React.useCallback(
@@ -158,7 +181,8 @@ const TextAreaField = React.forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
               placeholder={placeholder}
               data-slot="text-area-input"
               className={cn(INPUT, "text-body resize-none")}
-              style={{ minHeight: TEXTAREA_MIN_HEIGHT - FRAME_PADDING }}
+              // Before the first measure (server render): the minimum in lines (`lh`), or the design's 72px.
+              style={{ minHeight: minRows !== undefined ? `${minRows}lh` : TEXTAREA_MIN_HEIGHT - FRAME_PADDING }}
             />
           </InputGroup>
           {(description || counted) && (
