@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.19 (2026-11-30)
+
+- `@senvenli/react`: **Fix** a Next.js App Router server component importing `@senvenli/react/display` or
+  `/layout` failing at build ("createContext is not a function"). Four modules that create a context (typography,
+  split, the brand-link context and the choice size) now start with `"use client"`, and a test keeps every module
+  that creates a context or calls a hook that way.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.18 (2026-11-30)
 
 - `@senvenli/react` TextArea: `minRows` and `maxRows`, in lines of the field's own line height, drive the autosize.
