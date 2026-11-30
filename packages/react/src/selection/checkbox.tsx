@@ -10,6 +10,7 @@ import {
 } from "react-aria-components";
 import { IconGlyph } from "../display/icon";
 
+import { ComponentDefaultsProvider, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { FIELD_STACK } from "../form/styles";
@@ -52,13 +53,29 @@ export type CheckboxProps = {
   /** The value inside a CheckboxGroup. */
   value?: string;
   name?: string;
+  /**
+   * The box's corners on the shared scale, scaled to its size: `none`, `small`, `medium` (the design), `large` or
+   * `full`. `full` stays at `large`, so a checkbox never reads as a radio (as Radix). The provider's default
+   * otherwise.
+   */
+  radius?: ComponentRadius;
+};
+
+/** A 16–20px box: the scale one step smaller, and `full` clamped to `large` so it never nears a circle. */
+const BOX_RADIUS: Record<ComponentRadius, string> = {
+  none: "rounded-none",
+  small: "rounded-[calc(var(--ds-radius-xsmall)/2)]",
+  medium: "rounded-ds-xsmall",
+  large: "rounded-ds-small",
+  full: "rounded-ds-small",
 };
 
 /** One independent option, applied on submit (use Switch for settings that apply at once). */
 export const Checkbox = React.forwardRef<HTMLLabelElement, CheckboxProps>(function Checkbox(
-  { children, description, errorMessage: errorMessageProp, isInvalid: isInvalidProp, requiredValidation, size: ownSize, controlPlacement, ...rest },
+  { children, description, errorMessage: errorMessageProp, isInvalid: isInvalidProp, requiredValidation, size: ownSize, controlPlacement, radius: radiusProp, ...rest },
   ref,
 ) {
+  const radius = useRadius(radiusProp);
   const size = useChoiceSize(ownSize);
   const orientation = useFieldOrientation();
   const atEnd = (controlPlacement ?? (orientation === "horizontal" ? "end" : "start")) === "end";
@@ -92,7 +109,7 @@ export const Checkbox = React.forwardRef<HTMLLabelElement, CheckboxProps>(functi
     >
       {({ isIndeterminate, isSelected, isInvalid: invalid }) => (
         <>
-          <span aria-hidden="true" data-slot="checkbox-box" className={cn(CHECKBOX_BOX, INDICATOR_SIZE[size])}>
+          <span aria-hidden="true" data-slot="checkbox-box" className={cn(CHECKBOX_BOX, INDICATOR_SIZE[size], radius && BOX_RADIUS[radius])}>
             {isIndeterminate ? (
               <IconGlyph name="minus" size="small" strokeWidth={3} data-slot="checkbox-minus" className={CHECK_ICON_SIZE[size] || undefined} />
             ) : isSelected ? (
@@ -124,10 +141,12 @@ export type CheckboxGroupProps = Omit<AriaCheckboxGroupProps, "children" | "clas
    * empty and required, it still blocks a DS Form's submit and cannot take focus (as TextField).
    */
   requiredValidation?: RequiredValidation;
+  /** Every box's corners (see Checkbox's `radius`); a checkbox's own `radius` wins. The provider's default otherwise. */
+  radius?: ComponentRadius;
 };
 
 /** Several checkboxes under one visible legend. */
-export function CheckboxGroup({ label, description, errorMessage: errorMessageProp, orientation = "vertical", children, requiredValidation, size, ...rest }: CheckboxGroupProps) {
+export function CheckboxGroup({ label, description, errorMessage: errorMessageProp, orientation = "vertical", children, requiredValidation, size, radius, ...rest }: CheckboxGroupProps) {
   // React Aria never finds a required group with nothing checked missing under `aria` validation; the DS does
   //. The checked values are followed (the app's, or those React Aria reports) without taking control.
   const [own, setOwn] = React.useState<readonly string[]>(rest.value ?? rest.defaultValue ?? []);
@@ -155,7 +174,7 @@ export function CheckboxGroup({ label, description, errorMessage: errorMessagePr
         data-orientation={orientation}
         className={cn("flex gap-ds-100", orientation === "vertical" ? "flex-col items-start" : "flex-wrap gap-x-ds-300")}
       >
-        <ChoiceSizeContext.Provider value={size}>{children}</ChoiceSizeContext.Provider>
+        <ChoiceSizeContext.Provider value={size}><ComponentDefaultsProvider value={{ radius }}>{children}</ComponentDefaultsProvider></ChoiceSizeContext.Provider>
       </div>
       {description && <FieldDescription>{description}</FieldDescription>}
       <FieldError>{errorMessage}</FieldError>
