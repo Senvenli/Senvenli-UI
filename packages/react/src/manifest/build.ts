@@ -189,9 +189,10 @@ function schemaOf(checker: ts.TypeChecker, types: ts.Type[], depth = 0): JsonSch
   if (types.length > 0 && types.every((t) => checker.isArrayType(t))) return arraySchemaOf(checker, types[0]!, depth);
   if (types.some((t) => checker.isArrayType(t) || checker.isTupleType(t))) return null;
   // `string & {}` (the "suggest these literals, accept any string" idiom) counts as a plain string.
-  const parts = types
+  // The same type from several union arms (Grid, Card, Stack props) counts once.
+  const parts = [...new Set(types
     .flatMap((t) => (t.isUnion() ? t.types : [t]))
-    .map((t) => (t.isIntersection() && t.types.some((x) => x.flags & ts.TypeFlags.String) ? checker.getStringType() : t));
+    .map((t) => (t.isIntersection() && t.types.some((x) => x.flags & ts.TypeFlags.String) ? checker.getStringType() : t)))];
   if (parts.length === 0) return null;
   // A value or a plain object of the same values (Grid `columns={3}` or `{ base: 1, md: 2 }`): one of the two.
   const isObject = (t: ts.Type) => (t.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) !== 0;
