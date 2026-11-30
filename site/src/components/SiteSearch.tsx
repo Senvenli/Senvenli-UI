@@ -80,9 +80,8 @@ export function SiteSearch({ components, docs = [], onNavigate, children }: { co
       // Storage blocked: recent picks last this page only.
     }
     setOpen(false);
-    // llms.txt is a file, not a route: the browser opens it.
-    if (item.id.endsWith(".txt")) window.location.assign(item.id);
-    else onNavigate(item.id);
+    // Files (llms.txt) are loaded by the browser too: the site's navigate sends them past the router.
+    onNavigate(item.id);
   };
 
   const context = useMemo(() => ({ open: () => setOpen(true), mac }), [mac]);
