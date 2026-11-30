@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Label, Meter as AriaMeter } from "react-aria-components";
 
+import { radiusClass, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { LABEL } from "../form/styles";
 
@@ -30,6 +31,11 @@ export type MeterProps = {
    * words too, never colour alone. Defaults to "value / max".
    */
   valueLabel?: string;
+  /**
+   * Each segment's corners: `none`, `small`, `medium`, `large` or `full`; the design is a slight round.
+   * Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 type State = "normal" | "warning" | "critical";
@@ -64,7 +70,7 @@ const VALUE_TEXT: Record<State, string> = {
  * critical one red, and the value text takes the same colour. `badEnd="low"`
  * turns it around for things that run out (fuel).
  */
-export function Meter({ label, value, maxValue, segments = 10, thresholds, badEnd = "high", valueLabel }: MeterProps) {
+export function Meter({ label, value, maxValue, segments = 10, thresholds, badEnd = "high", valueLabel, radius }: MeterProps) {
   const state = stateOf(value, maxValue, thresholds, badEnd);
   const on = maxValue > 0 ? Math.round((Math.min(Math.max(value, 0), maxValue) / maxValue) * segments) : 0;
   return (
@@ -89,7 +95,7 @@ export function Meter({ label, value, maxValue, segments = 10, thresholds, badEn
                 key={index}
                 data-slot="meter-segment"
                 data-on={index < on || undefined}
-                className={cn("rounded-ds-xsmall", index < on ? SEGMENT_ON[state] : "bg-ds-background-neutral")}
+                className={cn("rounded-ds-xsmall", index < on ? SEGMENT_ON[state] : "bg-ds-background-neutral", radiusClass(radius))}
               />
             ))}
           </div>

@@ -116,6 +116,23 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "Each segment's corners: `none`, `small`, `medium`, `large` or `full`; the design is a slight round.\nOnly this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },

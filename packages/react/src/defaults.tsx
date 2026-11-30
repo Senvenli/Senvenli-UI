@@ -61,6 +61,22 @@ export function radiusClass(radius: ComponentRadius | undefined): string | undef
   return radius ? RADIUS_CLASS[radius] : undefined;
 }
 
+const INNER_RADIUS_CLASS: Record<ComponentRadius, string> = {
+  none: "rounded-none",
+  small: "rounded-ds-xsmall",
+  medium: "rounded-ds-small",
+  large: "rounded-ds-medium",
+  full: "rounded-ds-full",
+};
+
+/**
+ * The class for a part set inside a shaped one (a switch's thumb in its track): one step less round, so it follows
+ * the outer curve. Nothing when no radius is set.
+ */
+export function innerRadiusClass(radius: ComponentRadius | undefined): string | undefined {
+  return radius ? INNER_RADIUS_CLASS[radius] : undefined;
+}
+
 const FIELD_RADIUS_VAR: Record<ComponentRadius, string> = {
   none: "[--ds-field-radius:0px]",
   small: "[--ds-field-radius:var(--ds-radius-small)]",

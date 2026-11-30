@@ -4,7 +4,7 @@ import * as React from "react";
 import { Label, Meter as AriaMeter, ProgressBar as AriaProgressBar } from "react-aria-components";
 
 import { cn } from "../utils";
-import { MotionScope, type WithMotion } from "../defaults";
+import { MotionScope, radiusClass, type ComponentRadius, type WithMotion } from "../defaults";
 import type { Tone } from "../tone";
 import { LABEL } from "../form/styles";
 import { useLoop } from "./motion";
@@ -37,10 +37,15 @@ export type ProgressBarProps = {
   tone?: ProgressTone;
   /** `medium` (4px, default); `large` (8px) for onboarding. */
   size?: "medium" | "large";
+  /**
+   * The bar's corners: `full` (default), `none`, `small`, `medium` or `large`.
+   * Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 /** @internal The sweeping segment of an indeterminate bar (Web Animations, so no global keyframes; off under reduced motion). Table reuses it. */
-export function Sweep({ tone }: { tone: ProgressTone }) {
+export function Sweep({ tone, radius }: { tone: ProgressTone; radius?: ComponentRadius }) {
   const ref = React.useRef<HTMLSpanElement>(null);
   // The segment is 30% of the track, so translate percentages are of the segment: it starts fully off
   // the start edge (-100%) and leaves fully past the end edge (100 / 30 ≈ 333%); mirrored in RTL.
@@ -53,7 +58,7 @@ export function Sweep({ tone }: { tone: ProgressTone }) {
     1400,
     true,
   );
-  return <span ref={ref} data-slot="progress-bar-sweep" className={cn("absolute inset-y-0 start-0 w-[30%] rounded-ds-full", FILL[tone])} />;
+  return <span ref={ref} data-slot="progress-bar-sweep" className={cn("absolute inset-y-0 start-0 w-[30%] rounded-ds-full", FILL[tone], radiusClass(radius))} />;
 }
 
 /**
@@ -61,7 +66,7 @@ export function Sweep({ tone }: { tone: ProgressTone }) {
  * Show it only for tasks over ~1s; shorter waits get a Spinner or nothing.
  */
 function ProgressBarBody({
-  label, value = 0, minValue = 0, maxValue = 100, valueLabel, isIndeterminate, tone = "brand", size = "medium",
+  label, value = 0, minValue = 0, maxValue = 100, valueLabel, isIndeterminate, tone = "brand", size = "medium", radius,
 }: ProgressBarProps) {
   return (
     <AriaProgressBar
@@ -92,14 +97,14 @@ function ProgressBarBody({
           </div>
           <div
             data-slot="progress-bar-track"
-            className={cn("relative w-full overflow-hidden rounded-ds-full bg-ds-background-neutral", size === "large" ? "h-2" : "h-1")}
+            className={cn("relative w-full overflow-hidden rounded-ds-full bg-ds-background-neutral", size === "large" ? "h-2" : "h-1", radiusClass(radius))}
           >
             {isIndeterminate ? (
-              <Sweep tone={tone} />
+              <Sweep tone={tone} radius={radius} />
             ) : (
               <span
                 data-slot="progress-bar-fill"
-                className={cn("absolute inset-y-0 start-0 rounded-ds-full transition-[width] duration-(--ds-duration-medium) ease-ds-standard motion-reduce:transition-none", FILL[tone])}
+                className={cn("absolute inset-y-0 start-0 rounded-ds-full transition-[width] duration-(--ds-duration-medium) ease-ds-standard motion-reduce:transition-none", FILL[tone], radiusClass(radius))}
                 style={{ width: `${percentage ?? 0}%` }}
               />
             )}
