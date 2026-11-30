@@ -1,8 +1,9 @@
 import { DesignSystemProvider } from "@senvenli/react";
 import { themeScript } from "@senvenli/react/action";
-import type { ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigate, type LinksFunction } from "react-router";
+import { useCallback, type ReactNode } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigate, type LinksFunction, type NavigateOptions } from "react-router";
 import type { Route } from "./+types/root";
+import { isFileHref } from "./lib/file-href";
 import { orderComponents } from "./lib/manifest";
 import { loadIndex } from "./lib/manifest.server";
 import { listDocs } from "./lib/docs.server";
@@ -56,7 +57,13 @@ export default function Root({ loaderData }: Route.ComponentProps) {
   // No `useHref`: the site has no basename, and the router's useHref resolves every href against the
   // current location. That turns "#" into the page path and "https://example.com" into a path under it,
   // and the page path differs between the prerender ("/create/") and the browser ("/create").
-  const navigate = useNavigate();
+  const routerNavigate = useNavigate();
+  // A file (a page's Markdown or JSON twin, llms.txt) is not a route: the browser loads it, the router would show
+  // "Page not found".
+  const navigate = useCallback((href: string, options?: NavigateOptions) => {
+    if (isFileHref(href)) window.location.assign(href);
+    else void routerNavigate(href, options);
+  }, [routerNavigate]);
   useRestoreVisitedUrl();
   // The top link to mark: "components" anywhere under /docs/components, otherwise the first path segment ("docs",
   // "create"). Segments, not the raw path: the prerender renders "/create/" and the browser "/create".
