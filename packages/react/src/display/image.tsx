@@ -32,8 +32,15 @@ export type ImageProps = {
  */
 export function Image({ src, alt, ratio, fit = "cover", radius: radiusProp, fallback, loading = "lazy", width, height }: ImageProps) {
   const radius = useRadius(radiusProp);
-  const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => setFailed(false), [src]);
+  // The failure belongs to one source: a new src starts fresh without a reset effect (which would also undo the
+  // mount-time check below, as effects run after refs).
+  const [failedSrc, setFailedSrc] = React.useState<string>();
+  const failed = failedSrc === src;
+  // A server-rendered picture can fail before the page hydrates, so its error event is gone by then: on mount, a
+  // picture that has finished with no pixels shows the fallback too (as Avatar does).
+  const check = React.useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.currentSrc && image.naturalWidth === 0) setFailedSrc(src);
+  }, [src]);
   return (
     <span
       data-slot="image"
@@ -47,13 +54,15 @@ export function Image({ src, alt, ratio, fit = "cover", radius: radiusProp, fall
         </span>
       ) : (
         <img
+          ref={check}
           src={src}
           alt={alt}
           loading={loading}
           width={width}
           height={height}
-          onError={() => setFailed(true)}
-          className={cn("block size-full", ratio !== undefined && "absolute inset-0", fit === "contain" ? "object-contain" : "object-cover")}
+          onError={() => setFailedSrc(src)}
+          // The alt text is transparent: the browser's broken-picture text never shows before the fallback takes over.
+          className={cn("block size-full text-transparent", ratio !== undefined && "absolute inset-0", fit === "contain" ? "object-contain" : "object-cover")}
         />
       )}
     </span>
