@@ -1,0 +1,59 @@
+{
+  "$schema": "../../manifest/component.schema.json",
+  "kind": "component",
+  "family": "charts",
+  "status": "alpha",
+  "import": "@senvenli/react/charts",
+  "name": "span-chart",
+  "title": "Span chart",
+  "exports": [
+    "SpanChart"
+  ],
+  "description": "Periods on one time axis drawn to scale, one bar per row, with an optional reference line that splits the axis into a before and an after.",
+  "keywords": [
+    "span-chart",
+    "timeline",
+    "range bar",
+    "gantt",
+    "periods",
+    "phases"
+  ],
+  "usage": {
+    "when": [
+      "Periods with a start and an end compared on real time: a career, project phases, contracts, product versions.",
+      "When the proportions carry the message (ten years of one thing, then the switch)."
+    ],
+    "instead": [
+      {
+        "use": "timeline",
+        "when": "Events are moments, not durations."
+      },
+      {
+        "use": "stepper",
+        "when": "The steps lie ahead and are a flow to complete."
+      },
+      {
+        "use": "tracker",
+        "when": "One status per day or check."
+      }
+    ]
+  },
+  "a11y": {
+    "builtIn": [
+      "The figure is one image to screen readers, named by `summary` (by default each period with its range, then the reference line).",
+      "A \"Show as table\" button lists every period with its from, to and notes; the axis, tracks and line are hidden from screen readers.",
+      "The draw-in follows the app's motion setting and reduced motion."
+    ],
+    "youProvide": [
+      "A title that says what the periods are, and a `summary` sentence with the main point."
+    ]
+  },
+  "related": [
+    "timeline",
+    "tracker",
+    "bar-chart"
+  ],
+  "genui": {
+    "expose": false
+  }
+}

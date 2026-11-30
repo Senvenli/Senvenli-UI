@@ -463,6 +463,26 @@
     "genui": false
   },
   {
+    "name": "span-chart",
+    "title": "Span chart",
+    "family": "charts",
+    "status": "alpha",
+    "description": "Periods on one time axis drawn to scale, one bar per row, with an optional reference line that splits the axis into a before and an after.",
+    "keywords": [
+      "span-chart",
+      "timeline",
+      "range bar",
+      "gantt",
+      "periods",
+      "phases"
+    ],
+    "import": "@senvenli/react/charts",
+    "exports": [
+      "SpanChart"
+    ],
+    "genui": false
+  },
+  {
     "name": "sparkline",
     "title": "Sparkline",
     "family": "charts",
