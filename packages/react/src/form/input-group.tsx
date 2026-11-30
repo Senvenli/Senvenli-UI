@@ -5,7 +5,7 @@ import { Button as AriaButton, Group, type ButtonProps as AriaButtonProps } from
 import { IconGlyph, type IconName } from "../display/icon";
 
 import { cn } from "../utils";
-import { fieldRadiusClass, useRadius, useFieldSize } from "../defaults";
+import { fieldRadiusClass, useRadius, useFieldSize, type ComponentRadius } from "../defaults";
 import { ADDON, ADDON_END, ADDON_END_FLUSH, ADDON_START, FIELD_FRAME, FIELD_SIZE, INLINE_ACTION, INPUT, type FieldSize } from "./styles";
 
 /**
@@ -28,6 +28,8 @@ export type InputGroupProps = {
   multiline?: boolean;
   /** `ltr` keeps the frame left to right on an RTL page (phone numbers, IBANs). */
   dir?: "ltr";
+  /** Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
   /**
    * The control's id, description link and invalid state. A `Field` around the group sets them; the group hands
    * them to its `InputGroupInput`, so the label and the error reach the input, not the frame.
@@ -46,10 +48,10 @@ const InputGroupContext = React.createContext<ControlLink | null>(null);
  * focuses the control, so addons never swallow focus.
  */
 export function InputGroup({
-  children, size: fieldSize, isDisabled, isInvalid: isInvalidProp, multiline, dir, id, "aria-describedby": describedBy, "aria-invalid": ariaInvalid,
+  children, size: fieldSize, isDisabled, isInvalid: isInvalidProp, multiline, dir, radius, id, "aria-describedby": describedBy, "aria-invalid": ariaInvalid,
 }: InputGroupProps) {
   const size = useFieldSize(fieldSize);
-  const frameRadius = useRadius(undefined);
+  const frameRadius = useRadius(radius);
   const ref = React.useRef<HTMLDivElement>(null);
   const isInvalid = isInvalidProp ?? (ariaInvalid === true || ariaInvalid === "true");
   const link = React.useMemo<ControlLink>(() => ({ id, describedBy, invalid: isInvalid, disabled: isDisabled }), [id, describedBy, isInvalid, isDisabled]);

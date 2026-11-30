@@ -11,6 +11,7 @@ import {
 } from "react-aria-components";
 import { IconGlyph } from "../display/icon";
 
+import { radiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import {
   cancelUploadLabel, chooseFilesLabel, onlyOneLabel, orChooseTemplate, removeFileLabel, replaceLabel, tooLargeLabel, upToLabel,
@@ -131,6 +132,8 @@ export type DropZoneProps = FileRules & {
   onSelect?: (files: File[]) => void;
   onReject?: (rejected: RejectedFile[]) => void;
   isDisabled?: boolean;
+  /** Corner radius: `none`, `small`, `medium`, `large` (the design) or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
 };
 
 /** The files among dropped items; folders, text and files the browser cannot read are skipped. */
@@ -145,7 +148,8 @@ export async function filesFrom(items: readonly DropItem[]) {
  * size limit before the user picks; while a file is over it the zone takes
  * the selected fill and border.
  */
-export function DropZone({ label, typesLabel, allowsMultiple, acceptedFileTypes, maxSize, onSelect, onReject, isDisabled }: DropZoneProps) {
+export function DropZone({ label, typesLabel, allowsMultiple, acceptedFileTypes, maxSize, onSelect, onReject, isDisabled, radius: radiusProp }: DropZoneProps) {
+  const radius = useRadius(radiusProp);
   const { locale } = useLocale();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const handle = (files: File[]) => {
@@ -173,6 +177,7 @@ export function DropZone({ label, typesLabel, allowsMultiple, acceptedFileTypes,
         "data-[drop-target]:border-ds-border-selected data-[drop-target]:bg-ds-background-selected",
         // Keyboard focus: the 2px inner border every DS control uses.
         "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
+        radiusClass(radius),
         "data-[disabled]:cursor-not-allowed data-[disabled]:border-ds-border data-[disabled]:bg-ds-background-disabled",
       )}
     >

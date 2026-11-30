@@ -8,7 +8,7 @@ import {
 } from "react-aria-components";
 
 import { cn } from "../utils";
-import { MotionScope, type WithMotion } from "../defaults";
+import { MotionScope, radiusClass, useRadius, type ComponentRadius, type WithMotion } from "../defaults";
 import { FieldDescription, FieldError, FieldLabel } from "./field-parts";
 import { FIELD_STACK } from "./styles";
 import { useFieldValidation, type RequiredValidation } from "./validation";
@@ -31,6 +31,8 @@ export type OtpFieldProps = Omit<
    * {@link RequiredValidation} for the whole contract.
    */
   requiredValidation?: RequiredValidation;
+  /** Each box's corners: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
 };
 
 /**
@@ -50,9 +52,10 @@ function takeCode(text: string, previous: string, length: number) {
 }
 
 const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function OtpFieldBody(
-  { label, length = 6, description, errorMessage, onComplete, value, defaultValue, onChange, validate, onBlur, requiredValidation, ...rest },
+  { label, length = 6, description, errorMessage, onComplete, value, defaultValue, onChange, validate, onBlur, requiredValidation, radius: radiusProp, ...rest },
   ref,
 ) {
+  const radius = useRadius(radiusProp);
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
   const code = (value ?? uncontrolled).replace(/\D/g, "").slice(0, length);
   const [focused, setFocused] = React.useState(false);
@@ -150,6 +153,7 @@ const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function 
                     "transition-[border-color,outline-color] duration-(--ds-duration-fast) motion-reduce:transition-none",
                     "text-metric-medium tabular-nums text-ds-text",
                     isInvalid ? "border-ds-border-danger" : "border-ds-border-bold",
+                    radiusClass(radius),
                     focused && index === active && "border-ds-border-focused outline-1 outline-solid -outline-offset-2 outline-ds-border-focused",
                     isDisabled && "border-transparent bg-ds-background-disabled text-ds-text-disabled",
                   )}

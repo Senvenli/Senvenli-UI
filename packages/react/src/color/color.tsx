@@ -27,6 +27,7 @@ import {
 
 import { createTheme, formatHex } from "@senvenli/tokens";
 
+import { ComponentDefaultsProvider, radiusClass, splitRadius, useRadius, type ComponentRadius, type WithRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/index";
 import { IconGlyph } from "../display/icon";
@@ -136,8 +137,9 @@ type ColorFieldInternals = { hexAddon?: boolean };
  * settings. Accepts "1e63d0", "#1E63D0" and "#16D"; shows "#1E63D0" after blur. A malformed value stays
  * as typed with "Enter a 6-digit hex code: #1E63D0".
  */
-export function ColorField(props: ColorFieldProps) {
-  return <ColorFieldBase {...props} />;
+export function ColorField(allProps: ColorFieldProps & WithRadius) {
+  const [radius, props] = splitRadius(allProps);
+  return <ComponentDefaultsProvider value={{ radius }}><ColorFieldBase {...props} /></ComponentDefaultsProvider>;
 }
 
 function ColorFieldBase({
@@ -340,17 +342,20 @@ export type ColorSwatchProps = {
   color: string;
   /** Its name ("Ocean"): the accessible label. */
   name?: string;
+  /** Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
   className?: string;
 };
 
 /** One color tile (32px, a faint inset edge so light colors show on light grounds). */
-export function ColorSwatch({ color, name, className }: ColorSwatchProps) {
+export function ColorSwatch({ color, name, radius: radiusProp, className }: ColorSwatchProps) {
+  const radius = useRadius(radiusProp);
   return (
     <AriaColorSwatch
       data-slot="color-swatch"
       color={color}
       colorName={name}
-      className={cn("size-8 rounded-ds-medium inset-ring-1 inset-ring-ds-border", className)}
+      className={cn("size-8 rounded-ds-medium inset-ring-1 inset-ring-ds-border", radiusClass(radius), className)}
     />
   );
 }
@@ -370,6 +375,8 @@ export type ColorSwatchPickerProps = {
   allowsCustom?: boolean;
   /** Under the swatches, after "Ocean · selected". */
   description?: React.ReactNode;
+  /** The swatches' (and the custom button's) corners: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
 };
 
 /** Paper or ink, whichever reads better on the swatch: the check mark's color. */
@@ -388,8 +395,9 @@ const SWATCH_ITEM =
  * Preset colors as swatches (theme presets), ending with a button that opens ColorPicker for
  * a custom color. Each swatch is named; the name is its label and appears in the caption once selected.
  */
-export function ColorSwatchPicker({ label, items, value, defaultValue, onChange, allowsCustom, description }: ColorSwatchPickerProps) {
+export function ColorSwatchPicker({ label, items, value, defaultValue, onChange, allowsCustom, description, radius: radiusProp }: ColorSwatchPickerProps) {
   const { locale } = useLocale();
+  const radius = useRadius(radiusProp);
   const labelId = React.useId();
   const [own, setOwn] = React.useState<string | undefined>(defaultValue);
   // "" and null are "nothing chosen", in both modes: never passed on as a color React Aria cannot read.
@@ -415,10 +423,10 @@ export function ColorSwatchPicker({ label, items, value, defaultValue, onChange,
           className="flex flex-wrap gap-ds-050"
         >
           {items.map((item) => (
-            <ColorSwatchPickerItem key={item.value} color={item.value} data-slot="color-swatch-picker-item" className={SWATCH_ITEM}>
+            <ColorSwatchPickerItem key={item.value} color={item.value} data-slot="color-swatch-picker-item" className={cn(SWATCH_ITEM, radiusClass(radius))}>
               {({ isSelected }) => (
                 <span className="relative grid place-items-center">
-                  <ColorSwatch color={item.value} name={item.name} />
+                  <ColorSwatch color={item.value} name={item.name} radius={radius} />
                   {isSelected && (
                     // The selection is a check mark on the swatch, not a ring: the ring is keyboard focus, and in a
                     // neutral theme the selected and focused colors are the same token.
@@ -438,6 +446,7 @@ export function ColorSwatchPicker({ label, items, value, defaultValue, onChange,
               iconBefore="plus"
               aria-label={customColorLabel(locale)}
               data-slot="color-swatch-picker-custom"
+              radius={radius}
               data-selected={isCustom || undefined}
             />
             <Popover data-slot="color-swatch-picker-popover" placement="bottom start" offset={4} className={cn(POPOVER, "min-w-0 overflow-auto p-ds-200")}>
