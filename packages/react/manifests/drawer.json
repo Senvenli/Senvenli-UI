@@ -153,6 +153,23 @@
         }
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The corners on the edge that faces the page (a sheet's top, a side drawer's inner side): `none`, `small`,\n`medium`, `large` or `full` (the design's xlarge: a panel never becomes a pill). The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "motion",
         "type": "ComponentMotion",
         "required": false,
@@ -177,6 +194,9 @@
     "ds-easing-enter",
     "ds-easing-exit",
     "ds-radius-full",
+    "ds-radius-large",
+    "ds-radius-medium",
+    "ds-radius-small",
     "ds-radius-xlarge",
     "ds-shadow-overlay",
     "ds-space-025",

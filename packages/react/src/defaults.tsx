@@ -61,6 +61,24 @@ export function radiusClass(radius: ComponentRadius | undefined): string | undef
   return radius ? RADIUS_CLASS[radius] : undefined;
 }
 
+const SURFACE_RADIUS_CLASS: Record<ComponentRadius, string> = {
+  none: "rounded-none [--ds-surface-radius:0px]",
+  small: "rounded-ds-small [--ds-surface-radius:var(--ds-radius-small)]",
+  medium: "rounded-ds-medium [--ds-surface-radius:var(--ds-radius-medium)]",
+  large: "rounded-ds-large [--ds-surface-radius:var(--ds-radius-large)]",
+  // A panel never becomes a pill: `full` stops at the largest surface corner (a dialog's own).
+  full: "rounded-ds-xlarge [--ds-surface-radius:var(--ds-radius-xlarge)]",
+};
+
+/**
+ * A surface's radius (a popover, a menu, a dialog): its corner plus `--ds-surface-radius`, which the rows inside
+ * derive theirs from so they follow the curve. `full` is clamped to the dialog's xlarge: a panel never becomes a
+ * pill. Nothing when no radius is set (the surface keeps its designed corner).
+ */
+export function surfaceRadiusClass(radius: ComponentRadius | undefined): string | undefined {
+  return radius ? SURFACE_RADIUS_CLASS[radius] : undefined;
+}
+
 const FIELD_RADIUS_VAR: Record<ComponentRadius, string> = {
   none: "[--ds-field-radius:0px]",
   small: "[--ds-field-radius:var(--ds-radius-small)]",

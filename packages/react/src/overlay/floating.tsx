@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, DialogTrigger as AriaDialogTrigger, Focusable, Heading, Header, Keyboard, Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, MenuTrigger, OverlayArrow, Popover as AriaPopover, Separator, SubmenuTrigger, Tooltip as AriaTooltip, TooltipTrigger, type Key, type Placement, type Selection } from "react-aria-components";
 import { cn } from "../utils";
-import { MotionScope, type WithMotion, useMotionAttribute } from "../defaults";
+import { MotionScope, radiusClass, surfaceRadiusClass, useRadius, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
 import { Button, CloseButton, Fab, Link, ToggleButton } from "../action/index";
 import { IconGlyph, type IconName } from "../display/icon";
 import { Kbd } from "../display/kbd";
@@ -47,6 +47,11 @@ export type PopoverProps = {
   /** A heading that also names the panel ("Filters"); without it, give `aria-label`. */
   title?: React.ReactNode;
   "aria-label"?: string;
+  /**
+   * The panel's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner (a panel never becomes a pill); the rows inside follow. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 /**
@@ -54,11 +59,12 @@ export type PopoverProps = {
  * with an arrow to the trigger. Esc and an outside click close it; focus moves in on open and back to the
  * trigger on close. One small task; more than about four fields belongs in a Drawer.
  */
-function PopoverBody({ trigger, children, placement = "bottom start", isOpen, defaultOpen, onOpenChange, title, "aria-label": ariaLabel }: PopoverProps) {
+function PopoverBody({ trigger, children, placement = "bottom start", isOpen, defaultOpen, onOpenChange, title, "aria-label": ariaLabel, radius: ownRadius }: PopoverProps) {
+  const radius = useRadius(ownRadius);
   return (
     <AriaDialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger}
-      <AriaPopover {...useMotionAttribute()} data-slot="popover" placement={placement} offset={10} className={cn(SURFACE, "min-w-60 max-w-90")}>
+      <AriaPopover {...useMotionAttribute()} data-slot="popover" placement={placement} offset={10} className={cn(SURFACE, "min-w-60 max-w-90", surfaceRadiusClass(radius))}>
         <Arrow />
         <AriaDialog aria-label={title ? undefined : ariaLabel} data-slot="popover-dialog" className={cn(SCROLL, "flex flex-col gap-ds-150 p-ds-200 outline-hidden")}>
           <OverlayContents>
@@ -85,6 +91,8 @@ export type TooltipProps = {
    * trigger that does nothing on its own (a country flag, a truncated value); on a button the tap still presses it.
    */
   openOnTouch?: boolean;
+  /** The bubble's corners: `none`, `small` (the design), `medium`, `large` or `full`. The provider's default otherwise. */
+  radius?: ComponentRadius;
 };
 
 /** DS controls built on React Aria: they take a tooltip as they are. */
@@ -138,20 +146,21 @@ function TooltipBody(props: TooltipProps) {
  * Inside the design system only (not exported from the package): a tooltip on a child that is itself a
  * React Aria focusable (a `Link`, a `Button slot="trigger"`), so it takes the trigger props directly.
  */
-export function TooltipFor({ content, children, placement = "top", shortcut, openOnTouch }: TooltipProps) {
-  if (openOnTouch) return <TouchTooltipFor content={content} placement={placement} shortcut={shortcut}>{children}</TouchTooltipFor>;
+export function TooltipFor({ content, children, placement = "top", shortcut, openOnTouch, radius }: TooltipProps) {
+  if (openOnTouch) return <TouchTooltipFor content={content} placement={placement} shortcut={shortcut} radius={radius}>{children}</TouchTooltipFor>;
   return (
     <TooltipTrigger delay={300} closeDelay={0}>
       {children}
-      <TooltipBubble content={content} placement={placement} shortcut={shortcut} />
+      <TooltipBubble content={content} placement={placement} shortcut={shortcut} radius={radius} />
     </TooltipTrigger>
   );
 }
 
-const TooltipBubble = React.forwardRef<HTMLDivElement, Pick<TooltipProps, "content" | "placement" | "shortcut">>(function TooltipBubble(
-  { content, placement, shortcut },
+const TooltipBubble = React.forwardRef<HTMLDivElement, Pick<TooltipProps, "content" | "placement" | "shortcut" | "radius">>(function TooltipBubble(
+  { content, placement, shortcut, radius: ownRadius },
   ref,
 ) {
+  const radius = useRadius(ownRadius);
   return (
     <AriaTooltip
       {...useMotionAttribute()}
@@ -165,6 +174,7 @@ const TooltipBubble = React.forwardRef<HTMLDivElement, Pick<TooltipProps, "conte
         // which read as a loud white chip in the dark bubble.
         "[&_[data-slot=kbd]]:border-current/30 [&_[data-slot=kbd]]:bg-transparent [&_[data-slot=kbd]]:text-ds-text-inverse",
         "transition-opacity duration-(--ds-duration-fast) data-[entering]:opacity-0 data-[exiting]:opacity-0 motion-reduce:transition-none",
+        radiusClass(radius),
       )}
     >
       <span data-slot="tooltip-content">{content}</span>
@@ -184,7 +194,7 @@ const TooltipBubble = React.forwardRef<HTMLDivElement, Pick<TooltipProps, "conte
  * toggles it; a scroll that cancels the touch changes nothing. While it is open, a pointer down outside the trigger
  * and the bubble closes it. The trigger sits in a `display: contents` span, which adds no box to the layout.
  */
-function TouchTooltipFor({ content, children, placement, shortcut }: Omit<TooltipProps, "openOnTouch">) {
+function TouchTooltipFor({ content, children, placement, shortcut, radius }: Omit<TooltipProps, "openOnTouch">) {
   const [isOpen, setOpen] = React.useState(false);
   const zone = React.useRef<HTMLSpanElement>(null);
   const bubble = React.useRef<HTMLDivElement>(null);
@@ -220,7 +230,7 @@ function TouchTooltipFor({ content, children, placement, shortcut }: Omit<Toolti
     >
       <TooltipTrigger delay={300} closeDelay={0} isOpen={isOpen} onOpenChange={setOpen}>
         {children}
-        <TooltipBubble ref={bubble} content={content} placement={placement} shortcut={shortcut} />
+        <TooltipBubble ref={bubble} content={content} placement={placement} shortcut={shortcut} radius={radius} />
       </TooltipTrigger>
     </span>
   );
@@ -276,7 +286,15 @@ export type MenuProps = {
   onOpenChange?: (isOpen: boolean) => void;
   /** Names the menu when the trigger's own name is not enough. */
   "aria-label"?: string;
+  /**
+   * The panel's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner (a panel never becomes a pill); the rows inside follow. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
+
+/** A menu's radius, for its submenus (they open in their own popover, outside the menu's element). */
+export const MenuRadiusContext = React.createContext<ComponentRadius | undefined>(undefined);
 
 const ITEM =
   "group flex min-h-8 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
@@ -333,6 +351,7 @@ function useNarrow() {
 
 function Submenu({ children }: { children: React.ReactNode }) {
   const narrow = useNarrow();
+  const radius = React.useContext(MenuRadiusContext);
   return (
     <AriaPopover
       {...useMotionAttribute()}
@@ -340,7 +359,7 @@ function Submenu({ children }: { children: React.ReactNode }) {
       placement={narrow ? "bottom end" : "end top"}
       offset={narrow ? 2 : -4}
       crossOffset={narrow ? 0 : -4}
-      className={cn(SURFACE, "min-w-48 max-w-[min(22.5rem,calc(100vw-1.5rem))]")}
+      className={cn(SURFACE, "min-w-48 max-w-[min(22.5rem,calc(100vw-1.5rem))]", surfaceRadiusClass(radius))}
     >
       <AriaMenu data-slot="menu-list" className={cn(SCROLL, "p-ds-050 outline-hidden")}>
         {children}
@@ -510,12 +529,14 @@ export function MenuSubmenu({ label, children, ...rest }: MenuSubmenuProps) {
  */
 function MenuRoot({
   trigger, items, children, onAction, disabledKeys, placement = "bottom end", selectionMode = "none", selectedKeys, defaultSelectedKeys,
-  onSelectionChange, isOpen, onOpenChange, "aria-label": ariaLabel,
+  onSelectionChange, isOpen, onOpenChange, "aria-label": ariaLabel, radius: ownRadius,
 }: MenuProps) {
+  const radius = useRadius(ownRadius);
   return (
+    <MenuRadiusContext.Provider value={radius}>
     <MenuTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
       {trigger}
-      <AriaPopover {...useMotionAttribute()} data-slot="menu-popover" placement={placement} offset={4} className={cn(SURFACE, "min-w-60 max-w-90")}>
+      <AriaPopover {...useMotionAttribute()} data-slot="menu-popover" placement={placement} offset={4} className={cn(SURFACE, "min-w-60 max-w-90", surfaceRadiusClass(radius))}>
         <AriaMenu
           aria-label={ariaLabel}
           onAction={onAction}
@@ -531,6 +552,7 @@ function MenuRoot({
         </AriaMenu>
       </AriaPopover>
     </MenuTrigger>
+    </MenuRadiusContext.Provider>
   );
 }
 

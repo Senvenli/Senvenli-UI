@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "react-aria-components";
 import { cn } from "../utils";
-import { MotionScope, type WithMotion, useMotionAttribute } from "../defaults";
+import { MotionScope, useRadius, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
 import { Button } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { collapseSheetLabel, discardCloseLabel, expandSheetLabel, keepEditingLabel, unsavedBodyLabel, unsavedTitleLabel } from "../i18n";
@@ -31,6 +31,19 @@ export type DrawerProps = OpenProps & {
   position?: DrawerPosition;
   /** Closing (button, Esc, scrim, useDrawerClose) asks first: "Unsaved changes". */
   hasUnsavedChanges?: boolean;
+  /**
+   * The corners on the edge that faces the page (a sheet's top, a side drawer's inner side): `none`, `small`,
+   * `medium`, `large` or `full` (the design's xlarge: a panel never becomes a pill). The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
+};
+
+/** The free edge's corners per position and radius (the edge against the screen stays square). */
+const DRAWER_RADIUS: Record<DrawerPosition, Record<ComponentRadius, string>> = {
+  bottom: { none: "rounded-t-none", small: "rounded-t-ds-small", medium: "rounded-t-ds-medium", large: "rounded-t-ds-large", full: "rounded-t-ds-xlarge" },
+  top: { none: "rounded-b-none", small: "rounded-b-ds-small", medium: "rounded-b-ds-medium", large: "rounded-b-ds-large", full: "rounded-b-ds-xlarge" },
+  end: { none: "rounded-s-none", small: "rounded-s-ds-small", medium: "rounded-s-ds-medium", large: "rounded-s-ds-large", full: "rounded-s-ds-xlarge" },
+  start: { none: "rounded-e-none", small: "rounded-e-ds-small", medium: "rounded-e-ds-medium", large: "rounded-e-ds-large", full: "rounded-e-ds-xlarge" },
 };
 
 export type DrawerPosition = "start" | "end" | "top" | "bottom";
@@ -151,8 +164,9 @@ function UnsavedPrompt({ isOpen, onKeep, onDiscard }: { isOpen: boolean; onKeep:
  */
 function DrawerBody({
   size = "small", position = "end", isOpen, defaultOpen, onOpenChange, hasUnsavedChanges,
-  title, description: subtitle, headerActions, children, footer,
+  title, description: subtitle, headerActions, children, footer, radius: ownRadius,
 }: DrawerProps) {
+  const radius = useRadius(ownRadius);
   const state = useOverlayOpen({ isOpen, defaultOpen, onOpenChange });
   const subtitleId = React.useId();
   // Described only when there is a subtitle, as Dialog's description; otherwise the drawer's DOM is unchanged.
@@ -190,6 +204,7 @@ function DrawerBody({
           DRAWER_POSITION[position],
           bottom && (expanded ? "h-[calc(100dvh-env(safe-area-inset-top,0px)-var(--ds-space-200))]" : "h-[50dvh]"),
           (position === "start" || position === "end") && DRAWER_WIDTH[size],
+          radius && DRAWER_RADIUS[position][radius],
         )}
       >
         <AriaDialog aria-describedby={describedBy} data-slot="drawer-dialog" className={DIALOG_ELEMENT}>
