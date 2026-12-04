@@ -47,6 +47,11 @@ export type TableColumn<T> = {
   /** The row header: the value that names the row (an order number); the first column by default. */
   isRowHeader?: boolean;
   /**
+   * The row header's text, when `render` draws more than text (a link, a badge): names the row for typeahead
+   * and the card for screen readers below `collapseBelow`. Plain text and numbers name it themselves.
+   */
+  textValue?: (row: T) => string;
+  /**
    * The row's actions (a `⋯` Menu or icon buttons from `render`). Its `header` names it for screen readers only;
    * it never sorts, never hides (`hideBelow` is ignored) and sits at the end at its content's width. Below
    * `collapseBelow` it moves to the card's top end, beside the title, instead of a labelled line.
@@ -283,6 +288,7 @@ export function TableView<T extends object>({
     [givenColumns],
   );
   const rowHeaderKey = (allColumns.find((column) => column.isRowHeader) ?? allColumns[0])?.key;
+  const rowHeaderText = allColumns.find((column) => column.key === rowHeaderKey)?.textValue;
   // The row header always shows. A column hidden at this viewport is dropped from the collection, so React
   // Aria's keyboard navigation never lands on it (a `display: none` cell would still be in the grid).
   const hideBelow = (column: TableColumn<T>) => (column.key === rowHeaderKey ? undefined : column.hideBelow);
@@ -410,6 +416,7 @@ export function TableView<T extends object>({
           {(item) => (
             <AriaRow
               id={item.key}
+              textValue={rowHeaderText?.(item.row)}
               data-slot="table-row"
               className={cn(
                 "group/row outline-hidden",
