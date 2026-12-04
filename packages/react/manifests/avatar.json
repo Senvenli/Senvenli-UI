@@ -160,6 +160,23 @@
             "online"
           ]
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The corners, over `shape`'s (`full` for a circle, `medium` for a square): `none`, `small`, `medium`, `large` or\n`full`. `shape` still picks the fit and the fallback icon (a person or a company). Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ],
     "AvatarGroup": [

@@ -6,6 +6,7 @@ import { Switch as AriaSwitch } from "react-aria-components";
 
 import { useChoiceText } from "./choice-text";
 import { CHOICE_ROW, SWITCH_THUMB, SWITCH_TRACK } from "./styles";
+import { innerRadiusClass, radiusClass, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { CHOICE_ROW_SIZE, SWITCH_THUMB_SIZE, SWITCH_TRACK_SIZE, useChoiceSize, type ChoiceSize } from "./choice-size";
 
@@ -33,10 +34,15 @@ export type SwitchProps = {
    * render.
    */
   "aria-busy"?: boolean | "true" | "false";
+  /**
+   * The track's corners: `full` (default), `none`, `small`, `medium` or `large`; the thumb follows one step in.
+   * Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 /** A setting that applies at once, with no save step (inside a submit form, use Checkbox). */
-export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>(function Switch({ children, description, "aria-busy": busy, size: ownSize, controlPlacement, ...rest }, ref) {
+export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>(function Switch({ children, description, "aria-busy": busy, size: ownSize, controlPlacement, radius, ...rest }, ref) {
   const size = useChoiceSize(ownSize);
   const orientation = useFieldOrientation();
   const atEnd = (controlPlacement ?? (orientation === "horizontal" ? "end" : "start")) === "end";
@@ -52,8 +58,8 @@ export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>(function S
   }, [busy]);
   return (
     <AriaSwitch {...rest} ref={ref} inputRef={inputRef} aria-labelledby={text.labelId} aria-describedby={text.describedBy} data-slot="switch" data-control-placement={atEnd ? "end" : undefined} className={cn(CHOICE_ROW, CHOICE_ROW_SIZE[size], atEnd && CONTROL_AT_END)}>
-      <span aria-hidden="true" data-slot="switch-track" className={cn(SWITCH_TRACK, SWITCH_TRACK_SIZE[size])}>
-        <span data-slot="switch-thumb" className={cn(SWITCH_THUMB, SWITCH_THUMB_SIZE[size])} />
+      <span aria-hidden="true" data-slot="switch-track" className={cn(SWITCH_TRACK, SWITCH_TRACK_SIZE[size], radiusClass(radius))}>
+        <span data-slot="switch-thumb" className={cn(SWITCH_THUMB, SWITCH_THUMB_SIZE[size], innerRadiusClass(radius))} />
       </span>
       {text.render(children)}
     </AriaSwitch>

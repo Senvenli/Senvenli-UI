@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useLocale } from "react-aria-components";
 
+import { radiusClass, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { morePeopleLabel, onlineLabel } from "../i18n";
 import { IconGlyph } from "./icon";
@@ -55,10 +56,15 @@ export type AvatarProps = {
   shape?: AvatarShape;
   /** Shows the 10px online dot and says "online" in the name. */
   presence?: "online";
+  /**
+   * The corners, over `shape`'s (`full` for a circle, `medium` for a square): `none`, `small`, `medium`, `large` or
+   * `full`. `shape` still picks the fit and the fallback icon (a person or a company). Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 /** A person (circle) or a company (rounded square) by photo, initials or icon. */
-export function Avatar({ name, src, size: ownSize, shape = "circle", presence }: AvatarProps) {
+export function Avatar({ name, src, size: ownSize, shape = "circle", presence, radius }: AvatarProps) {
   const { locale } = useLocale();
   const groupSize = React.useContext(GroupContext);
   const size = ownSize ?? groupSize ?? "medium";
@@ -92,6 +98,7 @@ export function Avatar({ name, src, size: ownSize, shape = "circle", presence }:
       className={cn(
         "relative inline-grid shrink-0 place-items-center font-medium leading-none select-none",
         shape === "square" ? "rounded-ds-medium" : "rounded-ds-full",
+        radiusClass(radius),
         SIZE[size],
         initials ? tintOf(name) : NEUTRAL,
         groupSize && "ring-2 ring-ds-surface",
@@ -113,6 +120,7 @@ export function Avatar({ name, src, size: ownSize, shape = "circle", presence }:
           className={cn(
             "col-start-1 row-start-1 size-full overflow-hidden",
             shape === "square" ? "rounded-ds-medium bg-ds-surface-sunken object-contain" : "rounded-ds-full object-cover",
+            radiusClass(radius),
             status !== "loaded" && "opacity-0",
           )}
         />

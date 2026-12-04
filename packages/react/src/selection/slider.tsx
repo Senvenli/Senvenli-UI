@@ -11,6 +11,7 @@ import {
   type SliderProps as AriaSliderProps,
 } from "react-aria-components";
 
+import { radiusClass, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { FieldDescription } from "../form/field-parts";
 import { LABEL } from "../form/styles";
@@ -28,6 +29,11 @@ export type SliderProps<T extends SliderValue> = Omit<
   description?: React.ReactNode;
   /** `small`, `medium` (default) or `large`; the provider default otherwise. */
   size?: ChoiceSize;
+  /**
+   * The thumb's and the bar's corners: `full` (default), `none`, `small`, `medium` or `large`.
+   * Only this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 /** Page Up / Page Down move by ten steps (design rule); React Aria's default is a tenth of the range. */
@@ -38,7 +44,7 @@ const PAGE_STEPS = 10;
  * price filters, mileage limits. The value is always shown in text, in
  * tabular figures; pair with NumberField when exact entry matters.
  */
-export function Slider<T extends SliderValue>({ label, description, step = 1, size: ownSize, ...rest }: SliderProps<T>) {
+export function Slider<T extends SliderValue>({ label, description, step = 1, size: ownSize, radius, ...rest }: SliderProps<T>) {
   const size = useChoiceSize(ownSize);
   const { locale } = useLocale();
   return (
@@ -69,11 +75,11 @@ export function Slider<T extends SliderValue>({ label, description, step = 1, si
                 state.setThumbDragging(index, false);
               }}
             >
-              <span aria-hidden="true" data-slot="slider-rail" className={cn(SLIDER_RAIL, SLIDER_BAR_SIZE[size])} />
+              <span aria-hidden="true" data-slot="slider-rail" className={cn(SLIDER_RAIL, SLIDER_BAR_SIZE[size], radiusClass(radius))} />
               <span
                 aria-hidden="true"
                 data-slot="slider-fill"
-                className={cn(SLIDER_FILL, SLIDER_BAR_SIZE[size])}
+                className={cn(SLIDER_FILL, SLIDER_BAR_SIZE[size], radiusClass(radius))}
                 style={{ insetInlineStart: `${start}%`, insetInlineEnd: `${100 - end}%` }}
               />
               {state.values.map((_, index) => (
@@ -84,7 +90,7 @@ export function Slider<T extends SliderValue>({ label, description, step = 1, si
                   // A range names each end; one value takes the slider's label alone.
                   aria-label={range ? (index === 0 ? rangeMinLabel(locale) : rangeMaxLabel(locale)) : undefined}
                   data-slot="slider-thumb"
-                  className={cn(SLIDER_THUMB, SLIDER_THUMB_SIZE[size])}
+                  className={cn(SLIDER_THUMB, SLIDER_THUMB_SIZE[size], radiusClass(radius))}
                 />
               ))}
             </div>

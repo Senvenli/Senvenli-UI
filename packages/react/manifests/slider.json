@@ -658,6 +658,23 @@
             "large"
           ]
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The thumb's and the bar's corners: `full` (default), `none`, `small`, `medium` or `large`.\nOnly this prop changes it: a provider default leaves it as designed, as Mantine's and Radix's round controls.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },
