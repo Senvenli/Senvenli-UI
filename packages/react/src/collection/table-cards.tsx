@@ -33,6 +33,7 @@ export type TableCardsProps<T> = {
 };
 
 const valueOf = <T,>(row: T, column: TableColumn<T>) => (column.render ? column.render(row) : ((row as Record<string, unknown>)[column.key] as React.ReactNode));
+const stopPress = (event: React.SyntheticEvent) => event.stopPropagation();
 const isText = (value: unknown): value is string | number => typeof value === "string" || typeof value === "number";
 
 /**
@@ -55,7 +56,9 @@ export function TableCards<T>({
   renderCollapsedRow,
 }: TableCardsProps<T>) {
   const header = columns.find((column) => column.key === rowHeaderKey) ?? columns[0];
-  const rest = columns.filter((column) => column !== header);
+  // Actions sit at the card's top end, beside the title; every other column is a label–value line.
+  const actions = columns.filter((column) => column !== header && column.isActions);
+  const rest = columns.filter((column) => column !== header && !column.isActions);
   return (
     <AriaGridList
       aria-label={label}
@@ -137,7 +140,23 @@ export function TableCards<T>({
                     </>
                   )}
                 </span>
-                {onRowAction && (
+                {actions.length > 0 ? (
+                  // A press here is the action's own, never the card's (open or select), whatever the control is.
+                  <span
+                    data-slot="table-card-actions"
+                    className="-my-ds-050 flex shrink-0 items-center gap-ds-050"
+                    onPointerDown={stopPress}
+                    onPointerUp={stopPress}
+                    onMouseDown={stopPress}
+                    onMouseUp={stopPress}
+                    onClick={stopPress}
+                    onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && event.stopPropagation()}
+                  >
+                    {actions.map((column) => (
+                      <React.Fragment key={column.key}>{valueOf(item.row, column)}</React.Fragment>
+                    ))}
+                  </span>
+                ) : onRowAction && (
                   <span aria-hidden className="flex h-6 shrink-0 items-center text-ds-icon-subtle rtl:-scale-x-100">
                     <IconGlyph name="chevron-right" size="small" />
                   </span>

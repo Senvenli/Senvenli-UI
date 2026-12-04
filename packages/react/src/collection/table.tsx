@@ -47,6 +47,12 @@ export type TableColumn<T> = {
   /** The row header: the value that names the row (an order number); the first column by default. */
   isRowHeader?: boolean;
   /**
+   * The row's actions (a `⋯` Menu or icon buttons from `render`). Its `header` names it for screen readers only;
+   * it never sorts, never hides (`hideBelow` is ignored) and sits at the end at its content's width. Below
+   * `collapseBelow` it moves to the card's top end, beside the title, instead of a labelled line.
+   */
+  isActions?: boolean;
+  /**
    * Hides the column, header and cells, on viewports narrower than this breakpoint (Tailwind's `sm` 640px,
    * `md` 768px, `lg` 1024px, `xl` 1280px): for secondary columns that crowd a narrow screen. The column
    * leaves the table there, so neither the arrow keys nor screen readers reach it. Ignored on the row
@@ -239,7 +245,7 @@ export function Table<T extends object>(props: TableProps<T>) {
  */
 export function TableView<T extends object>({
   "aria-label": label,
-  columns: allColumns,
+  columns: givenColumns,
   rows,
   rowKey = (row) => (row as { id: Key }).id,
   selectionMode = "none",
@@ -268,6 +274,14 @@ export function TableView<T extends object>({
   const [scrolled, setScrolled] = React.useState(false);
   const selectable = selectionMode !== "none";
   const multiple = selectionMode === "multiple";
+  // An actions column: end-aligned at its content's width, never sorted or hidden.
+  const allColumns = React.useMemo(
+    () =>
+      givenColumns.map((column) =>
+        column.isActions ? { ...column, isSortable: false, align: "end" as const, hideBelow: undefined, width: column.width ?? "1%" } : column,
+      ),
+    [givenColumns],
+  );
   const rowHeaderKey = (allColumns.find((column) => column.isRowHeader) ?? allColumns[0])?.key;
   // The row header always shows. A column hidden at this viewport is dropped from the collection, so React
   // Aria's keyboard navigation never lands on it (a `display: none` cell would still be in the grid).
@@ -367,7 +381,7 @@ export function TableView<T extends object>({
             >
               {({ allowsSorting, sortDirection }) => (
                 <span className={cn("inline-flex items-center gap-ds-050", column.align === "end" && "flex-row-reverse")}>
-                  {column.header}
+                  {column.isActions ? <span className="sr-only">{column.header}</span> : column.header}
                   {allowsSorting && (
                     <span data-slot="table-sort-icon" data-direction={sortDirection ?? "none"} className={cn("inline-flex", sortDirection ? "text-ds-text" : "text-ds-text-subtlest")}>
                       <IconGlyph name={sortDirection ? SORT_ICON[sortDirection] : "chevrons-up-down"} size="small" />

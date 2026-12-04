@@ -109,6 +109,9 @@
               "isRowHeader": {
                 "type": "boolean"
               },
+              "isActions": {
+                "type": "boolean"
+              },
               "hideBelow": {
                 "type": "string",
                 "enum": [
@@ -204,6 +207,9 @@
                 "type": "boolean"
               },
               "isRowHeader": {
+                "type": "boolean"
+              },
+              "isActions": {
                 "type": "boolean"
               },
               "hideBelow": {
