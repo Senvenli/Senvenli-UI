@@ -239,6 +239,23 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The box's corners on the shared scale, scaled to its size: `none`, `small`, `medium` (the design), `large` or\n`full`. `full` stays at `large`, so a checkbox never reads as a radio (as Radix). The provider's default\notherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ],
     "CheckboxGroup": [
@@ -964,6 +981,23 @@
             "app"
           ]
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "Every box's corners (see Checkbox's `radius`); a checkbox's own `radius` wins. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },
@@ -981,6 +1015,7 @@
     "ds-easing-standard",
     "ds-radius-full",
     "ds-radius-large",
+    "ds-radius-small",
     "ds-radius-xsmall",
     "ds-shadow-raised",
     "ds-space-050",
