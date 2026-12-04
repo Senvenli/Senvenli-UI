@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.21 (2026-12-04)
+
+- `@senvenli/react` radius: more components take `radius` (`none`, `small`, `medium`, `large`, `full`), and frames and
+  surfaces also follow the provider default (`DesignSystemProvider defaults={{ radius }}`).
+  - Field frames: DateField, TimeField, DatePicker, InputGroup, OtpField (each box), DropZone, TagGroup (tags),
+    ColorField, ColorSwatch, ColorSwatchPicker; ButtonGroup passes its `radius` to its buttons; Fab (own prop).
+  - Round controls (own prop only, `full` by default): Switch, Slider, ProgressBar, Meter, Avatar (`radius` sets the
+    corners over `shape`).
+  - Checkbox and CheckboxGroup; `full` stays a rounded square (clamped to `large`). Radio is unchanged.
+  - Tabs (boxed look) and SegmentedControl; underline tabs are unchanged.
+  - Overlays: Popover, Tooltip, Menu (submenus follow), ContextMenu, HoverCard, Dialog, AlertDialog, Drawer (rounds
+    its free edge only), Toast (provider default).
+  - Surfaces: Banner, Table, DataTable, GridList tiles, StackList, Carousel, ListBox. On overlays and surfaces `full`
+    is the roundest surface corner (`xlarge`), never a pill.
+- `@senvenli/react` DataTable: `showSearch={false}` leaves out the search box (the view's search is then ignored);
+  `pageSizeOptions` shows the pager's size picker, the picked size is the view's new optional `pageSize` and starts
+  again at page 1; `searchDebounce` (300 ms by default) and `searchTrigger` (`"change"` or `"submit"`, Enter only).
+  In both modes Enter runs a waiting search at once and clearing the box clears the search.
+- `@senvenli/react` useDataTableUrl: `pageSize` and `pageSizeOptions` keep the picked size in the URL as `perPage`
+  (the default left out, sizes not offered ignored; `perPage` is now a reserved name); `syncSearch: false` keeps the
+  search out of the URL (`q` never written, an old one removed, an incoming one ignored).
+- `@senvenli/react` Image: **Fix** a server-rendered picture that failed before the page hydrated showing the
+  browser's broken-picture glyph and alt text instead of the icon fallback. On mount the image now checks for a
+  finished picture with no pixels (as Avatar does), and the alt text never shows over the tile.
+- Docs: `radius` examples on the components above and on Image; a DataTable "Search on Enter, a page-size picker"
+  example; the Markdown and JSON links on component and doc pages open the files.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.20 (2026-11-30)
 
 - `@senvenli/react` SpanChart (new): periods on one time axis drawn to scale, one bar per row (rows may overlap),
