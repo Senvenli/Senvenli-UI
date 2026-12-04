@@ -119,6 +119,13 @@
                     "label"
                   ]
                 }
+              },
+              "selectionMode": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "multiple"
+                ]
               }
             },
             "required": [
@@ -183,6 +190,40 @@
             "type": "number"
           }
         }
+      },
+      {
+        "name": "searchLabel",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "Names the search box (\"Search customers\"); \"Search\" by default. Also its placeholder unless `searchPlaceholder` is given.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "searchPlaceholder",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The hint inside the empty search box (\"Company or email\"); `searchLabel` by default.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "toolbarStart",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "App controls in the toolbar row, after the filters: a compact (`size=\"small\"`) Select, ComboBox or Switch the\nlist depends on. Their state is the app's: not in the view or the URL, not cleared by \"Clear filters\"."
+      },
+      {
+        "name": "toolbarEnd",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "App controls at the toolbar's end, before the column picker: an export or an \"Add\" button."
       },
       {
         "name": "showSearch",
@@ -415,6 +456,7 @@
     "tableClearFilters",
     "tableColumns",
     "tableEmpty",
+    "tableFilterAll",
     "tableLoadFailed",
     "tableLoadFailedHint",
     "tableNoResults",
