@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.21 (2026-12-04)
+
+- `@senvenli/react` Image: **Fix** a server-rendered picture that failed before the page hydrated showing the
+  browser's broken-picture glyph and alt text instead of the icon fallback. On mount the image now checks for a
+  finished picture with no pixels (as Avatar does), and the alt text never shows over the tile.
+- `@senvenli/react` DataTable: `showSearch={false}` leaves out the search box (the view's search is then ignored);
+  `pageSizeOptions` shows the pager's size picker, the picked size is the view's new optional `pageSize` and starts
+  again at page 1; `searchDebounce` (300 ms by default) and `searchTrigger` (`"change"` or `"submit"`, Enter only).
+  In both modes Enter runs a waiting search at once and clearing the box clears the search.
+- `@senvenli/react` useDataTableUrl: `pageSize` and `pageSizeOptions` keep the picked size in the URL as `perPage`
+  (the default left out, sizes not offered ignored; `perPage` is now a reserved name); `syncSearch: false` keeps the
+  search out of the URL (`q` never written, an old one removed, an incoming one ignored).
+- Docs: DataTable gains a "Search on Enter, a page-size picker" example. Image shows its `radius` scale; the
+  Markdown and JSON links on component and doc pages open the files.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.20 (2026-11-30)
 
 - `@senvenli/react` SpanChart (new): periods on one time axis drawn to scale, one bar per row (rows may overlap),
