@@ -92,6 +92,23 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The panel's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface\ncorner (a panel never becomes a pill); the rows inside follow. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ],
     "ContextMenuTrigger": [

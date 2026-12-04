@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button as AriaButton, useLocale } from "react-aria-components";
 
 import { cn } from "../utils";
-import { MotionScope, type WithMotion } from "../defaults";
+import { MotionScope, surfaceRadiusClass, useRadius, type ComponentRadius, type WithMotion } from "../defaults";
 import { usePrefersReducedMotion } from "../feedback/motion";
 import { goToImageLabel, imagePositionLabel, nextImageLabel, previousImageLabel } from "../i18n";
 import { IconGlyph } from "./icon";
@@ -40,6 +40,11 @@ export type CarouselProps = {
    * repeated cards, so a listing does not fill the landmark list.
    */
   isLandmark?: boolean;
+  /**
+   * The frame's corners (the design is xlarge): `none`, `small`, `medium`, `large` or `full` (xlarge, the design).
+   * The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 const ROUND_BUTTON =
@@ -100,7 +105,9 @@ function slidesOf(items: CarouselItem[] | undefined, children: React.ReactNode):
 function CarouselBody({
   items: itemsProp, children, "aria-label": ariaLabel, index: controlled, defaultIndex = 0, onIndexChange, showThumbnails, aspectRatio = "16/9",
   isLandmark = true,
+  radius: ownRadius,
 }: CarouselProps) {
+  const radius = useRadius(ownRadius);
   const { locale, direction } = useLocale();
   const items = slidesOf(itemsProp, children);
   const reduced = usePrefersReducedMotion();
@@ -258,7 +265,7 @@ function CarouselBody({
       className="flex flex-col gap-ds-100"
       onKeyDown={many ? onKeyDown : undefined}
     >
-      <div data-slot="carousel-frame" className={cn("relative overflow-hidden rounded-ds-xlarge bg-ds-surface-sunken", ratio)}>
+      <div data-slot="carousel-frame" className={cn("relative overflow-hidden rounded-ds-xlarge bg-ds-surface-sunken", ratio, surfaceRadiusClass(radius))}>
         {items.length === 0 ? (
           <div className="grid size-full place-items-center text-ds-icon-subtle [&_svg]:size-10">
             <IconGlyph name="image" strokeWidth={1.25} />
@@ -292,7 +299,7 @@ function CarouselBody({
           </div>
         )}
         {/* The keyboard focus border sits above the photos, which would cover an inset ring on the viewport. */}
-        <span aria-hidden data-slot="carousel-focus" className="pointer-events-none absolute inset-0 rounded-ds-xlarge peer-focus-visible:inset-ring-2 peer-focus-visible:inset-ring-ds-border-focused" />
+        <span aria-hidden data-slot="carousel-focus" className={cn("pointer-events-none absolute inset-0 rounded-ds-xlarge peer-focus-visible:inset-ring-2 peer-focus-visible:inset-ring-ds-border-focused", surfaceRadiusClass(radius))} />
         {many && (
           <>
             <AriaButton

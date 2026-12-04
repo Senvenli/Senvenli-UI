@@ -3,8 +3,8 @@
 import * as React from "react";
 import { Menu as AriaMenu, Popover as AriaPopover, type Key } from "react-aria-components";
 import { cn } from "../utils";
-import { useMotionAttribute } from "../defaults";
-import { MenuBody, SCROLL, SURFACE, type MenuEntry } from "./floating";
+import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius } from "../defaults";
+import { MenuBody, MenuRadiusContext, SCROLL, SURFACE, type MenuEntry } from "./floating";
 
 export type ContextMenuProps = {
   /**
@@ -19,6 +19,11 @@ export type ContextMenuProps = {
   disabledKeys?: Iterable<Key>;
   /** Names the menu ("Actions for ORD-482"). */
   "aria-label": string;
+  /**
+   * The panel's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner (a panel never becomes a pill); the rows inside follow. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 /** How long a touch must rest to open the menu (ms). */
@@ -47,7 +52,8 @@ function splitTarget(children: React.ReactNode, items: readonly MenuEntry[] | un
   return { target: trigger.props.children, menu: nodes.filter((node) => node !== trigger) };
 }
 
-export function ContextMenu({ children, items, onAction, disabledKeys, "aria-label": ariaLabel }: ContextMenuProps) {
+export function ContextMenu({ children, items, onAction, disabledKeys, "aria-label": ariaLabel, radius: ownRadius }: ContextMenuProps) {
+  const radius = useRadius(ownRadius);
   const { target, menu } = splitTarget(children, items);
   const [point, setPoint] = React.useState<{ x: number; y: number } | null>(null);
   const anchor = React.useRef<HTMLSpanElement>(null);
@@ -92,6 +98,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
         {target}
       </span>
       {point && <span ref={anchor} aria-hidden data-slot="context-menu-anchor" style={{ position: "fixed", left: point.x, top: point.y, width: 0, height: 0 }} />}
+      <MenuRadiusContext.Provider value={radius}>
       <AriaPopover
         {...motion}
         triggerRef={anchor}
@@ -100,7 +107,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
         placement="bottom start"
         offset={2}
         data-slot="context-menu-popover"
-        className={cn(SURFACE, "min-w-60 max-w-90")}
+        className={cn(SURFACE, "min-w-60 max-w-90", surfaceRadiusClass(radius))}
       >
         <AriaMenu
           aria-label={ariaLabel}
@@ -117,6 +124,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
           {menu}
         </AriaMenu>
       </AriaPopover>
+      </MenuRadiusContext.Provider>
     </>
   );
 }

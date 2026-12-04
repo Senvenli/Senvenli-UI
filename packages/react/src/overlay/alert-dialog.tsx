@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Heading, useLocale } from "react-aria-components";
 import { cn } from "../utils";
-import { MotionScope, type WithMotion } from "../defaults";
+import { MotionScope, type ComponentRadius, type WithMotion } from "../defaults";
 import { Button } from "../action/button";
 import { IconGlyph, type IconName } from "../display/icon";
 import { TextField } from "../form/text-field";
@@ -11,6 +11,11 @@ import { cancelLabel as defaultCancelLabel, typeToConfirmLabel } from "../i18n";
 import { DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
 
 export type AlertDialogProps = OpenProps & {
+  /**
+   * The dialog's corners: `none`, `small`, `medium`, `large` or `full` (the design's xlarge: a panel never becomes a
+   * pill). The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
   /**
    * `danger` (default: a delete, `trash-2`, a danger button), `warning` (`triangle-alert`, a primary button), or
    * `neutral` for a confirm that neither destroys nor risks anything, such as reactivating an account
@@ -161,14 +166,14 @@ function AlertContent({
  * skip it and offer "Undo" in a Toast. Opened from a menu whose trigger unmounts, or when the confirmed action
  * removes the opener, pass `returnFocusRef` so focus has somewhere to go back to.
  */
-function AlertDialogBody({ isOpen, defaultOpen, onOpenChange, "aria-describedby": ariaDescribedBy, ...content }: AlertDialogProps) {
+function AlertDialogBody({ isOpen, defaultOpen, onOpenChange, "aria-describedby": ariaDescribedBy, radius, ...content }: AlertDialogProps) {
   const state = useOverlayOpen({ isOpen, defaultOpen, onOpenChange });
   const descriptionId = React.useId();
   const [pending, setPending] = React.useState(false);
   const describedBy = ariaDescribedBy?.trim() ? `${descriptionId} ${ariaDescribedBy.trim()}` : descriptionId;
   return (
     // No scrim click (a stray tap must not answer it); Esc cancels, except while the action is running.
-    <DialogFrame size="small" role="alertdialog" isDismissable={false} escapeCloses={!pending} describedBy={describedBy} isOpen={state.isOpen} onClose={state.close}>
+    <DialogFrame size="small" role="alertdialog" isDismissable={false} escapeCloses={!pending} describedBy={describedBy} isOpen={state.isOpen} onClose={state.close} radius={radius}>
       <AlertContent {...content} descriptionId={descriptionId} close={state.close} pending={pending} setPending={setPending} />
     </DialogFrame>
   );

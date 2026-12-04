@@ -9,4 +9,5 @@ export default [
   { id: "reorder", title: "Reordering", description: "Drag a tile or use its handle from the keyboard; the tile's own buttons do the same on touch." },
   { id: "photo-manager", title: "A photo manager", description: "Drop files on the grid or the drop zone, watch them upload, reorder, crop, and make one the cover (always the first photo)." },
   { id: "documents", title: "Tiles that open", description: "An icon as the media, and a press or Enter that opens the tile." },
+  { id: "radius", title: "Radius", description: "`radius` on every tile (and on a stack list's frame); `full` stops at the largest surface corner." },
 ] satisfies ExampleMeta[];

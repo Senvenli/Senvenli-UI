@@ -88,6 +88,23 @@
         "origin": "own"
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The dialog's corners: `none`, `small`, `medium`, `large` or `full` (the design's xlarge: a panel never becomes a\npill). The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "tone",
         "type": "\"neutral\" | \"danger\" | \"warning\"",
         "required": false,

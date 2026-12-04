@@ -10,6 +10,7 @@ import {
   type Selection,
 } from "react-aria-components";
 
+import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { SelectionCheckbox } from "./selection-checkbox";
 
@@ -108,6 +109,11 @@ export type StackListProps<T = never> = {
   onAction?: (key: Key) => void;
   /** Shown when there are no rows: an `EmptyState` or a sentence. */
   emptyState?: React.ReactNode;
+  /**
+   * The list's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.
+   * The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 /**
@@ -129,7 +135,9 @@ export function StackList<T = never>({
   onSelectionChange,
   onAction,
   emptyState,
+  radius: ownRadius,
 }: StackListProps<T>) {
+  const radius = useRadius(ownRadius);
   const row = (item: T) => {
     const props = renderItem!(item);
     return <GridListItem key={props.id} {...props} />;
@@ -155,7 +163,7 @@ export function StackList<T = never>({
       onAction={onAction}
       renderEmptyState={emptyState != null && emptyState !== false ? () => <div className="px-ds-300 py-ds-500 text-center text-body text-ds-text-subtle">{emptyState}</div> : undefined}
       data-slot="list"
-      className="flex flex-col overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised outline-hidden"
+      className={cn("flex flex-col overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised outline-hidden", surfaceRadiusClass(radius))}
     >
       {content}
     </AriaGridList>
