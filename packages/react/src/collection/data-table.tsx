@@ -21,6 +21,7 @@ import {
   tableNoResultsLabel,
   tableRefreshFailedHintLabel,
   tableRefreshFailedLabel,
+  tableFilterAllLabel,
   tableSearchLabel,
   tableSelectedLabel,
   tableToolsLabel,
@@ -50,6 +51,11 @@ export type DataTableFilter = {
   options: readonly { id: string; label: string }[];
   /** A client list's value(s) for this filter; the row's value under `key` by default (a nested or derived field). */
   value?: (row: never) => string | readonly string[] | null | undefined;
+  /**
+   * `multiple` (default): any number of options. `single`: one option or "All" (no filter), for a value the API takes
+   * once (a status, a view). Either way the view holds a list, so the URL, "Clear filters" and the empty state follow.
+   */
+  selectionMode?: "single" | "multiple";
 };
 
 export type DataTableQuery = DataTableView & { pageSize: number };
@@ -96,6 +102,17 @@ type DataTableBase<T> = {
    * `pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.
    */
   pageSizeOptions?: readonly number[];
+  /** Names the search box ("Search customers"); "Search" by default. Also its placeholder unless `searchPlaceholder` is given. */
+  searchLabel?: string;
+  /** The hint inside the empty search box ("Company or email"); `searchLabel` by default. */
+  searchPlaceholder?: string;
+  /**
+   * App controls in the toolbar row, after the filters: a compact (`size="small"`) Select, ComboBox or Switch the
+   * list depends on. Their state is the app's: not in the view or the URL, not cleared by "Clear filters".
+   */
+  toolbarStart?: React.ReactNode;
+  /** App controls at the toolbar's end, before the column picker: an export or an "Add" button. */
+  toolbarEnd?: React.ReactNode;
   /**
    * `false` leaves out the search box, for a list whose API has no text search; the view's `search` is then ignored
    * (a stale `?q=` filters nothing). `true` by default.
@@ -175,6 +192,12 @@ function cellValue<T>(row: T, column: DataTableColumn<T>) {
   return column.value ? column.value(row) : ((row as Record<string, unknown>)[column.key] as string | number | null | undefined);
 }
 
+/** A single-choice filter's "All" item: no filter. Not an option id an app would use. */
+const FILTER_ALL = "\u0000all";
+
+/** Where the rows become cards, the search box takes the toolbar's whole first line. */
+const SEARCH_WIDTH = { sm: "max-sm:w-full", md: "max-md:w-full", lg: "max-lg:w-full" } as const;
+
 /** One empty list for every render, so memos keyed on `filters` hold for tables without filters. */
 const NO_FILTERS: readonly DataTableFilter[] = [];
 
@@ -201,6 +224,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     pageSize: defaultPageSize = 20,
     pageSizeOptions,
     showSearch = true,
+    searchLabel,
+    searchPlaceholder,
+    toolbarStart,
+    toolbarEnd,
     searchDebounce = 300,
     searchTrigger = "change",
     formatRange,
@@ -403,10 +430,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       ) : (
         <Toolbar aria-label={tableToolsLabel(locale)}>
           {showSearch && (
-            <div data-slot="data-table-search" className="w-56 max-w-full">
+            // Full width where the rows are cards (phones), a fixed width beside the filters above that.
+            <div data-slot="data-table-search" className={cn("w-56 max-w-full", collapseBelow && SEARCH_WIDTH[collapseBelow])}>
               <SearchField
-                aria-label={tableSearchLabel(locale)}
-                placeholder={tableSearchLabel(locale)}
+                aria-label={searchLabel ?? tableSearchLabel(locale)}
+                placeholder={searchPlaceholder ?? searchLabel ?? tableSearchLabel(locale)}
                 size="small"
                 value={searchInput}
                 onChange={onSearch}
@@ -417,6 +445,28 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           )}
           {filters.map((filter) => {
             const values = view.filters[filter.key] ?? [];
+            if (filter.selectionMode === "single") {
+              const current = filter.options.find((option) => option.id === values[0]);
+              return (
+                <Menu
+                  key={filter.key}
+                  aria-label={filter.label}
+                  placement="bottom start"
+                  selectionMode="single"
+                  selectedKeys={[current ? current.id : FILTER_ALL]}
+                  onSelectionChange={(keys) => {
+                    const key = keys === "all" ? FILTER_ALL : String([...keys][0] ?? FILTER_ALL);
+                    setView({ filters: { ...view.filters, [filter.key]: key === FILTER_ALL ? [] : [key] } });
+                  }}
+                  items={[{ id: FILTER_ALL, label: tableFilterAllLabel(locale) }, ...filter.options.map((option) => ({ id: option.id, label: option.label }))]}
+                  trigger={
+                    <Button size="small" variant={current ? "default" : "subtle"} iconBefore="filter">
+                      {current ? `${filter.label} · ${current.label}` : filter.label}
+                    </Button>
+                  }
+                />
+              );
+            }
             return (
               <Menu
                 key={filter.key}
@@ -434,7 +484,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               />
             );
           })}
+          {toolbarStart}
           <ToolbarSpacer />
+          {toolbarEnd}
           {hideable.length > 0 && (
             <Menu
               aria-label={tableColumnsLabel(locale)}

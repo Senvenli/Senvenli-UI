@@ -6,7 +6,7 @@ import type { SortDescriptor } from "react-aria-components";
 import { useDesignSystemNavigate } from "../navigate-context";
 import { readView, writeView, type DataTableView } from "./data-table-url";
 
-export type DataTableUrlFilter = { key: string; options: readonly { id: string }[] };
+export type DataTableUrlFilter = { key: string; options: readonly { id: string }[]; selectionMode?: "single" | "multiple" };
 
 export type UseDataTableUrlOptions = {
   /** The table's `filters`: only their keys are read from the URL, and only values they offer. */
@@ -68,7 +68,11 @@ export function useDataTableUrl({
     const read = readView(params, urlOptions);
     const known = Object.fromEntries(
       filters
-        .map((filter) => [filter.key, (read.filters[filter.key] ?? []).filter((value) => filter.options.some((option) => option.id === value))] as const)
+        .map((filter) => {
+          const known = (read.filters[filter.key] ?? []).filter((value) => filter.options.some((option) => option.id === value));
+          // A single-choice filter keeps one value, the first, from a hand-edited `?status=a&status=b`.
+          return [filter.key, filter.selectionMode === "single" ? known.slice(0, 1) : known] as const;
+        })
         .filter(([, values]) => values.length > 0),
     );
     return { ...read, filters: known };
