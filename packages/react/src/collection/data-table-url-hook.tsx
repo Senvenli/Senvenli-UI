@@ -15,6 +15,15 @@ export type UseDataTableUrlOptions = {
   defaultSort?: SortDescriptor;
   /** Prefixes the URL params (`orders.page`) when two tables share a page. */
   urlKey?: string;
+  /** The table's `pageSize`, left out of the URL. */
+  pageSize?: number;
+  /** The table's `pageSizeOptions`: the page size the pager picks is kept as `perPage`, read back only when it is one of them. */
+  pageSizeOptions?: readonly number[];
+  /**
+   * `false` keeps the search out of the URL (a privacy rule: typed emails must not land in URLs or logs). The term then
+   * lives only in the page: Back and Forward keep it, a reload or a shared link starts without it. `true` by default.
+   */
+  syncSearch?: boolean;
   /**
    * The URL's search params. Pass them when the page renders on the server (SSR): without them the server
    * reads no params while the browser reads `window.location.search`, and a URL with params hydrates with a
@@ -38,13 +47,22 @@ function initialParams(searchParams?: URLSearchParams | string) {
  * the provider's `navigate`, and follows Back and Forward and a host router's new `searchParams`. The format is
  * flat and readable (`?q=acme&status=active&sort=name&dir=desc&page=2`); defaults are left out.
  */
-export function useDataTableUrl({ filters = NO_FILTERS, defaultSort, urlKey, searchParams, routerOptions }: UseDataTableUrlOptions = {}): {
+export function useDataTableUrl({
+  filters = NO_FILTERS,
+  defaultSort,
+  urlKey,
+  pageSize,
+  pageSizeOptions,
+  syncSearch = true,
+  searchParams,
+  routerOptions,
+}: UseDataTableUrlOptions = {}): {
   view: DataTableView;
   onViewChange: (view: DataTableView) => void;
 } {
   const navigate = useDesignSystemNavigate();
   const filterKeys = React.useMemo(() => filters.map((filter) => filter.key), [filters]);
-  const urlOptions = { urlKey, filterKeys, defaultSort };
+  const urlOptions = { urlKey, filterKeys, defaultSort, defaultPageSize: pageSize, pageSizeOptions, syncSearch };
   // A view from a URL, keeping only filter values the table offers (a stale or hand-edited `?status=foo` is ignored).
   const viewFrom = (params: URLSearchParams): DataTableView => {
     const read = readView(params, urlOptions);
@@ -69,7 +87,9 @@ export function useDataTableUrl({ filters = NO_FILTERS, defaultSort, urlKey, sea
   };
 
   // The URL moved under the table: Back and Forward, or a host router handing new `searchParams`.
-  const adopt = (next: DataTableView) => {
+  const adopt = (read: DataTableView) => {
+    // Kept out of the URL, the search is the page's own: a view read from the URL keeps the one in the box.
+    const next = syncSearch ? read : { ...read, search: viewRef.current.search };
     if (JSON.stringify(next) === JSON.stringify(viewRef.current)) return;
     viewRef.current = next;
     setView(next);

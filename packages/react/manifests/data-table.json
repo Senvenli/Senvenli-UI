@@ -166,9 +166,56 @@
         "type": "number",
         "required": false,
         "origin": "own",
-        "description": "20 by default.",
+        "description": "Rows per page; 20 by default. With `pageSizeOptions`, the size shown until the pager picks another.",
         "schema": {
           "type": "number"
+        }
+      },
+      {
+        "name": "pageSizeOptions",
+        "type": "readonly number[]",
+        "required": false,
+        "origin": "own",
+        "description": "The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker. The picked size is the view's\n`pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "name": "showSearch",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "`false` leaves out the search box, for a list whose API has no text search; the view's `search` is then ignored\n(a stale `?q=` filters nothing). `true` by default.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "searchDebounce",
+        "type": "number",
+        "required": false,
+        "origin": "own",
+        "description": "How long typing pauses before the search runs, in ms; 300 by default, `0` searches on every keystroke.",
+        "schema": {
+          "type": "number"
+        }
+      },
+      {
+        "name": "searchTrigger",
+        "type": "\"submit\" | \"change\"",
+        "required": false,
+        "origin": "own",
+        "description": "When the search runs: `change` (default) once typing pauses, `submit` only on Enter, for a costly search or one\nthe app checks first. In both, Enter runs a waiting search at once and clearing the box clears the search.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "submit",
+            "change"
+          ]
         }
       },
       {
