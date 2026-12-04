@@ -85,8 +85,25 @@ type DataTableBase<T> = {
   onColumnVisibilityChange?: (visibility: Record<string, boolean>) => void;
   /** Opens the record (row press while nothing is selected). */
   onRowAction?: (key: Key) => void;
-  /** 20 by default. */
+  /** Rows per page; 20 by default. With `pageSizeOptions`, the size shown until the pager picks another. */
   pageSize?: number;
+  /**
+   * The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker. The picked size is the view's
+   * `pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.
+   */
+  pageSizeOptions?: readonly number[];
+  /**
+   * `false` leaves out the search box, for a list whose API has no text search; the view's `search` is then ignored
+   * (a stale `?q=` filters nothing). `true` by default.
+   */
+  showSearch?: boolean;
+  /** How long typing pauses before the search runs, in ms; 300 by default, `0` searches on every keystroke. */
+  searchDebounce?: number;
+  /**
+   * When the search runs: `change` (default) once typing pauses, `submit` only on Enter, for a costly search or one
+   * the app checks first. In both, Enter runs a waiting search at once and clearing the box clears the search.
+   */
+  searchTrigger?: "change" | "submit";
   /** The range sentence: (41, 60, 1204) → "41–60 of 1,204". */
   formatRange?: (from: number, to: number, total: number) => string;
   /**
@@ -144,8 +161,6 @@ export type DataTableProps<T> = DataTableBase<T> &
       }
   );
 
-const SEARCH_DEBOUNCE = 300;
-
 /** The row's value for a column, as a client list sorts and searches it. */
 function cellValue<T>(row: T, column: DataTableColumn<T>) {
   return column.value ? column.value(row) : ((row as Record<string, unknown>)[column.key] as string | number | null | undefined);
@@ -174,7 +189,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     bulkActions = [],
     defaultSort,
     onRowAction,
-    pageSize = 20,
+    pageSize: defaultPageSize = 20,
+    pageSizeOptions,
+    showSearch = true,
+    searchDebounce = 300,
+    searchTrigger = "change",
     formatRange,
     emptyState,
     density = "comfortable",
@@ -185,6 +204,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   // The view: the app's (`view`), or the table's own.
   const [own, setOwn] = React.useState<DataTableView>(() => ({ page: 1, sort: defaultSort, search: "", filters: {}, ...props.defaultView }));
   const view = props.view ?? own;
+  const pageSize = view.pageSize ?? defaultPageSize;
+  // Without a box there is no search: a view that still names one (an old `?q=`) filters nothing.
+  const search = showSearch ? view.search : "";
   const viewRef = React.useRef(view);
   viewRef.current = view;
   const setView = (patch: Partial<DataTableView>) => {
@@ -206,13 +228,17 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     clearTimeout(searchTimer.current);
     setSearchInput(view.search);
   }, [view.search]);
-  const onSearch = (search: string) => {
-    setSearchInput(search);
+  const commitSearch = (next: string) => {
     clearTimeout(searchTimer.current);
-    searchTimer.current = setTimeout(() => {
-      shownSearch.current = search;
-      setView({ search });
-    }, SEARCH_DEBOUNCE);
+    shownSearch.current = next;
+    if (next !== viewRef.current.search) setView({ search: next });
+  };
+  const onSearch = (next: string) => {
+    setSearchInput(next);
+    clearTimeout(searchTimer.current);
+    if (searchTrigger === "submit") return;
+    if (searchDebounce <= 0) commitSearch(next);
+    else searchTimer.current = setTimeout(() => commitSearch(next), searchDebounce);
   };
 
   // Columns the picker hides.
@@ -239,20 +265,20 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     if (!isServer) return;
     const controller = new AbortController();
     setServer((previous) => ({ ...previous, status: "loading" }));
-    Promise.resolve(queryRef.current!({ ...view, pageSize }, controller.signal)).then(
+    Promise.resolve(queryRef.current!({ ...view, search, pageSize }, controller.signal)).then(
       (result) => !controller.signal.aborted && setServer({ status: "ready", result, forView: viewKey }),
       () => !controller.signal.aborted && setServer((previous) => ({ ...previous, status: "error" })),
     );
     return () => controller.abort();
     // `view` is read through `viewKey`.
-  }, [isServer, viewKey, pageSize, reload]);
+  }, [isServer, viewKey, search, pageSize, reload]);
 
   // Client data: searched, filtered and sorted here.
   const collator = React.useMemo(() => new Intl.Collator(intlLocale(locale), { numeric: true, sensitivity: "base" }), [locale]);
   const clientRows = React.useMemo(() => {
     if (isServer) return [];
     let rows = [...(props.rows ?? [])];
-    if (view.search.trim()) rows = rows.filter((row) => matchesQuery(view.search, ...columns.map((column) => String(cellValue(row, column) ?? ""))));
+    if (search.trim()) rows = rows.filter((row) => matchesQuery(search, ...columns.map((column) => String(cellValue(row, column) ?? ""))));
     for (const [key, values] of Object.entries(view.filters)) {
       if (!values.length) continue;
       const accessor = filters.find((filter) => filter.key === key)?.value as ((row: T) => string | readonly string[] | null | undefined) | undefined;
@@ -274,7 +300,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     }
     return rows;
     // `view` is read through `viewKey`.
-  }, [isServer, props.rows, viewKey, columns, filters, collator]);
+  }, [isServer, props.rows, viewKey, search, columns, filters, collator]);
   const virtual = !isServer && clientRows.length > (props.virtualizeAbove ?? 200);
   const total = isServer ? (server.result?.total ?? 0) : clientRows.length;
   // A page past the end (a shared `?page=99`, the last page emptied by a bulk delete) moves to the last page.
@@ -315,7 +341,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     }
   };
 
-  const isFiltered = Boolean(view.search.trim()) || Object.values(view.filters).some((values) => values.length > 0);
+  const isFiltered = Boolean(search.trim()) || Object.values(view.filters).some((values) => values.length > 0);
   const clearFilters = () => {
     clearTimeout(searchTimer.current);
     setSearchInput("");
@@ -356,15 +382,19 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         />
       ) : (
         <Toolbar aria-label={tableToolsLabel(locale)}>
-          <div data-slot="data-table-search" className="w-56 max-w-full">
-            <SearchField
-              aria-label={tableSearchLabel(locale)}
-              placeholder={tableSearchLabel(locale)}
-              size="small"
-              value={searchInput}
-              onChange={onSearch}
-            />
-          </div>
+          {showSearch && (
+            <div data-slot="data-table-search" className="w-56 max-w-full">
+              <SearchField
+                aria-label={tableSearchLabel(locale)}
+                placeholder={tableSearchLabel(locale)}
+                size="small"
+                value={searchInput}
+                onChange={onSearch}
+                onSubmit={commitSearch}
+                onClear={() => commitSearch("")}
+              />
+            </div>
+          )}
           {filters.map((filter) => {
             const values = view.filters[filter.key] ?? [];
             return (
@@ -457,7 +487,15 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       )}
 
       {!virtual && (status !== "error" || refreshFailed) && total > 0 && (
-        <Pagination page={shownPage} pageSize={pageSize} total={total} onPageChange={(page) => setView({ page })} formatRange={formatRange} />
+        <Pagination
+          page={shownPage}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={(page) => setView({ page })}
+          pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={pageSizeOptions ? (size) => setView({ pageSize: size }) : undefined}
+          formatRange={formatRange}
+        />
       )}
     </section>
   );
