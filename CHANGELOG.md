@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.22 (2026-12-04)
+
+- `@senvenli/react` Table and DataTable columns:
+  - `textValue` names the row (typeahead) and its card below `collapseBelow` when the row header renders a link or a
+    badge; before, such a card was named by its row id. DataTable uses the column's `value` when it is left out.
+  - `isActions` marks a row-actions column: its header is read by screen readers only, it never sorts or hides and
+    sits at the end at its content's width. Below `collapseBelow` the actions move to the card's top end, beside the
+    title, instead of a labelled line; a press there never opens or selects the card. DataTable leaves the column
+    out of the column picker and the client search.
+- `@senvenli/react` DataTable toolbar:
+  - `searchLabel` (the search box's accessible name, "Search" by default) and `searchPlaceholder` (its hint,
+    `searchLabel` by default).
+  - `DataTableFilter.selectionMode: "single"`: "All" plus one value, kept in the view and the URL like other
+    filters (new DS string `tableFilterAll`, "All"); `useDataTableUrl` keeps the first value of a hand-edited URL.
+  - `toolbarStart` and `toolbarEnd` put the app's own controls (a Select, a Switch, an Export button) in the
+    toolbar row; their state stays the app's.
+  - Below `collapseBelow` the search box takes the full width.
+- Docs: Table "A link as the row header" and "Row actions"; DataTable "Search label, a single-choice filter and app
+  controls".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.21 (2026-12-04)
 
 - `@senvenli/react` radius: more components take `radius` (`none`, `small`, `medium`, `large`, `full`), and frames and
