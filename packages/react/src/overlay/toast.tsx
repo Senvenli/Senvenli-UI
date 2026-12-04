@@ -10,6 +10,7 @@ import {
   UNSTABLE_ToastRegion as AriaToastRegion,
 } from "react-aria-components";
 
+import { surfaceRadiusClass, useRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/button";
 import { CloseButton } from "../action/close-button";
@@ -222,6 +223,8 @@ function ToastItem({ item }: { item: QueuedToast }) {
   const tone: ToastTone = live ? (live.status === "pending" ? "information" : live.status) : (item.content.tone ?? "information");
   const title = live?.title ?? item.content.title;
   const description = live?.description ?? item.content.description;
+  // Toasts follow the provider's radius (the region is mounted by DesignSystemProvider, inside its defaults).
+  const radius = useRadius(undefined);
   return (
     <AriaToast
       toast={item}
@@ -233,6 +236,7 @@ function ToastItem({ item }: { item: QueuedToast }) {
         "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
         // Enters from below in ds-duration-medium with the enter easing (@starting-style: no keyframes needed).
         "transition-[opacity,translate] duration-(--ds-duration-medium) ease-ds-enter starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+        surfaceRadiusClass(radius),
       )}
     >
       {pending ? (

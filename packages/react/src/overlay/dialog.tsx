@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "react-aria-components";
 import { cn } from "../utils";
-import { MotionScope, type WithMotion, useMotionAttribute } from "../defaults";
+import { MotionScope, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
 import { Button, type ButtonActionProps } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { cancelLabel as defaultCancelLabel } from "../i18n";
@@ -44,6 +44,11 @@ type DialogSecondaryAction = Pick<ButtonActionProps, "iconBefore" | "iconAfter">
 
 export type DialogProps = OpenProps & DataAttributes & {
   title: React.ReactNode;
+  /**
+   * The dialog's corners: `none`, `small`, `medium`, `large` or `full` (the design's xlarge: a panel never becomes a
+   * pill). A full-screen dialog has no corners. The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
   /**
    * One short line under the title: what the dialog is about. When given, the dialog is
    * described by it (`aria-describedby`); without it (or with `""`, `false`, `null`) nothing is rendered.
@@ -443,7 +448,7 @@ function useHiddenEmptyTitleWarning(isTitleHidden: boolean | undefined, title: R
  * focusable title (`titleRef`), which `initialFocusRef` can name to open on it.
  */
 function DialogBody({
-  size = "small", isDismissable = true, isOpen, defaultOpen, onOpenChange, footerLayout, headerLeading, isTitleHidden, ...content
+  size = "small", isDismissable = true, isOpen, defaultOpen, onOpenChange, footerLayout, headerLeading, isTitleHidden, radius, ...content
 }: DialogProps) {
   const state = useOverlayOpen({ isOpen, defaultOpen, onOpenChange });
   const descriptionId = React.useId();
@@ -469,7 +474,7 @@ function DialogBody({
     );
   }
   return (
-    <DialogFrame size={size} isDismissable={isDismissable} escapeCloses={isDismissable} isOpen={state.isOpen} onClose={state.close} describedBy={describedBy} rootData={rootData}>
+    <DialogFrame size={size} isDismissable={isDismissable} escapeCloses={isDismissable} isOpen={state.isOpen} onClose={state.close} describedBy={describedBy} rootData={rootData} radius={radius}>
       {/* The full-screen options stay with `fullscreen`. */}
       <DialogContent {...content} descriptionId={descriptionId} close={state.close} />
     </DialogFrame>

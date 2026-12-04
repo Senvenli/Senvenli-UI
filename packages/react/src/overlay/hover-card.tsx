@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Popover as AriaPopover, type Placement } from "react-aria-components";
 import { cn } from "../utils";
-import { useMotionAttribute } from "../defaults";
+import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius } from "../defaults";
 import { SURFACE } from "./floating";
 
 export type HoverCardProps = {
@@ -16,6 +16,11 @@ export type HoverCardProps = {
   /** Before it closes after the pointer leaves (ms); default 200, enough to reach the card. */
   closeDelay?: number;
   placement?: Placement;
+  /**
+   * The panel's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface
+   * corner (a panel never becomes a pill). The provider's default otherwise.
+   */
+  radius?: ComponentRadius;
 };
 
 /**
@@ -23,7 +28,8 @@ export type HoverCardProps = {
  * while the pointer is over the card. Esc closes it. The trigger must make sense without it (a link to the full
  * page), since touch screens and screen readers may never see the card.
  */
-export function HoverCard({ trigger, children, openDelay = 500, closeDelay = 200, placement = "bottom" }: HoverCardProps) {
+export function HoverCard({ trigger, children, openDelay = 500, closeDelay = 200, placement = "bottom", radius: ownRadius }: HoverCardProps) {
+  const radius = useRadius(ownRadius);
   const [isOpen, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLSpanElement>(null);
   const timer = React.useRef<number | undefined>(undefined);
@@ -58,7 +64,7 @@ export function HoverCard({ trigger, children, openDelay = 500, closeDelay = 200
         placement={placement}
         offset={8}
         data-slot="hover-card"
-        className={cn(SURFACE, "w-80 max-w-[calc(100vw-2rem)] p-ds-200")}
+        className={cn(SURFACE, "w-80 max-w-[calc(100vw-2rem)] p-ds-200", surfaceRadiusClass(radius))}
       >
         <div
           onPointerEnter={() => window.clearTimeout(timer.current)}

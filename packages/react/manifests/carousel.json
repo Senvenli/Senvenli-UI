@@ -163,6 +163,23 @@
         }
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The frame's corners (the design is xlarge): `none`, `small`, `medium`, `large` or `full` (xlarge, the design).\nThe provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "motion",
         "type": "ComponentMotion",
         "required": false,

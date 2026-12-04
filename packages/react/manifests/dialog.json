@@ -107,6 +107,23 @@
         "origin": "own"
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The dialog's corners: `none`, `small`, `medium`, `large` or `full` (the design's xlarge: a panel never becomes a\npill). A full-screen dialog has no corners. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,

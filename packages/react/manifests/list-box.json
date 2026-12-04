@@ -160,6 +160,23 @@
         "required": false,
         "origin": "own",
         "description": "Shown inside the list when it has no options: a sentence or an `EmptyState`."
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The list's corners; the options inside follow: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.\nThe provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },

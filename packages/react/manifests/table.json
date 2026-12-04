@@ -363,6 +363,23 @@
         "required": false,
         "origin": "own",
         "description": "A collapsed row's own content, in place of the label–value lines (the card keeps its selection and action)."
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The frame's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface\ncorner. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },

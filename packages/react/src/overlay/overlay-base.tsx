@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, DialogTrigger as AriaDialogTrigger, Modal, ModalOverlay, OverlayTriggerStateContext, type DialogTriggerProps } from "react-aria-components";
 import { cn } from "../utils";
-import { useMotionAttribute } from "../defaults";
+import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius } from "../defaults";
 
 /**
  * One size dictionary for Dialog and Drawer: small, medium, large. A dialog is 440, 600 or
@@ -273,7 +273,8 @@ export function useStrandedWarning(closeHidden: boolean, body: React.RefObject<H
   }, [closeHidden]);
 }
 
-export function DialogFrame({ size, children, role, isDismissable, escapeCloses, isOpen, onClose, describedBy, rootData }: {
+export function DialogFrame({ size, children, role, isDismissable, escapeCloses, isOpen, onClose, describedBy, rootData, radius: ownRadius }: {
+  radius?: ComponentRadius;
   size: DialogWidth; children: React.ReactNode; role?: "dialog" | "alertdialog"; isDismissable: boolean; escapeCloses: boolean;
   isOpen: boolean;
   /** The app's `data-*` attributes for the dialog element; its own `data-slot` comes after them. */
@@ -283,6 +284,7 @@ export function DialogFrame({ size, children, role, isDismissable, escapeCloses,
   /** The element whose text describes the dialog (an alert's consequence). */
   describedBy?: string;
 }) {
+  const radius = useRadius(ownRadius);
   return (
     <ModalOverlay
       {...useMotionAttribute()}
@@ -305,6 +307,7 @@ export function DialogFrame({ size, children, role, isDismissable, escapeCloses,
           "flex max-h-[calc(100dvh-2*var(--ds-space-300))] w-full flex-col overflow-hidden rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden",
           "transition-[opacity,translate] duration-(--ds-duration-slow) ease-ds-enter data-[entering]:translate-y-2 data-[entering]:opacity-0 data-[exiting]:opacity-0 data-[exiting]:ease-ds-exit motion-reduce:transition-none",
           DIALOG_WIDTH[size],
+          surfaceRadiusClass(radius),
         )}
       >
         <AriaDialog {...rootData} role={role} aria-describedby={describedBy} data-slot="dialog" className={DIALOG_ELEMENT}>
