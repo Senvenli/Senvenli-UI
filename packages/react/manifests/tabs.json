@@ -230,6 +230,23 @@
         }
       },
       {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The boxed tabs' corners (`pills`, `outline`): `none`, `small`, `medium` (the design), `large` or `full`, for the\ntab and its sliding fill or frame. `underline` has no box to shape. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "motion",
         "type": "ComponentMotion",
         "required": false,
@@ -398,6 +415,23 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The track's corners: `none`, `small`, `medium` (the design), `large` or `full`; the segments inside stay\nconcentric (the track's radius minus its 2px padding). The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },
@@ -410,6 +444,8 @@
     "ds-border-selected",
     "ds-easing-standard",
     "ds-radius-control-medium",
+    "ds-radius-full",
+    "ds-radius-large",
     "ds-radius-medium",
     "ds-radius-small",
     "ds-shadow-raised",
