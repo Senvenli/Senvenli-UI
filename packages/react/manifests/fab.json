@@ -150,6 +150,23 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "Corner radius: `full` (default, a pill or a circle), `none`, `small`, `medium` or `large`. Only this prop changes\nit: a provider default leaves the Fab round, as Mantine's and Radix's round controls.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },

@@ -656,6 +656,23 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "Corner radius: `none`, `small`, `medium`, `large` (the design) or `full`. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ],
     "FileUploadList": [

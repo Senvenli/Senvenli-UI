@@ -188,7 +188,7 @@
       },
       {
         "name": "autoCapitalize",
-        "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+        "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
         "required": false,
         "origin": "own",
         "description": "Mobile keyboards' capitalization: `none` for e-mail and codes, `characters` for codes, `words` for names.\nReact Aria's TextField forwards it to the input (useTextField reads it); its types leave it out, so it is declared here.",

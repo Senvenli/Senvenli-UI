@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button as AriaButton, Link as AriaLink, useLocale, type PressEvent } from "react-aria-components";
 import { IconGlyph, type IconName } from "../display/icon";
 
+import { radiusClass, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { newTabLabel } from "../i18n";
 import { LAYER } from "../layers";
@@ -41,6 +42,11 @@ export type FabProps = {
    * slightly. A color the engine cannot read is ignored and the brand fill stays.
    */
   color?: string;
+  /**
+   * Corner radius: `full` (default, a pill or a circle), `none`, `small`, `medium` or `large`. Only this prop changes
+   * it: a provider default leaves the Fab round, as Mantine's and Radix's round controls.
+   */
+  radius?: ComponentRadius;
 };
 
 const INK = "#0c0c0b";
@@ -86,7 +92,7 @@ function useCollapsed(enabled: boolean) {
  * never over a dialog, sheet or a sticky summary bar (the app decides).
  */
 export const Fab = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, FabProps>(function Fab(
-  { children: label, iconBefore: icon, onPress, href, target = "_blank", placement = "fixed", collapseOnScroll = true, iconOnly = false, color },
+  { children: label, iconBefore: icon, onPress, href, target = "_blank", placement = "fixed", collapseOnScroll = true, iconOnly = false, color, radius },
   ref,
 ) {
   const { locale } = useLocale();
@@ -106,6 +112,7 @@ export const Fab = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, FabPr
       "fixed end-ds-300 bottom-[max(calc(var(--ds-space-300)+env(safe-area-inset-bottom,0px)),calc(var(--ds-floating-banner-offset,0px)+var(--ds-space-150)))]",
     placement === "fixed" && LAYER.fab,
     custom ? CUSTOM_STATES : FILL,
+    radiusClass(radius),
   );
   const content = (
     <>

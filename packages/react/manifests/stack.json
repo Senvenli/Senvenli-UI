@@ -188,7 +188,7 @@
       },
       {
         "name": "autoCapitalize",
-        "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+        "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
         "required": false,
         "origin": "dom",
         "schema": {
@@ -2344,6 +2344,22 @@
         "origin": "dom"
       },
       {
+        "name": "radius",
+        "type": "Radius",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
         "name": "default",
         "type": "boolean",
         "required": false,
@@ -2485,22 +2501,6 @@
         "origin": "dom",
         "schema": {
           "type": "number"
-        }
-      },
-      {
-        "name": "radius",
-        "type": "Radius",
-        "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "string",
-          "enum": [
-            "none",
-            "small",
-            "medium",
-            "large",
-            "full"
-          ]
         }
       },
       {

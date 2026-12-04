@@ -186,10 +186,10 @@
         "schema": {
           "type": "string",
           "enum": [
-            "fullscreen",
             "small",
             "medium",
             "large",
+            "fullscreen",
             "xlarge"
           ]
         }

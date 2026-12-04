@@ -131,15 +131,15 @@
       },
       {
         "name": "autoCapitalize",
-        "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\"",
+        "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\"",
         "required": false,
         "origin": "aria",
         "description": "Controls whether inputted text is automatically capitalized and, if so, in what manner.\nSee [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autocapitalize).",
         "schema": {
           "type": "string",
           "enum": [
-            "off",
             "none",
+            "off",
             "on",
             "sentences",
             "words",
