@@ -35,7 +35,10 @@ import { TableView, uniqueRowKeys, type TableColumn } from "./table";
 export type DataTableColumn<T> = TableColumn<T> & {
   /** Offered in the column picker ("Columns"); the row header column never hides. */
   isHideable?: boolean;
-  /** The value sorted and searched in a client list; the row's value under `key` by default. */
+  /**
+   * The value sorted and searched in a client list; the row's value under `key` by default. On the row header column
+   * it also names the row (its `textValue`) unless `textValue` is given.
+   */
   value?: (row: T) => string | number | null | undefined;
 };
 
@@ -252,7 +255,17 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const [ownVisibility, setOwnVisibility] = React.useState<Record<string, boolean>>({});
   const visibility = props.columnVisibility ?? ownVisibility;
   const rowHeaderKey = (columns.find((column) => column.isRowHeader) ?? columns[0])?.key;
-  const shownColumns = columns.filter((column) => column.key === rowHeaderKey || visibility[column.key] !== false);
+  // A column's `value` (its sort and search text) also names the row when the row header draws a link or a badge.
+  const shownColumns = React.useMemo(
+    () =>
+      columns
+        .filter((column) => column.key === rowHeaderKey || visibility[column.key] !== false)
+        .map((column) => {
+          const value = column.value;
+          return column.textValue || !value ? column : { ...column, textValue: (row: T) => String(value(row) ?? "") };
+        }),
+    [columns, rowHeaderKey, visibility],
+  );
   const hideable = columns.filter((column) => column.isHideable && column.key !== rowHeaderKey);
   const setVisibility = (next: Record<string, boolean>) => {
     if (props.columnVisibility === undefined) setOwnVisibility(next);

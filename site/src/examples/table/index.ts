@@ -6,5 +6,6 @@ export default [
   { id: "sorting", title: "Sortable columns", description: "The table reports the sort; you sort the rows, here or on the server." },
   { id: "loading", title: "Loading", description: "`isLoading` with no rows shows skeleton lines under the header; with rows, they stay usable and dim under a bar until the new ones arrive." },
   { id: "collapse", title: "Cards on small screens", description: "`collapseBelow=\"md\"`: under 768px each row becomes a card, the row header as its title and the other columns as label–value lines. Selection and opening a row work the same." },
+  { id: "link-row-header", title: "A link as the row header", description: "When the row header draws a link or a badge, `textValue` gives the row its name: for typeahead, and for the card screen readers announce under `collapseBelow`." },
   { id: "radius", title: "Radius", description: "`radius` on the frame; the provider can set it for every component." },
 ] satisfies ExampleMeta[];

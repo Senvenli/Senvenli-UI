@@ -47,6 +47,11 @@ export type TableColumn<T> = {
   /** The row header: the value that names the row (an order number); the first column by default. */
   isRowHeader?: boolean;
   /**
+   * The row header's text, when `render` draws more than text (a link, a badge): names the row for typeahead
+   * and the card for screen readers below `collapseBelow`. Plain text and numbers name it themselves.
+   */
+  textValue?: (row: T) => string;
+  /**
    * Hides the column, header and cells, on viewports narrower than this breakpoint (Tailwind's `sm` 640px,
    * `md` 768px, `lg` 1024px, `xl` 1280px): for secondary columns that crowd a narrow screen. The column
    * leaves the table there, so neither the arrow keys nor screen readers reach it. Ignored on the row
@@ -269,6 +274,7 @@ export function TableView<T extends object>({
   const selectable = selectionMode !== "none";
   const multiple = selectionMode === "multiple";
   const rowHeaderKey = (allColumns.find((column) => column.isRowHeader) ?? allColumns[0])?.key;
+  const rowHeaderText = allColumns.find((column) => column.key === rowHeaderKey)?.textValue;
   // The row header always shows. A column hidden at this viewport is dropped from the collection, so React
   // Aria's keyboard navigation never lands on it (a `display: none` cell would still be in the grid).
   const hideBelow = (column: TableColumn<T>) => (column.key === rowHeaderKey ? undefined : column.hideBelow);
@@ -396,6 +402,7 @@ export function TableView<T extends object>({
           {(item) => (
             <AriaRow
               id={item.key}
+              textValue={rowHeaderText?.(item.row)}
               data-slot="table-row"
               className={cn(
                 "group/row outline-hidden",

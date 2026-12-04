@@ -91,7 +91,7 @@ export function TableCards<T>({
         return (
           <AriaGridListItem
             id={item.key}
-            textValue={isText(title) ? String(title) : String(item.key)}
+            textValue={header?.textValue?.(item.row) ?? (isText(title) ? String(title) : String(item.key))}
             data-slot="table-card"
             className={({ isHovered }) => cn(CARD, isHovered && "cursor-pointer")}
           >
