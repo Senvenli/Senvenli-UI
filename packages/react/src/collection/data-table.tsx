@@ -293,7 +293,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         }),
     [columns, rowHeaderKey, visibility],
   );
-  const hideable = columns.filter((column) => column.isHideable && column.key !== rowHeaderKey);
+  const hideable = columns.filter((column) => column.isHideable && !column.isActions && column.key !== rowHeaderKey);
   const setVisibility = (next: Record<string, boolean>) => {
     if (props.columnVisibility === undefined) setOwnVisibility(next);
     props.onColumnVisibilityChange?.(next);
@@ -325,7 +325,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const clientRows = React.useMemo(() => {
     if (isServer) return [];
     let rows = [...(props.rows ?? [])];
-    if (search.trim()) rows = rows.filter((row) => matchesQuery(search, ...columns.map((column) => String(cellValue(row, column) ?? ""))));
+    if (search.trim()) rows = rows.filter((row) => matchesQuery(search, ...columns.filter((column) => !column.isActions).map((column) => String(cellValue(row, column) ?? ""))));
     for (const [key, values] of Object.entries(view.filters)) {
       if (!values.length) continue;
       const accessor = filters.find((filter) => filter.key === key)?.value as ((row: T) => string | readonly string[] | null | undefined) | undefined;
