@@ -222,6 +222,23 @@
         "required": false,
         "origin": "own",
         "description": "What to show when there are no tags (\"No filters\")."
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The tags' corners: `none`, `small` (the design), `medium`, `large` or `full` (pills). The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
       }
     ]
   },
@@ -236,6 +253,9 @@
     "ds-icon-subtle",
     "ds-link",
     "ds-radius-control-small",
+    "ds-radius-full",
+    "ds-radius-large",
+    "ds-radius-medium",
     "ds-radius-small",
     "ds-radius-xsmall",
     "ds-size-control-compact",

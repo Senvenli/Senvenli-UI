@@ -415,7 +415,7 @@
       },
       {
         "name": "autoCapitalize",
-        "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+        "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
         "required": false,
         "origin": "dom",
         "schema": {

@@ -8,6 +8,7 @@ export default [
   { id: "month", title: "A month", description: "For a report period: the popover is a grid of months." },
   { id: "spanish", title: "In Spanish", description: "The locale names the months and days and orders the date; the label is yours." },
   { id: "arabic", title: "In Arabic, right to left", description: "`dir=\"rtl\"` mirrors the field and the calendar; digits follow the locale." },
+  { id: "radius", title: "Radius", description: "`radius`: none, small, medium (the design), large or full, for the frame and its parts; the provider can set it for every component." },
   { id: "range-report-period", title: "A range: A period", description: "Start and end in one control over one calendar." },
   { id: "range-presets", title: "A range: Quick ranges", description: "`presets` beside the calendar (chips on phones): picking one sets the dates and reports its id for the URL; dates changed by hand report `null`." },
   { id: "range-with-times", title: "A range: With times", description: "`granularity=\"hour\"` adds a start and an end time." },

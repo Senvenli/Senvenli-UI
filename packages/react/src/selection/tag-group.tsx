@@ -13,6 +13,7 @@ import {
   type Selection,
 } from "react-aria-components";
 
+import { useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { IconGlyph, type IconName } from "../display/icon";
 import { FieldDescription } from "../form/field-parts";
@@ -89,6 +90,17 @@ export type TagGroupProps = {
   errorMessage?: React.ReactNode;
   /** What to show when there are no tags ("No filters"). */
   emptyState?: React.ReactNode;
+  /** The tags' corners: `none`, `small` (the design), `medium`, `large` or `full` (pills). The provider's default otherwise. */
+  radius?: ComponentRadius;
+};
+
+/** The tags' corners from the list, over TAG_ITEM's own; the remove button inside sits one step rounder in. */
+const TAG_RADIUS: Record<ComponentRadius, string> = {
+  none: "[&_[data-slot=tag]]:rounded-none [&_[data-slot=tag-remove]]:rounded-none",
+  small: "[&_[data-slot=tag]]:rounded-ds-small [&_[data-slot=tag-remove]]:rounded-[var(--ds-radius-xsmall)]",
+  medium: "[&_[data-slot=tag]]:rounded-ds-medium [&_[data-slot=tag-remove]]:rounded-[var(--ds-radius-xsmall)]",
+  large: "[&_[data-slot=tag]]:rounded-ds-large [&_[data-slot=tag-remove]]:rounded-ds-small",
+  full: "[&_[data-slot=tag]]:rounded-ds-full [&_[data-slot=tag-remove]]:rounded-ds-full",
 };
 
 /**
@@ -97,9 +109,10 @@ export type TagGroupProps = {
  * of three or more offer "Clear all".
  */
 export function TagGroup({
-  label, items, onRemove, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, description, errorMessage, emptyState,
+  label, items, onRemove, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, description, errorMessage, emptyState, radius: radiusProp,
 }: TagGroupProps) {
   const { locale } = useLocale();
+  const radius = useRadius(radiusProp);
   // Only tags that can go count towards "Clear all" (three or more).
   const removable = items.filter((item) => !item.isDisabled).map((item) => item.id);
   const toKeys = (selection: Selection) => (selection === "all" ? items.map((item) => item.id) : [...selection]);
@@ -119,7 +132,7 @@ export function TagGroup({
         <TagList
           data-slot="tag-list"
           items={items}
-          className="flex flex-wrap items-center gap-ds-075 outline-hidden"
+          className={cn("flex flex-wrap items-center gap-ds-075 outline-hidden", radius && TAG_RADIUS[radius])}
           renderEmptyState={emptyState != null && emptyState !== false ? () => <span className="text-body-small text-ds-text-subtlest">{emptyState}</span> : undefined}
         >
           {(item) => <TagRow item={item} />}

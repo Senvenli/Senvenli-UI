@@ -95,7 +95,7 @@
       },
       {
         "name": "autoCapitalize",
-        "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+        "type": "\"none\" | \"off\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
         "required": false,
         "origin": "dom",
         "schema": {
@@ -2271,6 +2271,23 @@
           "enum": [
             "default",
             "split"
+          ]
+        }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The outer corners: `none`, `small`, `medium` (the design), `large` or `full`; the inner ones stay square. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
           ]
         }
       }
