@@ -737,6 +737,27 @@
     "genui": true
   },
   {
+    "name": "month-picker",
+    "title": "Month picker",
+    "family": "date",
+    "status": "alpha",
+    "description": "A month shown by its name on a button that opens a grid of the twelve months, with This month and Clear.",
+    "keywords": [
+      "month picker",
+      "month",
+      "report month",
+      "period",
+      "statement month",
+      "month filter",
+      "previous next month"
+    ],
+    "import": "@senvenli/react/date",
+    "exports": [
+      "MonthPicker"
+    ],
+    "genui": true
+  },
+  {
     "name": "time-field",
     "title": "Time field",
     "family": "date",

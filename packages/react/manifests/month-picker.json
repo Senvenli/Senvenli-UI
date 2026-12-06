@@ -1,0 +1,406 @@
+{
+  "$schema": "https://design.senvenli.com/schema/component.full.json",
+  "kind": "component",
+  "family": "date",
+  "status": "alpha",
+  "import": "@senvenli/react/date",
+  "name": "month-picker",
+  "title": "Month picker",
+  "exports": [
+    "MonthPicker"
+  ],
+  "description": "A month shown by its name on a button that opens a grid of the twelve months, with This month and Clear.",
+  "keywords": [
+    "month picker",
+    "month",
+    "report month",
+    "period",
+    "statement month",
+    "month filter",
+    "previous next month"
+  ],
+  "usage": {
+    "when": [
+      "Picking a report or statement month, where the month reads as a word.",
+      "A month filter stepped with previous and next buttons."
+    ],
+    "instead": [
+      {
+        "use": "date-picker",
+        "when": "People type the month (a card's expiry): DatePicker granularity=\"month\"."
+      },
+      {
+        "use": "date-field",
+        "when": "A typed month with no popover: DateField granularity=\"month\"."
+      }
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Enter or Space",
+        "does": "Opens the months."
+      },
+      {
+        "keys": "Arrow keys, Page up / Page down",
+        "does": "Move by a month or a row; by a year."
+      }
+    ],
+    "builtIn": [
+      "The button is named by the label and the month (\"Report month, November 2026\").",
+      "Months outside minValue and maxValue cannot be picked.",
+      "Required fields show \"Fill in this field.\"."
+    ],
+    "youProvide": [
+      "A visible label.",
+      "Names for your own previous and next buttons."
+    ]
+  },
+  "related": [
+    "date-picker",
+    "date-field"
+  ],
+  "genui": {
+    "expose": true,
+    "description": "A month picked from a grid of months. Emits change.",
+    "props": [
+      "label",
+      "description",
+      "isRequired"
+    ],
+    "children": "none",
+    "events": [
+      "change"
+    ],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Always given; the label sits above the field and names its segments."
+        },
+        "description": {
+          "type": "string"
+        },
+        "isRequired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label"
+      ]
+    }
+  },
+  "source": [
+    "src/date/month-picker.tsx"
+  ],
+  "props": {
+    "MonthPicker": [
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "onBlur",
+        "type": "(event: FocusEvent<Element, Element>) => void",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "variant",
+        "type": "FieldVariant",
+        "required": false,
+        "origin": "own",
+        "description": "How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "outlined",
+            "filled"
+          ]
+        }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The form field name; the value is submitted as an ISO string.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "size",
+        "type": "FieldSize",
+        "required": false,
+        "origin": "own",
+        "description": "Height, the same scale as the other fields and Button: `small` (32px), `medium` (36px, default) or `large`\n(44px, larger text). The provider's default otherwise. A Button of the same size beside it lines up.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
+        "name": "label",
+        "type": "React.ReactNode",
+        "required": true,
+        "origin": "own",
+        "description": "Always given; the label sits above the field and names its segments."
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "errorMessage",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "What happened and what to do; shown when the field is invalid."
+      },
+      {
+        "name": "isRequired",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "requiredValidation",
+        "type": "RequiredValidation",
+        "required": false,
+        "origin": "own",
+        "description": "Who says an empty required field is missing: `field` (default) or `app`. With `app` a DS\nForm's `onSubmit` runs with the field empty, and the app's own error must clear on change. See\n{@link RequiredValidation} for the whole contract.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "field",
+            "app"
+          ]
+        }
+      },
+      {
+        "name": "isOptional",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Shows \"(optional)\" when most of the form is required.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "description": "Marks the field invalid from outside (a server error); `errorMessage` says why.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "value",
+        "type": "CalendarDate",
+        "required": false,
+        "origin": "own",
+        "description": "The month: its first day, a calendar date with no time zone. A value later in its month shows (and is judged as)\nthat month. Picking reports the month's first day; Clear reports `null`."
+      },
+      {
+        "name": "defaultValue",
+        "type": "CalendarDate",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: CalendarDate | null) => void",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "minValue",
+        "type": "CalendarDate",
+        "required": false,
+        "origin": "own",
+        "description": "The earliest and the latest month that can be picked; counted by month, so any day in a month allows that month."
+      },
+      {
+        "name": "maxValue",
+        "type": "CalendarDate",
+        "required": false,
+        "origin": "own"
+      },
+      {
+        "name": "validate",
+        "type": "(value: CalendarDate | null) => string | true | string[] | null | undefined",
+        "required": false,
+        "origin": "own",
+        "description": "Your own check; return the message to show, or nothing when the month is fine."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "Shown while no month is picked. \"Select\" in the provider locale by default.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "\"This month\" in the popover: the location's zone; the device's by default.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "shouldCloseOnSelect",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "default": "true",
+        "description": "Close the popover once a month is picked (default).",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The id of the button that opens the months: `document.getElementById(id).focus()` puts the user on the field.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "ds-background-brand-bold",
+    "ds-background-brand-bold-hovered",
+    "ds-background-neutral-subtle-hovered",
+    "ds-background-selected",
+    "ds-background-selected-hovered",
+    "ds-background-selected-pressed",
+    "ds-border",
+    "ds-border-focused",
+    "ds-border-selected",
+    "ds-icon",
+    "ds-icon-brand",
+    "ds-radius-control-medium",
+    "ds-radius-full",
+    "ds-radius-large",
+    "ds-radius-small",
+    "ds-shadow-raised",
+    "ds-size-control",
+    "ds-size-control-compact",
+    "ds-space-050",
+    "ds-space-075",
+    "ds-space-100",
+    "ds-space-150",
+    "ds-space-200",
+    "ds-space-400",
+    "ds-surface-raised",
+    "ds-text",
+    "ds-text-disabled",
+    "ds-text-on-brand",
+    "ds-text-subtle",
+    "ds-text-subtlest"
+  ],
+  "strings": [
+    "clear",
+    "dateIncomplete",
+    "dateMax",
+    "dateMin",
+    "dateTimeIncomplete",
+    "dateUnavailable",
+    "monthHasDays",
+    "monthMax",
+    "monthMin",
+    "nextMonth",
+    "nextYear",
+    "optional",
+    "previousMonth",
+    "previousYear",
+    "rangeCrossesClosed",
+    "rangeEnd",
+    "rangeEndTime",
+    "rangePresets",
+    "rangeStart",
+    "rangeStartTime",
+    "rangeTooLong",
+    "rangeTooShort",
+    "required",
+    "thisMonth",
+    "thisMonthHasDays",
+    "time",
+    "timeIncomplete",
+    "today"
+  ],
+  "quality": {
+    "tests": true,
+    "a11y": false,
+    "docs": false,
+    "visual": false,
+    "dark": false,
+    "rtl": false,
+    "mcp": true,
+    "generic": true
+  }
+}

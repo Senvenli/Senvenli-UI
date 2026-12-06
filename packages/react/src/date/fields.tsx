@@ -24,7 +24,7 @@ import { useFieldValidation, type RequiredValidation } from "../form/validation"
 import { GREGORIAN_MONTHS, Segments, type FixedSegments, type SegmentsReport } from "./segments";
 import { requiredLabel } from "../i18n";
 
-type FieldCommon = {
+export type FieldCommon = {
   /** Always given; the label sits above the field and names its segments. */
   label: React.ReactNode;
   /** Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
