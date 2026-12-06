@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.4.0 (2026-12-06)
+
+Breaking:
+
+- `@senvenli/react` Input: the old `variant` prop (the text's look: `text`, `code`, `numeric`) is renamed `textStyle`;
+  `variant` now names the field look below, as on every field. Replace `<Input variant="code">` with
+  `<Input textStyle="code">`.
+
+Fields:
+
+- `@senvenli/react` field look: `variant: "outlined" | "filled"` on every field (Input, TextArea, the number,
+  password, search and phone fields, Select and multi-select, ComboBox, Autocomplete, ColorField, OtpField,
+  DateField, TimeField, DatePicker, MonthPicker), `outlined` by default. `filled` is a neutral fill with a soft
+  border; its placeholder takes the subtle text step (4.5:1 in dark). `DesignSystemProvider defaults={{ fieldVariant }}`
+  (and `ComponentDefaultsProvider`) sets it for every field.
+- `@senvenli/react` field labels are 14px in the full text colour (`text-body`, `text-ds-text`), also on ListBox,
+  Meter and ProgressBar.
+- `@senvenli/react` DateField, TimeField, DatePicker and DateRangePicker take `size` (`small` 32px, `medium` 36px,
+  `large` 44px), the scale of the other fields and Button; the provider's `size` default otherwise.
+- `@senvenli/react/date` MonthPicker (new): a month shown by its name ("November 2026", in the provider locale) on a
+  button that opens the twelve months under a year stepper, with This month and Clear. Nothing is typed; the value
+  is the month's first day; `minValue` and `maxValue` count by month; `size`, `variant`, `radius`, `name`,
+  `isRequired`, `validate`, `placeholder`, `id`. The field keeps one width as the month changes. DatePicker
+  `granularity="month"` (typed) is unchanged.
+
+Actions and navigation:
+
+- `@senvenli/react` Button `variant="field"`: looks like the field beside it (its border, fill and hovered fill
+  for the field variant in effect), icon subtle at rest and full on hover, focus as the field's border colour,
+  disabled keeps its border; it takes the fields' `size` and `radius` defaults, square when `iconOnly`. The link
+  form (`href`) draws the same.
+- `@senvenli/react` Tabs: a horizontal row with more tabs than fit fades out at each edge that has more past it
+  (mirrored in RTL; `data-overflow-start` / `data-overflow-end`), and keeps the selected tab in view, clear of the
+  fade, on mount and on every change. It still scrolls with the scrollbar hidden, never snaps and never becomes a
+  select.
+
+Docs and quality:
+
+- Docs: MonthPicker (a month by its name, previous and next month with `variant="field"` Buttons, range, sizes,
+  filled, Turkish), Input / Select / DatePicker "Filled", DatePicker "Sizes", Button "Beside a field", Tabs "More
+  tabs than fit".
+- Site: every docs example is scanned with axe-core, and a visual lab compares every example, light and dark,
+  against PNG baselines in a pinned Playwright image (advisory in CI for now).
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.3.22 (2026-12-04)
 
 - `@senvenli/react` Table and DataTable columns:
