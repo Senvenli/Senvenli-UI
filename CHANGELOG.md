@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 (2026-12-06)
+
+- `@senvenli/react` Tabs and TabList: `justify: "start" | "center"` (default `start`, as MUI `centered` and Mantine
+  `justify`). The row and its rule stay full width and only the tabs centre; when they do not fit, the row starts at
+  its start edge and scrolls (edge fade, selected tab in view), so nothing is cut off. TabList's own value wins over
+  the Tabs default; vertical tabs ignore it.
+- `@senvenli/react` Tab and `TabItem`: `aria-label`, for a tab whose label is not enough ("Revenue, locked").
+- Docs: Tabs "Centred".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.0 (2026-12-06)
 
 Breaking:
