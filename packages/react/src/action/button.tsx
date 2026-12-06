@@ -6,6 +6,7 @@ import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react
 import { IconGlyph, type IconName } from "../display/icon";
 import { cn } from "../utils";
 import { radiusClass, useComponentDefaults, type ComponentRadius } from "../defaults";
+import { FIELD_LOOK_VARS } from "../form/styles";
 import {
   BUTTON_BASE, BUTTON_SIZE, buttonVariantClasses, ICON, ICON_ONLY_SIZE, LINK_BUTTON_PADDING, hasTouchTarget,
   type ButtonSize, type ButtonTone, type ButtonVariant,
@@ -14,7 +15,12 @@ import { TouchTarget } from "./touch-target";
 import { LinkButton, type LinkButtonProps } from "./link-button";
 
 type BaseProps = Omit<AriaButtonProps, "className" | "style" | "children"> & {
-  /** `primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action. */
+  /**
+   * `primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action;
+   * `field` looks like the field beside it (previous and next beside a MonthPicker, a step beside a date): the
+   * provider's `defaults.fieldVariant` (outlined or filled) draws its border and fill, and it takes the same `size`
+   * and `radius` defaults as the fields, so it lines up with no override.
+   */
   variant?: ButtonVariant;
   /** `danger` for a destructive action (delete, discard); it keeps the variant's shape. */
   tone?: ButtonTone;
@@ -67,6 +73,7 @@ const PressButton = React.forwardRef<HTMLButtonElement, Omit<ButtonActionProps, 
   const defaults = useComponentDefaults();
   const size = sizeProp ?? defaults.size ?? "medium";
   const radius = radiusProp ?? defaults.radius;
+  const fieldLook = variant === "field" ? (defaults.fieldVariant ?? "outlined") : undefined;
   // React Aria announces the pending state but does not forward `aria-busy`;
   // the design asks for it, so it is set on the element directly.
   const local = React.useRef<HTMLButtonElement | null>(null);
@@ -96,8 +103,10 @@ const PressButton = React.forwardRef<HTMLButtonElement, Omit<ButtonActionProps, 
       data-tone={tone}
       data-size={size}
       data-icon-only={iconOnly || undefined}
+      data-field-variant={fieldLook}
       className={cn(
         BUTTON_BASE,
+        fieldLook && FIELD_LOOK_VARS[fieldLook],
         fullWidth && "w-full",
         buttonVariantClasses(variant, tone),
         BUTTON_SIZE[size],

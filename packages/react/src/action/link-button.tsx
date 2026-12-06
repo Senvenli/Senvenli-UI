@@ -6,6 +6,7 @@ import { Link as AriaLink, useLocale, type LinkProps as AriaLinkProps } from "re
 import { IconGlyph, type IconName } from "../display/icon";
 import { cn } from "../utils";
 import { radiusClass, useComponentDefaults, type ComponentRadius } from "../defaults";
+import { FIELD_LOOK_VARS } from "../form/styles";
 import { newTabLabel } from "../i18n";
 import {
   BUTTON_BASE, BUTTON_SIZE, buttonVariantClasses, ICON, ICON_ONLY_SIZE, LINK_BUTTON_PADDING, hasTouchTarget,
@@ -81,6 +82,7 @@ export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(f
   const defaults = useComponentDefaults();
   const size = sizeProp ?? defaults.size ?? "medium";
   const radius = radiusProp ?? defaults.radius;
+  const fieldLook = variant === "field" ? (defaults.fieldVariant ?? "outlined") : undefined;
   const { locale } = useLocale();
   const isDisabled = rest.isDisabled;
   // Capture phase: it sees the browser's own activation (a click, or the click Enter fires on a link) before
@@ -110,8 +112,10 @@ export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(f
       data-variant={variant}
       data-tone={tone}
       data-size={size}
+      data-field-variant={fieldLook}
       className={cn(
         BUTTON_BASE,
+        fieldLook && FIELD_LOOK_VARS[fieldLook],
         fullWidth && "w-full",
         // An anchor is underlined by default; Button's own `link` variant still underlines on hover.
         "no-underline",

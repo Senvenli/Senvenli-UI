@@ -28,6 +28,15 @@ export const FIELD_VARIANT =
   // On the neutral fill the subtlest text falls under 4.5:1 in dark; placeholders take the subtle step there.
   "data-[variant=filled]:[--field-placeholder:var(--ds-text-subtle)]";
 
+/**
+ * The same field looks without the data attribute, for a control that is not a field but must look like one (Button
+ * `variant="field"` beside a field): the border, fill and hovered fill of `outlined` or `filled`.
+ */
+export const FIELD_LOOK_VARS: Record<FieldVariant, string> = {
+  outlined: "[--field-border:var(--ds-border-bold)] [--field-bg:var(--ds-background-input)] [--field-bg-hovered:var(--ds-background-input-hovered)]",
+  filled: "[--field-border:var(--ds-border)] [--field-bg:var(--ds-background-neutral)] [--field-bg-hovered:var(--ds-background-neutral-hovered)]",
+};
+
 export const FIELD_FRAME =
   "relative flex w-full items-center gap-ds-075 rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] border border-(--field-border) bg-(--field-bg) text-ds-text outline-hidden " +
   FIELD_VARIANT + " " +

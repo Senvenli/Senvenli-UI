@@ -93,9 +93,10 @@
             "default",
             "link",
             "primary",
-            "subtle"
+            "subtle",
+            "field"
           ],
-          "description": "`primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action."
+          "description": "`primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action;\n`field` looks like the field beside it (previous and next beside a MonthPicker, a step beside a date): the\nprovider's `defaults.fieldVariant` (outlined or filled) draws its border and fill, and it takes the same `size`\nand `radius` defaults as the fields, so it lines up with no override."
         },
         "size": {
           "type": "string",
@@ -972,14 +973,15 @@
         "type": "ButtonVariant",
         "required": false,
         "origin": "own",
-        "description": "`primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action.",
+        "description": "`primary` is the one main action of a view; `subtle` for toolbars and rows; `link` for a quiet text action;\n`field` looks like the field beside it (previous and next beside a MonthPicker, a step beside a date): the\nprovider's `defaults.fieldVariant` (outlined or filled) draws its border and fill, and it takes the same `size`\nand `radius` defaults as the fields, so it lines up with no override.",
         "schema": {
           "type": "string",
           "enum": [
             "default",
             "link",
             "primary",
-            "subtle"
+            "subtle",
+            "field"
           ]
         }
       },

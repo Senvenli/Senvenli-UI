@@ -89,7 +89,8 @@
             "default",
             "link",
             "primary",
-            "subtle"
+            "subtle",
+            "field"
           ]
         }
       },
