@@ -17,7 +17,7 @@
 export const FOCUS_INSET = "outline-hidden data-[focus-visible]:inset-ring-2";
 export const FOCUS_COLOR = "data-[focus-visible]:inset-ring-ds-border-focused";
 
-export type ButtonVariant = "primary" | "default" | "subtle" | "link";
+export type ButtonVariant = "primary" | "default" | "subtle" | "link" | "field";
 /** What the action means: `neutral` (default) or `danger` for a destructive one (delete, discard). */
 export type ButtonTone = "neutral" | "danger";
 export type ButtonSize = "small" | "medium" | "large";
@@ -45,6 +45,14 @@ export const BUTTON_VARIANT: Record<ButtonVariant | "danger" | "subtleDanger" | 
   link:
     "data-[focus-visible]:inset-ring-ds-border-focused bg-transparent text-ds-link underline-offset-3 data-[hovered]:underline data-[pressed]:text-ds-link-pressed " +
     "data-[disabled]:text-ds-text-disabled data-[disabled]:no-underline",
+  // Looks like the field beside it (its border, fill and hovered fill come from FIELD_LOOK_VARS for the field variant
+  // in effect): the icon or label subtle at rest and full on hover; focus turns the border the focus colour with a 1px
+  // line just inside it, the same 2px band a field draws with its border and inner outline; disabled keeps the border.
+  field:
+    "border border-(--field-border) bg-(--field-bg) text-ds-text-subtle data-[hovered]:bg-(--field-bg-hovered) data-[hovered]:text-ds-text " +
+    "data-[pressed]:bg-(--field-bg-hovered) data-[pressed]:text-ds-text " +
+    "data-[focus-visible]:inset-ring-1 data-[focus-visible]:inset-ring-ds-border-focused data-[focus-visible]:border-ds-border-focused " +
+    "data-[disabled]:bg-ds-background-disabled data-[disabled]:text-ds-text-disabled",
   subtleDanger:
     "data-[focus-visible]:inset-ring-ds-border-focused bg-transparent text-ds-text-danger data-[hovered]:bg-ds-background-danger data-[pressed]:bg-ds-background-danger " +
     "data-[disabled]:text-ds-text-disabled",
@@ -55,10 +63,10 @@ export const BUTTON_VARIANT: Record<ButtonVariant | "danger" | "subtleDanger" | 
 
 /**
  * The classes for a variant in a tone. `danger` keeps the shape of its variant: a red fill for `primary` and
- * `default`, red text for `subtle` and `link`.
+ * `default`, red text for `subtle` and `link`; `field` stays neutral, as a field does.
  */
 export function buttonVariantClasses(variant: ButtonVariant, tone: ButtonTone = "neutral"): string {
-  if (tone !== "danger") return BUTTON_VARIANT[variant];
+  if (tone !== "danger" || variant === "field") return BUTTON_VARIANT[variant];
   if (variant === "subtle") return BUTTON_VARIANT.subtleDanger;
   if (variant === "link") return BUTTON_VARIANT.linkDanger;
   return BUTTON_VARIANT.danger;
