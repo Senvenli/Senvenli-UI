@@ -123,31 +123,115 @@ const TAB =
   "data-[hovered]:text-ds-text data-[selected]:text-ds-text " +
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused data-[disabled]:text-ds-text-disabled";
 
+/** How far the fade reaches at an edge with more tabs past it; the selected tab is kept clear of it. */
+const FADE_PX = 24;
+
 /**
- * The row of tabs. On a narrow screen it scrolls sideways and keeps the selected tab in view, by scrolling
- * the row alone, never the page (scrollIntoView would scroll every ancestor, the window included).
+ * A horizontal row that has more tabs past an edge fades out at that edge (start, end or both), so the cut-off reads
+ * as "more this way" on any background. The fade is a mask on the row, sized by two variables that are 0 at an edge
+ * with nothing past it; `to right` in LTR, `to left` in RTL.
+ */
+const ROW_FADE =
+  "[mask-image:linear-gradient(to_right,transparent,#000_var(--tabs-fade-start,0px),#000_calc(100%-var(--tabs-fade-end,0px)),transparent)] " +
+  "rtl:[mask-image:linear-gradient(to_left,transparent,#000_var(--tabs-fade-start,0px),#000_calc(100%-var(--tabs-fade-end,0px)),transparent)]";
+
+/** Which edges of a scrolling row have more past them, in reading order (RTL's scrollLeft runs negative). */
+function overflowEdges(row: HTMLElement) {
+  const scrolled = Math.abs(row.scrollLeft);
+  return { start: scrolled > 1, end: scrolled + row.clientWidth < row.scrollWidth - 1 };
+}
+
+/**
+ * The row of tabs. On a narrow screen it scrolls sideways (the scrollbar hidden, no snapping, never collapsed into a
+ * select), fades at an edge with more tabs past it, and keeps the selected tab in view, clear of the fade, on mount
+ * and whenever the selection changes. It scrolls the row alone, never the page (scrollIntoView would scroll every
+ * ancestor, the window included).
  */
 export function TabList({ children, "aria-label": label, "aria-labelledby": labelledBy }: TabListProps) {
   const list = React.useRef<HTMLDivElement>(null);
   const selected = React.useContext(TabListStateContext)?.selectedKey;
   const look = React.useContext(TabsLook);
-  React.useEffect(() => {
+  const horizontal = look.orientation === "horizontal";
+  const [edges, setEdges] = React.useState({ start: false, end: false });
+  const measure = React.useCallback(() => {
+    const row = list.current;
+    if (!row) return;
+    const next = overflowEdges(row);
+    setEdges((now) => (now.start === next.start && now.end === next.end ? now : next));
+  }, []);
+  // Scrolls the row alone so the selected tab is in view: rect deltas work the same in RTL. In a row that overflows
+  // (so it can fade), a tab that is not the row's first or last keeps the fade's width clear of it.
+  // The selected tab element last brought into view. React Aria builds the tabs in a second pass and hydration can
+  // re-create them, so on mount the selected key can come before its tab is in the DOM, and a tab scrolled to can be
+  // replaced (the row then clamps back to 0): a new selected element in the row is brought into view again.
+  const revealed = React.useRef<HTMLElement | null>(null);
+  const reveal = React.useCallback(() => {
     const row = list.current;
     const tab = row?.querySelector<HTMLElement>("[data-selected]");
     if (!row || !tab) return;
-    // Rect deltas work the same in RTL.
+    revealed.current = tab;
     const outer = row.getBoundingClientRect();
     const inner = tab.getBoundingClientRect();
-    if (inner.left < outer.left) row.scrollLeft -= outer.left - inner.left;
-    else if (inner.right > outer.right) row.scrollLeft += inner.right - outer.right;
-  }, [selected]);
+    const fades = horizontal && row.scrollWidth > row.clientWidth;
+    const roomBefore = fades && tab.previousElementSibling ? FADE_PX : 0;
+    const roomAfter = fades && tab.nextElementSibling ? FADE_PX : 0;
+    const [roomLeft, roomRight] = getComputedStyle(row).direction === "rtl" ? [roomAfter, roomBefore] : [roomBefore, roomAfter];
+    if (inner.left - roomLeft < outer.left) row.scrollLeft -= outer.left - inner.left + roomLeft;
+    else if (inner.right + roomRight > outer.right) row.scrollLeft += inner.right - outer.right + roomRight;
+    measure();
+  }, [horizontal, measure]);
+  React.useEffect(() => {
+    const row = list.current;
+    if (!row || !horizontal) return;
+    measure();
+    row.addEventListener("scroll", measure, { passive: true });
+    // The row's own width changing (its first real layout, a rotated phone, a resized panel) brings the selected tab
+    // back into view; a tab growing (a count appearing) only re-measures the edges.
+    let width = row.clientWidth;
+    let frame = 0;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (row.clientWidth !== width) {
+              width = row.clientWidth;
+              // After the frame's commits settle: a row whose tabs are re-created in the same frame would clamp an
+              // earlier scroll back to 0.
+              cancelAnimationFrame(frame);
+              frame = requestAnimationFrame(reveal);
+            } else measure();
+          });
+    observer?.observe(row);
+    for (const tab of Array.from(row.children)) observer?.observe(tab);
+    const replaced =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            const tab = row.querySelector<HTMLElement>("[data-selected]");
+            if (!tab || tab === revealed.current) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(reveal);
+          });
+    replaced?.observe(row, { childList: true });
+    return () => {
+      row.removeEventListener("scroll", measure);
+      observer?.disconnect();
+      replaced?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [horizontal, measure, reveal, children]);
+  React.useEffect(reveal, [selected, reveal]);
+  const fade = horizontal && (edges.start || edges.end);
   return (
     <AriaTabList
       ref={list}
       aria-label={label}
       aria-labelledby={labelledBy}
       data-slot="tabs-list"
-      className={cn(TAB_LIST[look.variant][look.orientation], "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}
+      data-overflow-start={horizontal && edges.start ? "" : undefined}
+      data-overflow-end={horizontal && edges.end ? "" : undefined}
+      style={fade ? ({ "--tabs-fade-start": edges.start ? `${FADE_PX}px` : "0px", "--tabs-fade-end": edges.end ? `${FADE_PX}px` : "0px" } as React.CSSProperties) : undefined}
+      className={cn(TAB_LIST[look.variant][look.orientation], "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade && ROW_FADE)}
     >
       {children}
     </AriaTabList>
