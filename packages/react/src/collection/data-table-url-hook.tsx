@@ -4,9 +4,12 @@ import * as React from "react";
 import type { SortDescriptor } from "react-aria-components";
 
 import { useDesignSystemNavigate } from "../navigate-context";
+import { isDateRangeFilterValue } from "./data-table-range";
 import { readView, writeView, type DataTableView } from "./data-table-url";
 
-export type DataTableUrlFilter = { key: string; options: readonly { id: string }[]; selectionMode?: "single" | "multiple" };
+export type DataTableUrlFilter =
+  | { type?: "options"; key: string; options: readonly { id: string }[]; selectionMode?: "single" | "multiple" }
+  | { type: "dateRange"; key: string };
 
 export type UseDataTableUrlOptions = {
   /** The table's `filters`: only their keys are read from the URL, and only values they offer. */
@@ -69,6 +72,8 @@ export function useDataTableUrl({
     const known = Object.fromEntries(
       filters
         .map((filter) => {
+          // A range is one `start~end` value; anything else (`?at=foo`) is ignored.
+          if (filter.type === "dateRange") return [filter.key, (read.filters[filter.key] ?? []).filter(isDateRangeFilterValue).slice(0, 1)] as const;
           const known = (read.filters[filter.key] ?? []).filter((value) => filter.options.some((option) => option.id === value));
           // A single-choice filter keeps one value, the first, from a hand-edited `?status=a&status=b`.
           return [filter.key, filter.selectionMode === "single" ? known.slice(0, 1) : known] as const;

@@ -72,6 +72,13 @@
         }
       },
       {
+        "name": "ref",
+        "type": "React.Ref<DataTableHandle>",
+        "required": false,
+        "origin": "own",
+        "description": "`reload()` refetches a `query` list's current view (same page, sort and filters) after a change the table did not\nmake (a row marked handled, a mail resent); the rows stay, dimmed under the loading bar. Does nothing for a `rows` list."
+      },
+      {
         "name": "columns",
         "type": "readonly DataTableColumn<T>[]",
         "required": true,
@@ -88,53 +95,7 @@
         "name": "filters",
         "type": "readonly DataTableFilter[]",
         "required": false,
-        "origin": "own",
-        "schema": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "key": {
-                "type": "string"
-              },
-              "label": {
-                "type": "string"
-              },
-              "options": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "label": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "label"
-                  ]
-                }
-              },
-              "selectionMode": {
-                "type": "string",
-                "enum": [
-                  "single",
-                  "multiple"
-                ]
-              }
-            },
-            "required": [
-              "key",
-              "label",
-              "options"
-            ]
-          }
-        }
+        "origin": "own"
       },
       {
         "name": "bulkActions",
@@ -352,7 +313,14 @@
         "type": "(view: DataTableQuery, signal: AbortSignal) => Promise<DataTableResult<T>>",
         "required": false,
         "origin": "own",
-        "description": "A server list: fetches one page for the view; aborted when the view changes again. It is read when\nthe view changes, not when the function does: for a list that depends on something else (a parent\ntab), give the DataTable a `key` from it so it starts afresh."
+        "description": "A server list: fetches one page for the view; aborted when the view changes again. It is read when\nthe view changes, not when the function does: for a list that depends on something else, pass that\nas `queryKey`, or call `ref.current.reload()`."
+      },
+      {
+        "name": "queryKey",
+        "type": "{}",
+        "required": false,
+        "origin": "own",
+        "description": "What the `query` reads besides the view (an app control in the toolbar, a parent tab): when its value changes\n(compared by value: `queryKey={[actor]}`) the list refetches from page 1 and the rows stay, dimmed. Use it in\nplace of a `key`, which starts the table afresh, skeleton and all."
       },
       {
         "name": "rows",
@@ -441,16 +409,37 @@
     "clear",
     "clearSelection",
     "close",
+    "dateIncomplete",
+    "dateMax",
+    "dateMin",
+    "dateTimeIncomplete",
+    "dateUnavailable",
     "loading",
+    "monthHasDays",
+    "monthMax",
+    "monthMin",
     "newTab",
+    "nextMonth",
     "nextPage",
+    "nextYear",
     "optional",
     "pageN",
     "pageOf",
     "pages",
     "perPage",
+    "previousMonth",
     "previousPage",
+    "previousYear",
+    "rangeCrossesClosed",
+    "rangeEnd",
+    "rangeEndTime",
     "rangeOf",
+    "rangePresets",
+    "rangeStart",
+    "rangeStartTime",
+    "rangeTooLong",
+    "rangeTooShort",
+    "required",
     "retry",
     "selectedCount",
     "selection",
@@ -465,7 +454,12 @@
     "tableRefreshFailedHint",
     "tableSearch",
     "tableSelected",
-    "tableTools"
+    "tableTools",
+    "thisMonth",
+    "thisMonthHasDays",
+    "time",
+    "timeIncomplete",
+    "today"
   ],
   "quality": {
     "tests": true,
