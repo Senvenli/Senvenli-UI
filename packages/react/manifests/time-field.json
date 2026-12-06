@@ -78,6 +78,21 @@
         }
       },
       {
+        "name": "size",
+        "type": "FieldSize",
+        "required": false,
+        "origin": "own",
+        "description": "Height, the same scale as the other fields and Button: `small` (32px), `medium` (36px, default) or `large`\n(44px, larger text). The provider's default otherwise. A Button of the same size beside it lines up.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,

@@ -23,6 +23,7 @@ import { Button } from "../action/index";
 import { IconGlyph } from "../display/icon";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { InputGroup } from "../form/input-group";
+import type { FieldSize } from "../form/styles";
 import type { RequiredValidation } from "../form/validation";
 import { FIELD_STACK, INLINE_ACTION } from "../form/styles";
 import { clearLabel, dateMaxLabel, formatDateTime, dateMinLabel, dateUnavailableLabel, hasDsStrings, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, timeLabel, todayLabel } from "../i18n";
@@ -213,7 +214,7 @@ function PickerTime({ timeZone, minuteStep, hourCycle }: { timeZone?: string; mi
 export function DatePicker({
   label, description, errorMessage, isOptional, validate, onBlur, onChange, value, defaultValue,
   isDateUnavailable, unavailableReason, getDateMarkers, firstDayOfWeek, timeZone, shouldCloseOnSelect: closeProp, granularity = "day",
-  minuteStep, hourCycle, requiredValidation, id, ...rest
+  minuteStep, hourCycle, requiredValidation, id, size, ...rest
 }: DatePickerProps) {
   const month = granularity === "month";
   const withTime = granularity === "hour";
@@ -280,7 +281,7 @@ export function DatePicker({
         <>
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
           <div ref={frame} className="contents">
-          <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
             <Segments fixed={month ? MONTH_ONLY : undefined} minuteStep={minuteStep} onReport={reporter("date")} id={id} formValue={formValue(reported)} />
             <CalendarButton />
           </InputGroup>
@@ -324,6 +325,8 @@ export type DateRangePickerValue = Span<CalendarDate> | Span<CalendarDateTime>;
 export type DateRangePickerProps = {
   /** "Trip dates". */
   label: React.ReactNode;
+  /** Height, as the other fields and Button: `small` (32px), `medium` (36px, default) or `large` (44px). */
+  size?: FieldSize;
   description?: React.ReactNode;
   errorMessage?: React.ReactNode;
   /**
@@ -536,7 +539,7 @@ const OVERLINE = "text-heading-xxsmall text-ds-text-subtle group-data-[disabled]
 export function DateRangePicker({
   label, description, errorMessage, isOptional, granularity = "day", isDateUnavailable, unavailableReason, allowsNonContiguousRanges,
   startLabel, endLabel, firstDayOfWeek, timeZone, footer, validate, onBlur, onChange, value, defaultValue, requiredValidation, id,
-  presets, presetId, defaultPresetId = null, onPresetChange, dayCount = "elapsed", minuteStep, hourCycle, ...rest
+  presets, presetId, defaultPresetId = null, onPresetChange, dayCount = "elapsed", minuteStep, hourCycle, size, ...rest
 }: DateRangePickerProps) {
   const { locale } = useLocale();
   const wide = useWide();
@@ -582,7 +585,7 @@ export function DateRangePicker({
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
-          <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
             <div data-slot="date-range-start" data-field-part className={HALF}>
               <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{startLabel ?? rangeStartLabel(locale)}</span>
               <Segments slot="start" minuteStep={minuteStep} onReport={reporter("start")} id={id} formValue={formValue(reported?.start)} />

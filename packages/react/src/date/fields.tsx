@@ -18,6 +18,7 @@ import { ComponentDefaultsProvider, type ComponentRadius } from "../defaults";
 import { IconGlyph } from "../display/icon";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { InputGroup } from "../form/input-group";
+import type { FieldSize } from "../form/styles";
 import { FIELD_ICON, FIELD_STACK } from "../form/styles";
 import { useFieldValidation, type RequiredValidation } from "../form/validation";
 import { GREGORIAN_MONTHS, Segments, type FixedSegments, type SegmentsReport } from "./segments";
@@ -28,6 +29,11 @@ type FieldCommon = {
   label: React.ReactNode;
   /** Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
   radius?: ComponentRadius;
+  /**
+   * Height, the same scale as the other fields and Button: `small` (32px), `medium` (36px, default) or `large`
+   * (44px, larger text). The provider's default otherwise. A Button of the same size beside it lines up.
+   */
+  size?: FieldSize;
   description?: React.ReactNode;
   /** What happened and what to do; shown when the field is invalid. */
   errorMessage?: React.ReactNode;
@@ -281,7 +287,7 @@ export { invalidProps };
  * id, exactly as before; the frame keeps the handlers and the bidi isolation it had (so a press on its padding and the
  * keyboard behave as before) but is presentational, with no id and no name of its own.
  */
-function FieldFrame({ isDisabled, isInvalid, children }: { isDisabled: boolean; isInvalid: boolean; children: React.ReactNode }) {
+function FieldFrame({ isDisabled, isInvalid, size, children }: { isDisabled: boolean; isInvalid: boolean; size?: FieldSize; children: React.ReactNode }) {
   const field = React.useContext(GroupContext);
   const frame = React.useMemo(() => {
     if (!field || "slots" in field) return field;
@@ -291,7 +297,7 @@ function FieldFrame({ isDisabled, isInvalid, children }: { isDisabled: boolean; 
   }, [field]);
   return (
     <GroupContext.Provider value={frame}>
-      <InputGroup isDisabled={isDisabled} isInvalid={isInvalid}>
+      <InputGroup isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
         <GroupContext.Provider value={field}>{children}</GroupContext.Provider>
       </InputGroup>
     </GroupContext.Provider>
@@ -304,7 +310,7 @@ function FieldFrame({ isDisabled, isInvalid, children }: { isDisabled: boolean; 
  * step a segment. An impossible date (31.11) stays as typed with an error; it is never moved to another day.
  */
 export function DateField({
-  label, description, errorMessage, isOptional, granularity = "day", hideYear, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, ...rest
+  label, description, errorMessage, isOptional, granularity = "day", hideYear, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, ...rest
 }: DateFieldProps) {
   const fixed = React.useMemo(() => fixedSegments(granularity, hideYear), [granularity, hideYear]);
   const { timing, reporter, emptyError, value: held, reported } = useDateValidation<CalendarDate>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
@@ -330,7 +336,7 @@ export function DateField({
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
-          <FieldFrame isDisabled={isDisabled} isInvalid={isInvalid}>
+          <FieldFrame isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
             <Segments fixed={fixed} onReport={reporter("date")} id={id} formValue={formValue(reported)} />
           </FieldFrame>
           {description && <FieldDescription>{description}</FieldDescription>}
@@ -393,7 +399,7 @@ function useZoneLabel(timeZone: string | undefined) {
  * ("10:––") is no time, as on DateField: `onChange(null)` and, on blur or submit, what is missing.
  */
 export function TimeField({
-  label, description, errorMessage, isOptional, minuteStep, timeZone, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, ...rest
+  label, description, errorMessage, isOptional, minuteStep, timeZone, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, ...rest
 }: TimeFieldProps) {
   const zone = useZoneLabel(timeZone);
   const { timing, reporter, emptyError, value: held, reported } = useDateValidation<TimeValue>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
@@ -416,7 +422,7 @@ export function TimeField({
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
-          <FieldFrame isDisabled={isDisabled} isInvalid={isInvalid}>
+          <FieldFrame isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
             <IconGlyph name="clock" className={FIELD_ICON} data-slot="field-icon" />
             <Segments minuteStep={minuteStep} onReport={reporter("time")} id={id} formValue={timeFormValue(reported)} />
             {zone && (

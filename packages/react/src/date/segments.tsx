@@ -216,7 +216,7 @@ export function Segments({ fixed, minuteStep, slot, className, onReport, id, for
       slot={slot}
       data-slot="date-input"
       dir={ltr ? "ltr" : undefined}
-      className={cn("min-w-0 flex-1 overflow-hidden whitespace-nowrap text-body", ltr && "[:dir(rtl)>&]:text-end", className)}
+      className={cn("min-w-0 flex-1 overflow-hidden whitespace-nowrap text-body in-data-[size=large]:text-body-large", ltr && "[:dir(rtl)>&]:text-end", className)}
     >
       {(segment) => <Segment segment={segment} fixed={fixed} hidden={hidden} minuteStep={minuteStep} onReport={onReport} id={id} formValue={formValue} slot={slot} />}
     </DateInput>
