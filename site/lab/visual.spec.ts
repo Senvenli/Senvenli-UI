@@ -25,6 +25,8 @@ for (const id of ids) {
       // Lists that load their rows: give them time to finish. Some examples show a loading state on purpose
       // (skeletons, a pending button), so a state that stays is drawn as it is, with its animation stopped.
       await expect(page.locator("[aria-busy='true']")).toHaveCount(0, { timeout: 5_000 }).catch(() => {});
+      // Fields that load their options on their own (a ComboBox with loadItems) show a spinner until the first answer.
+      await expect(page.locator("[data-slot='field-spinner']")).toHaveCount(0, { timeout: 5_000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await expect(page).toHaveScreenshot(`${id.replace("/", "--")}--${theme}.png`, { fullPage: true });
     });
