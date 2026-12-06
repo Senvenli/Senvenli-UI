@@ -22,7 +22,7 @@ import { cn } from "../utils";
 import { IconGlyph } from "../display/icon";
 import { Skeleton } from "../feedback/skeleton";
 import { Sweep } from "../feedback/progress";
-import { selectionLabel } from "../i18n";
+import { loadingLabel, selectionLabel } from "../i18n";
 import { SelectionCheckbox } from "./selection-checkbox";
 import { TableCards } from "./table-cards";
 
@@ -403,7 +403,13 @@ export function TableView<T extends object>({
           items={rows.map((row, index) => ({ key: keys[index], row }))}
           renderEmptyState={
             isLoading
-              ? () => <TableSkeleton columns={columns} density={density} slot={component === "DataTable" ? "data-table-loading" : "table-loading"} />
+              ? () => (
+                  <>
+                    {/* The cell React Aria wraps the empty state in is a row header; it needs words, the lines are hidden. */}
+                    <span className="sr-only">{loadingLabel(locale)}</span>
+                    <TableSkeleton columns={columns} density={density} slot={component === "DataTable" ? "data-table-loading" : "table-loading"} />
+                  </>
+                )
               : emptyState != null && emptyState !== false
               ? () => (
                   <div data-slot="table-empty" className="px-ds-300 py-ds-500 text-center text-body text-ds-text-subtle">

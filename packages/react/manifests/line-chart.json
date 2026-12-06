@@ -398,6 +398,7 @@
     "chartNotes",
     "chartPeriod",
     "hideDataTable",
+    "loading",
     "selection",
     "showDataTable"
   ],

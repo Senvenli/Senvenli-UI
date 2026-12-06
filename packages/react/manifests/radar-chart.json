@@ -259,6 +259,7 @@
     "chartValue",
     "gaugeTarget",
     "hideDataTable",
+    "loading",
     "selection",
     "showDataTable",
     "sparklineSummary"

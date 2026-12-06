@@ -441,6 +441,7 @@
     "clear",
     "clearSelection",
     "close",
+    "loading",
     "newTab",
     "nextPage",
     "optional",
