@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LABEL } from "../form/styles";
 import { Label, ListBox as AriaListBox, ListBoxItem as AriaListBoxItem, type Key, type Selection } from "react-aria-components";
 
 import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
@@ -41,7 +42,7 @@ export function ListBox({ label, "aria-label": ariaLabel, items, selectionMode =
   return (
     <div data-slot="list-box" className="flex flex-col gap-ds-075">
       {label != null && (
-        <Label id={labelId} className="text-body-small font-medium text-ds-text">
+        <Label id={labelId} className={LABEL}>
           {label}
         </Label>
       )}

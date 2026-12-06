@@ -59,7 +59,11 @@ export const FIELD_SIZE: Record<FieldSize, string> = {
 export const INPUT =
   "min-w-0 flex-1 self-stretch bg-transparent text-inherit outline-hidden placeholder:text-(--field-placeholder,var(--ds-text-subtlest)) disabled:cursor-not-allowed";
 
-export const LABEL = "flex items-baseline gap-ds-050 text-body-small font-medium text-ds-text-subtle";
+/**
+ * A field's label: 14px, medium, in the full text colour, the size of the value under it (HeroUI v3, shadcn and
+ * Mantine's default do the same). One label for every field, the slider, the meter and the progress bar.
+ */
+export const LABEL = "flex items-baseline gap-ds-050 text-body font-medium text-ds-text";
 export const REQUIRED_MARK = "text-ds-text-danger";
 export const OPTIONAL_MARK = "font-normal text-ds-text-subtlest";
 export const DESCRIPTION = "text-body-small text-ds-text-subtlest";
