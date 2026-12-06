@@ -131,6 +131,20 @@
         }
       },
       {
+        "name": "variant",
+        "type": "FieldVariant",
+        "required": false,
+        "origin": "own",
+        "description": "How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "outlined",
+            "filled"
+          ]
+        }
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,

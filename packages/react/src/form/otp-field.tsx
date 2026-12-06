@@ -8,9 +8,9 @@ import {
 } from "react-aria-components";
 
 import { cn } from "../utils";
-import { MotionScope, radiusClass, useRadius, type ComponentRadius, type WithMotion } from "../defaults";
+import { MotionScope, radiusClass, useFieldVariant, useRadius, type ComponentRadius, type WithMotion } from "../defaults";
 import { FieldDescription, FieldError, FieldLabel } from "./field-parts";
-import { FIELD_STACK } from "./styles";
+import { FIELD_STACK, FIELD_VARIANT, type FieldVariant } from "./styles";
 import { useFieldValidation, type RequiredValidation } from "./validation";
 
 export type OtpFieldProps = Omit<
@@ -33,6 +33,8 @@ export type OtpFieldProps = Omit<
   requiredValidation?: RequiredValidation;
   /** Each box's corners: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
   radius?: ComponentRadius;
+  /** How the boxes are drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
 };
 
 /**
@@ -52,10 +54,11 @@ function takeCode(text: string, previous: string, length: number) {
 }
 
 const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function OtpFieldBody(
-  { label, length = 6, description, errorMessage, onComplete, value, defaultValue, onChange, validate, onBlur, requiredValidation, radius: radiusProp, ...rest },
+  { label, length = 6, description, errorMessage, onComplete, value, defaultValue, onChange, validate, onBlur, requiredValidation, radius: radiusProp, variant, ...rest },
   ref,
 ) {
   const radius = useRadius(radiusProp);
+  const fieldVariant = useFieldVariant(variant);
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
   const code = (value ?? uncontrolled).replace(/\D/g, "").slice(0, length);
   const [focused, setFocused] = React.useState(false);
@@ -146,13 +149,15 @@ const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function 
                 <span
                   aria-hidden="true"
                   data-slot="otp-field-box"
+                  data-variant={fieldVariant}
                   data-index={index}
                   data-active={focused && index === active ? true : undefined}
                   className={cn(
-                    "relative inline-flex h-13 w-11 min-w-0 items-center justify-center rounded-ds-medium border bg-ds-background-input",
+                    "relative inline-flex h-13 w-11 min-w-0 items-center justify-center rounded-ds-medium border bg-(--field-bg)",
+                    FIELD_VARIANT,
                     "transition-[border-color,outline-color] duration-(--ds-duration-fast) motion-reduce:transition-none",
                     "text-metric-medium tabular-nums text-ds-text",
-                    isInvalid ? "border-ds-border-danger" : "border-ds-border-bold",
+                    isInvalid ? "border-ds-border-danger" : "border-(--field-border)",
                     radiusClass(radius),
                     focused && index === active && "border-ds-border-focused outline-1 outline-solid -outline-offset-2 outline-ds-border-focused",
                     isDisabled && "border-transparent bg-ds-background-disabled text-ds-text-disabled",

@@ -9,10 +9,30 @@
  * fill, so the 2px edge stays whole next to them; invalid uses the same 2px in `ds-border-danger` and stays red
  * while the field is focused, so the error never disappears under the caret.
  */
+/**
+ * How a field is drawn: `outlined` (default) a bold border on the input surface; `filled` a neutral fill with a
+ * soft border, the old kit's look (Mantine's `filled`, HeroUI's `flat`). Only the resting and hovered colours
+ * differ: focus, invalid and disabled are the same in both.
+ */
+export type FieldVariant = "outlined" | "filled";
+
+/**
+ * The variant as three custom properties on the frame (`data-variant`), so the focus, invalid and disabled
+ * classes keep overriding the border and fill exactly as before, whatever the variant.
+ */
+export const FIELD_VARIANT =
+  "[--field-border:var(--ds-border-bold)] [--field-bg:var(--ds-background-input)] [--field-bg-hovered:var(--ds-background-input-hovered)] " +
+  "[--field-placeholder:var(--ds-text-subtlest)] " +
+  "data-[variant=filled]:[--field-border:var(--ds-border)] data-[variant=filled]:[--field-bg:var(--ds-background-neutral)] " +
+  "data-[variant=filled]:[--field-bg-hovered:var(--ds-background-neutral-hovered)] " +
+  // On the neutral fill the subtlest text falls under 4.5:1 in dark; placeholders take the subtle step there.
+  "data-[variant=filled]:[--field-placeholder:var(--ds-text-subtle)]";
+
 export const FIELD_FRAME =
-  "relative flex w-full items-center gap-ds-075 rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] border border-ds-border-bold bg-ds-background-input text-ds-text outline-hidden " +
+  "relative flex w-full items-center gap-ds-075 rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] border border-(--field-border) bg-(--field-bg) text-ds-text outline-hidden " +
+  FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
-  "data-[hovered]:bg-ds-background-input-hovered " +
+  "data-[hovered]:bg-(--field-bg-hovered) " +
   "data-[focus-within]:border-ds-border-focused data-[focus-within]:outline-1 data-[focus-within]:outline-solid data-[focus-within]:-outline-offset-2 data-[focus-within]:outline-ds-border-focused " +
   "data-[invalid]:border-ds-border-danger data-[invalid]:outline-1 data-[invalid]:outline-solid data-[invalid]:-outline-offset-2 data-[invalid]:outline-ds-border-danger " +
   "data-[invalid]:data-[focus-within]:border-ds-border-danger data-[invalid]:data-[focus-within]:outline-ds-border-danger " +
@@ -28,7 +48,7 @@ export const FIELD_SIZE: Record<FieldSize, string> = {
 };
 
 export const INPUT =
-  "min-w-0 flex-1 self-stretch bg-transparent text-inherit outline-hidden placeholder:text-ds-text-subtlest disabled:cursor-not-allowed";
+  "min-w-0 flex-1 self-stretch bg-transparent text-inherit outline-hidden placeholder:text-(--field-placeholder,var(--ds-text-subtlest)) disabled:cursor-not-allowed";
 
 export const LABEL = "flex items-baseline gap-ds-050 text-body-small font-medium text-ds-text-subtle";
 export const REQUIRED_MARK = "text-ds-text-danger";

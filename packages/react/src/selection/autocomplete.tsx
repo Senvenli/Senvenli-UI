@@ -17,7 +17,7 @@ import {
 } from "react-aria-components";
 
 import { cn } from "../utils";
-import { ComponentDefaultsProvider, fieldRadiusClass, splitRadius, useFieldSize, useRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, fieldRadiusClass, splitFieldLook, useFieldSize, useFieldVariant, useRadius, type WithFieldVariant, type WithRadius } from "../defaults";
 import { IconGlyph, type IconName } from "../display/icon";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { FIELD_FRAME, FIELD_ICON, FIELD_SIZE, FIELD_STACK, INPUT, type FieldSize } from "../form/styles";
@@ -99,6 +99,7 @@ function AutocompleteField({
   minLength = 2, debounce = 250, size: fieldSize, requiredValidation, isInvalid: isInvalidProp, ...rest
 }: AutocompleteFieldProps) {
   const size = useFieldSize(fieldSize);
+  const fieldVariant = useFieldVariant(undefined);
   const frameRadius = useRadius(undefined);
   const { locale } = useLocale();
   // React Aria has no required check under `aria` validation; the DS does. The typed text is the value.
@@ -210,7 +211,7 @@ function AutocompleteField({
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>
-          <Group data-slot="autocomplete-field" isInvalid={isInvalid} isDisabled={isDisabled} className={cn(FIELD_FRAME, FIELD_SIZE[size], fieldRadiusClass(frameRadius))}>
+          <Group data-slot="autocomplete-field" data-variant={fieldVariant} isInvalid={isInvalid} isDisabled={isDisabled} className={cn(FIELD_FRAME, FIELD_SIZE[size], fieldRadiusClass(frameRadius))}>
             <IconGlyph name={icon} className={FIELD_ICON} data-slot="field-icon" />
             <Input placeholder={placeholder} data-slot="autocomplete-input" className={cn(INPUT, "text-body")} />
             {loading && <FieldSpinner />}
@@ -248,13 +249,13 @@ function AutocompleteField({
   );
 }
 
-export type AutocompleteProps = AutocompleteFieldProps & WithRadius;
+export type AutocompleteProps = AutocompleteFieldProps & WithRadius & WithFieldVariant;
 
 /** Free text with suggestions as you type (the value is the text; a suggestion only fills it in). */
 export function Autocomplete(allProps: AutocompleteProps) {
-  const [radius, props] = splitRadius(allProps);
+  const [look, props] = splitFieldLook(allProps);
   return (
-    <ComponentDefaultsProvider value={{ radius }}>
+    <ComponentDefaultsProvider value={look}>
       <AutocompleteField {...props} />
     </ComponentDefaultsProvider>
   );

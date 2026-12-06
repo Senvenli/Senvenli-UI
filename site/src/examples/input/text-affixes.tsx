@@ -7,7 +7,7 @@ export default function Example() {
     <Stack space="space-200">
       <Input label="Customer" leading={<Icon name="user" />} defaultValue="Ada Lovelace" />
       <Input label="Workspace URL" leading="https://" trailing=".example.com" valueDir="ltr" defaultValue="acme" />
-      <Input label="Hourly rate" variant="numeric" inputMode="decimal" leading="$" trailing="per hour" defaultValue="85.00" />
+      <Input label="Hourly rate" textStyle="numeric" inputMode="decimal" leading="$" trailing="per hour" defaultValue="85.00" />
     </Stack>
   );
 }

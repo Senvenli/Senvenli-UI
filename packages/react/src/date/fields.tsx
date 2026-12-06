@@ -18,7 +18,7 @@ import { ComponentDefaultsProvider, type ComponentRadius } from "../defaults";
 import { IconGlyph } from "../display/icon";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { InputGroup } from "../form/input-group";
-import type { FieldSize } from "../form/styles";
+import type { FieldSize, FieldVariant } from "../form/styles";
 import { FIELD_ICON, FIELD_STACK } from "../form/styles";
 import { useFieldValidation, type RequiredValidation } from "../form/validation";
 import { GREGORIAN_MONTHS, Segments, type FixedSegments, type SegmentsReport } from "./segments";
@@ -34,6 +34,8 @@ type FieldCommon = {
    * (44px, larger text). The provider's default otherwise. A Button of the same size beside it lines up.
    */
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   description?: React.ReactNode;
   /** What happened and what to do; shown when the field is invalid. */
   errorMessage?: React.ReactNode;
@@ -310,7 +312,7 @@ function FieldFrame({ isDisabled, isInvalid, size, children }: { isDisabled: boo
  * step a segment. An impossible date (31.11) stays as typed with an error; it is never moved to another day.
  */
 export function DateField({
-  label, description, errorMessage, isOptional, granularity = "day", hideYear, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, ...rest
+  label, description, errorMessage, isOptional, granularity = "day", hideYear, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, variant, ...rest
 }: DateFieldProps) {
   const fixed = React.useMemo(() => fixedSegments(granularity, hideYear), [granularity, hideYear]);
   const { timing, reporter, emptyError, value: held, reported } = useDateValidation<CalendarDate>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
@@ -346,7 +348,7 @@ export function DateField({
     </AriaDateField>
   );
   // A month–day in a calendar with months of its own is typed in the Gregorian one (see `hideYear`).
-  const framed = <ComponentDefaultsProvider value={{ radius }}>{field}</ComponentDefaultsProvider>;
+  const framed = <ComponentDefaultsProvider value={{ radius, fieldVariant: variant }}>{field}</ComponentDefaultsProvider>;
   return typedIn ? <I18nProvider locale={typedIn}>{framed}</I18nProvider> : framed;
 }
 
@@ -399,13 +401,13 @@ function useZoneLabel(timeZone: string | undefined) {
  * ("10:––") is no time, as on DateField: `onChange(null)` and, on blur or submit, what is missing.
  */
 export function TimeField({
-  label, description, errorMessage, isOptional, minuteStep, timeZone, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, ...rest
+  label, description, errorMessage, isOptional, minuteStep, timeZone, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, variant, ...rest
 }: TimeFieldProps) {
   const zone = useZoneLabel(timeZone);
   const { timing, reporter, emptyError, value: held, reported } = useDateValidation<TimeValue>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
   const invalid = invalidProps(emptyError, rest.isInvalid, errorMessage);
   return (
-    <ComponentDefaultsProvider value={{ radius }}>
+    <ComponentDefaultsProvider value={{ radius, fieldVariant: variant }}>
     <AriaTimeField<TimeValue>
       {...rest}
       isInvalid={invalid.isInvalid}

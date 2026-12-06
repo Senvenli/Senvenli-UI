@@ -136,7 +136,7 @@ function AlertContent({
             value={typed}
             onChange={setTyped}
             placeholder={requireTypedConfirmation}
-            variant="code"
+            textStyle="code"
             autoComplete="off"
             isDisabled={pending}
           />

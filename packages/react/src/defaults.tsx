@@ -25,6 +25,8 @@ export type ComponentDefaults = {
   radius?: ComponentRadius;
   /** Motion for every component; a component's own `motion` wins (it can still never undo the device's setting). */
   motion?: ComponentMotion;
+  /** How every field is drawn, `outlined` (default) or `filled`; a field's own `variant` wins. */
+  fieldVariant?: "outlined" | "filled";
 };
 
 const DefaultsContext = React.createContext<ComponentDefaults>({});
@@ -38,10 +40,15 @@ export function useComponentDefaults(): ComponentDefaults {
 export function ComponentDefaultsProvider({ value, children }: { value: ComponentDefaults; children: React.ReactNode }) {
   const outer = React.useContext(DefaultsContext);
   const merged = React.useMemo(
-    () => ({ size: value.size ?? outer.size, radius: value.radius ?? outer.radius, motion: value.motion ?? outer.motion }),
-    [value.size, value.radius, value.motion, outer.size, outer.radius, outer.motion],
+    () => ({
+      size: value.size ?? outer.size,
+      radius: value.radius ?? outer.radius,
+      motion: value.motion ?? outer.motion,
+      fieldVariant: value.fieldVariant ?? outer.fieldVariant,
+    }),
+    [value.size, value.radius, value.motion, value.fieldVariant, outer.size, outer.radius, outer.motion, outer.fieldVariant],
   );
-  if (value.size === undefined && value.radius === undefined && value.motion === undefined) return <>{children}</>;
+  if (value.size === undefined && value.radius === undefined && value.motion === undefined && value.fieldVariant === undefined) return <>{children}</>;
   return <DefaultsContext.Provider value={merged}>{children}</DefaultsContext.Provider>;
 }
 
@@ -123,11 +130,29 @@ export function useFieldSize(own: "small" | "medium" | "large" | undefined): "sm
   return own ?? defaults.size ?? "medium";
 }
 
+/** A field's variant (outlined or filled): its own, else the default in effect, else `outlined`. */
+export function useFieldVariant(own: "outlined" | "filled" | undefined): "outlined" | "filled" {
+  const defaults = useComponentDefaults();
+  return own ?? defaults.fieldVariant ?? "outlined";
+}
+
 /** Props that take a corner radius for the whole component (its frame and parts). */
 export type WithRadius = {
   /** Corner radius: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise. */
   radius?: ComponentRadius;
 };
+
+/** Props that take a field variant for the whole field (its frame). */
+export type WithFieldVariant = {
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: "outlined" | "filled";
+};
+
+/** Splits `radius` and `variant` off a field's props, so both reach the frame through context and never the DOM. */
+export function splitFieldLook<P extends WithRadius & WithFieldVariant>(props: P): [ComponentDefaults, Omit<P, "radius" | "variant">] {
+  const { radius, variant, ...rest } = props;
+  return [{ radius, fieldVariant: variant }, rest];
+}
 
 /** Splits `radius` off a component's props, so it reaches the frame through context and never the DOM. */
 export function splitRadius<P extends WithRadius>(props: P): [ComponentRadius | undefined, Omit<P, "radius">] {

@@ -150,8 +150,8 @@ describe("TextField", () => {
   it("renders text, unit and icon affixes and sets code / numeric type", () => {
     inLocale(
       <>
-        <TextField label="Price" leading="€" variant="numeric" defaultValue="62.00" />
-        <TextField label="Order number" variant="code" defaultValue="AB-482" />
+        <TextField label="Price" leading="€" textStyle="numeric" defaultValue="62.00" />
+        <TextField label="Order number" textStyle="code" defaultValue="AB-482" />
         <TextField label="Search" leading={<Icon name="search" />} />
       </>,
     );

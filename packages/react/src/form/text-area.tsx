@@ -13,7 +13,7 @@ import { cn } from "../utils";
 import { limitExceededLabel, overLimitLabel } from "../i18n";
 import { FieldDescription, FieldError, FieldLabel } from "./field-parts";
 import { InputGroup } from "./input-group";
-import { ComponentDefaultsProvider, splitRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, splitFieldLook, type WithFieldVariant, type WithRadius } from "../defaults";
 import { FIELD_STACK, INPUT } from "./styles";
 import { useFieldValidation, type RequiredValidation } from "./validation";
 import { splitDataAttributes } from "./data-attributes";
@@ -213,13 +213,13 @@ const TextAreaField = React.forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
   );
 });
 
-export type TextAreaProps = TextAreaFieldProps & WithRadius;
+export type TextAreaProps = TextAreaFieldProps & WithRadius & WithFieldVariant;
 
 /** Several lines of text, with a label, description, error and an optional character count. */
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(allProps, ref) {
-  const [radius, props] = splitRadius(allProps);
+  const [look, props] = splitFieldLook(allProps);
   return (
-    <ComponentDefaultsProvider value={{ radius }}>
+    <ComponentDefaultsProvider value={look}>
       <TextAreaField {...props} ref={ref} />
     </ComponentDefaultsProvider>
   );

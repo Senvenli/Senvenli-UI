@@ -5,6 +5,7 @@ export default [
   { id: "text-affixes", title: "Prefix and suffix", description: "An icon, a unit or a URL part inside the frame." },
   { id: "text-invalid", title: "Invalid", description: "The error says what happened and what to do." },
   { id: "text-states", title: "Small, read-only and disabled", description: "The smaller size for dense forms, and the two states a value can be locked in." },
+  { id: "filled", title: "Filled", description: "`variant=\"filled\"`: a neutral fill with a soft border; `defaults.fieldVariant` on the provider sets it for every field." },
   { id: "password-sign-in", title: "Password: Signing in", description: "`current-password` lets the password manager fill it; the button shows or hides the value." },
   { id: "password-new-password", title: "Password: Creating a password", description: "The requirements up front, and a strength meter while typing." },
   { id: "password-invalid", title: "Password: Invalid", description: "The error says what to do next." },

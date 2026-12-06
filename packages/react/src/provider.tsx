@@ -18,8 +18,9 @@ export type DesignSystemProviderProps = {
   /** Turns a route into an `href` the host router understands (base paths, locale prefixes). */
   useHref?: RouterProviderProps["useHref"];
   /**
-   * App-wide defaults: `size` (small | medium | large), `radius` (none | small | medium | large | full) and `motion`
-   * (auto | reduce | none) for every component that has them. A component's own prop always wins.
+   * App-wide defaults: `size` (small | medium | large), `radius` (none | small | medium | large | full), `motion`
+   * (auto | reduce | none) and `fieldVariant` (outlined | filled, how every field is drawn) for every component that
+   * has them. A component's own prop always wins.
    */
   defaults?: ComponentDefaults;
   children: React.ReactNode;

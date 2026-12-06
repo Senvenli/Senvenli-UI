@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ComponentDefaultsProvider, splitRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, splitFieldLook, type ComponentDefaults, type WithFieldVariant, type WithRadius } from "../defaults";
 import { MultiSelect, type MultiSelectProps } from "./multi-select";
 import { Select as SingleSelect, type SelectProps as SingleSelectProps } from "./select";
 
@@ -14,7 +14,7 @@ export type SelectMultipleProps = MultiSelectProps & {
   /** `multiple`: several choices, shown as removable tags, with an optional select-all. */
   selectionMode: "multiple";
 };
-export type SelectProps = (SelectSingleProps | SelectMultipleProps) & WithRadius;
+export type SelectProps = (SelectSingleProps | SelectMultipleProps) & WithRadius & WithFieldVariant;
 
 /**
  * A choice from a known list in a dropdown: one (`selectionMode="single"`, the default) or several
@@ -22,8 +22,8 @@ export type SelectProps = (SelectSingleProps | SelectMultipleProps) & WithRadius
  * ComboBox, which takes the same `selectionMode`.
  */
 export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function Select(allProps, ref) {
-  const [radius, props] = splitRadius(allProps) as [SelectProps["radius"], SelectProps];
-  return <ComponentDefaultsProvider value={{ radius }}>{choose(props, ref)}</ComponentDefaultsProvider>;
+  const [look, props] = splitFieldLook(allProps) as [ComponentDefaults, SelectProps];
+  return <ComponentDefaultsProvider value={look}>{choose(props, ref)}</ComponentDefaultsProvider>;
 });
 
 function choose(props: SelectProps, ref: React.ForwardedRef<HTMLButtonElement>) {
