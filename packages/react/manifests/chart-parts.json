@@ -349,6 +349,7 @@
   ],
   "strings": [
     "hideDataTable",
+    "loading",
     "selection",
     "showDataTable"
   ],

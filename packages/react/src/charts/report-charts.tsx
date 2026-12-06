@@ -559,7 +559,9 @@ export function Heatmap({ title, "aria-label": ariaLabel, period, rows, columns,
           >
             <div role="row" className="contents">
               {/* The corner heads the row headers' column, so every row has as many cells as this one. */}
-              <span role="columnheader" aria-label={rowHeaderLabel} data-slot="heatmap-corner" className="h-4" />
+              <span role="columnheader" data-slot="heatmap-corner" className="h-4">
+                <span className="sr-only">{rowHeaderLabel}</span>
+              </span>
               {columns.map((column, c) => (
                 <span key={c} role="columnheader" data-slot="heatmap-column" className="h-4 truncate text-center text-[11px] leading-4 text-ds-text-subtlest">
                   {column}

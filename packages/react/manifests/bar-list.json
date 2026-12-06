@@ -295,6 +295,7 @@
     "heatmapLess",
     "heatmapMore",
     "hideDataTable",
+    "loading",
     "selection",
     "showAll",
     "showDataTable",
