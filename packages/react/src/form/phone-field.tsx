@@ -1,5 +1,6 @@
 "use client";
 
+import type { FieldVariant } from "./styles";
 import * as React from "react";
 import {
   Autocomplete,
@@ -109,6 +110,8 @@ export type PhoneFieldProps = {
   autoFocus?: boolean;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   /** A pasted international number whose country is not offered; the value stays unchanged. */
   onUnsupportedInternationalPaste?: (pasted: string) => void;
   /**
@@ -223,7 +226,7 @@ export const PhoneField = React.forwardRef<HTMLInputElement, PhoneFieldProps>(fu
     placeholder,
     autoFocus,
     onBlur,
-    size: fieldSize,
+    size: fieldSize, variant,
     onUnsupportedInternationalPaste,
     id,
     "aria-describedby": ariaDescribedBy,
@@ -427,7 +430,7 @@ export const PhoneField = React.forwardRef<HTMLInputElement, PhoneFieldProps>(fu
         </FieldLabel>
       )}
       <div ref={frameRef} data-slot="phone-field-frame">
-        <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid}>
+        <InputGroup size={size} variant={variant} isDisabled={isDisabled} isInvalid={isInvalid}>
           {locked ? (
             <span data-slot="phone-field-country" aria-label={countryLabel} role="img" className={cn(COUNTRY_BUTTON, "cursor-default")}>
               <IsoChip iso={shape.iso} />

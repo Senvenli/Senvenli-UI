@@ -75,6 +75,20 @@
         }
       },
       {
+        "name": "variant",
+        "type": "FieldVariant",
+        "required": false,
+        "origin": "own",
+        "description": "How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "outlined",
+            "filled"
+          ]
+        }
+      },
+      {
         "name": "isDisabled",
         "type": "boolean",
         "required": false,
@@ -3547,6 +3561,8 @@
     "ds-background-disabled",
     "ds-background-input",
     "ds-background-input-hovered",
+    "ds-background-neutral",
+    "ds-background-neutral-hovered",
     "ds-background-neutral-pressed",
     "ds-background-neutral-subtle-hovered",
     "ds-border",

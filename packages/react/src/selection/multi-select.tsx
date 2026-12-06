@@ -12,9 +12,9 @@ import {
 import { IconGlyph } from "../display/icon";
 
 import { cn } from "../utils";
-import { fieldRadiusClass, useRadius } from "../defaults";
+import { fieldRadiusClass, useFieldVariant, useRadius } from "../defaults";
 import { ControlFieldError, FieldDescription, FieldLabel, forwardedInvalid, useErrorRowLink } from "../form/field-parts";
-import { FIELD_ICON, FIELD_STACK } from "../form/styles";
+import { FIELD_ICON, FIELD_STACK, FIELD_VARIANT } from "../form/styles";
 import { useRequiredChoice, type RequiredValidation } from "../form/validation";
 import { moreCountLabel, removeItemLabel, selectAllLabel, selectPlaceholder, selectedCountLabel } from "../i18n";
 import { hasContent } from "./choice-text";
@@ -82,8 +82,9 @@ export const TAG_REMOVE =
  * tag row in the 36px control (1px borders).
  */
 export const MULTI_FIELD =
-  "flex min-h-ds-control w-full flex-wrap items-center gap-ds-050 rounded-ds-medium border border-ds-border-bold bg-ds-background-input py-[5px] ps-ds-100 pe-ds-075 " +
-  "transition-colors duration-(--ds-duration-instant) ease-ds-standard hover:bg-ds-background-input-hovered " +
+  "flex min-h-ds-control w-full flex-wrap items-center gap-ds-050 rounded-ds-medium border border-(--field-border) bg-(--field-bg) py-[5px] ps-ds-100 pe-ds-075 " +
+  FIELD_VARIANT + " " +
+  "transition-colors duration-(--ds-duration-instant) ease-ds-standard hover:bg-(--field-bg-hovered) " +
   "has-[[data-slot=multi-select-trigger][data-focus-visible]]:border-ds-border-focused has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-1 " +
   "has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-solid has-[[data-slot=multi-select-trigger][data-focus-visible]]:-outline-offset-2 " +
   "has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-ds-border-focused " +
@@ -122,6 +123,7 @@ export function MultiSelect({
   description, errorMessage: errorMessageProp, "aria-invalid": ariaInvalid, requiredValidation, isInvalid: isInvalidProp, ...rest
 }: MultiSelectProps) {
   const frameRadius = useRadius(undefined);
+  const fieldVariant = useFieldVariant(undefined);
   const { locale } = useLocale();
   // Named as Select is: a non-empty aria-label replaces the visible label; an empty one counts as none.
   const named = ariaLabel ? ariaLabel : undefined;
@@ -210,6 +212,7 @@ export function MultiSelect({
           <div
             ref={fieldRef}
             data-slot="multi-select-field"
+            data-variant={fieldVariant}
             data-disabled={isDisabled || undefined}
             className={cn(MULTI_FIELD, fieldRadiusClass(frameRadius))}
           >
@@ -265,7 +268,7 @@ export function MultiSelect({
                 {/* Labels only ("A ve B"), never each option's description or meta. */}
                 {({ selectedText, defaultChildren, isPlaceholder }) => (isPlaceholder ? defaultChildren : selectedText)}
               </SelectValue>
-              <span aria-hidden="true" data-slot="multi-select-placeholder" className="min-w-0 flex-1 truncate text-ds-text-subtlest">
+              <span aria-hidden="true" data-slot="multi-select-placeholder" className="min-w-0 flex-1 truncate text-(--field-placeholder,var(--ds-text-subtlest))">
                 {placeholder ?? selectPlaceholder(locale)}
               </span>
               <IconGlyph name="chevron-down" className={FIELD_ICON} data-slot="select-chevron" />
@@ -288,7 +291,7 @@ export function MultiSelect({
                   >
                     {selectAllLabel(locale)}
                   </OwnButton>
-                  <span data-slot="multi-select-count" className="text-body-small text-ds-text-subtlest tabular-nums">
+                  <span data-slot="multi-select-count" className="text-body-small text-(--field-placeholder,var(--ds-text-subtlest)) tabular-nums">
                     {selectedCountLabel(locale, value.length)}
                   </span>
                 </div>

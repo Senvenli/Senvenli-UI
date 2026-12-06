@@ -27,7 +27,7 @@ import {
 
 import { createTheme, formatHex } from "@senvenli/tokens";
 
-import { ComponentDefaultsProvider, radiusClass, splitRadius, useRadius, type ComponentRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, radiusClass, splitFieldLook, splitRadius, useRadius, type ComponentRadius, type WithFieldVariant, type WithRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/index";
 import { IconGlyph } from "../display/icon";
@@ -137,9 +137,9 @@ type ColorFieldInternals = { hexAddon?: boolean };
  * settings. Accepts "1e63d0", "#1E63D0" and "#16D"; shows "#1E63D0" after blur. A malformed value stays
  * as typed with "Enter a 6-digit hex code: #1E63D0".
  */
-export function ColorField(allProps: ColorFieldProps & WithRadius) {
-  const [radius, props] = splitRadius(allProps);
-  return <ComponentDefaultsProvider value={{ radius }}><ColorFieldBase {...props} /></ComponentDefaultsProvider>;
+export function ColorField(allProps: ColorFieldProps & WithRadius & WithFieldVariant) {
+  const [look, props] = splitFieldLook(allProps);
+  return <ComponentDefaultsProvider value={look}><ColorFieldBase {...props} /></ComponentDefaultsProvider>;
 }
 
 function ColorFieldBase({

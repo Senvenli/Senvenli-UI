@@ -1,5 +1,6 @@
 "use client";
 
+import type { FieldVariant } from "./styles";
 import * as React from "react";
 import {
   Button as AriaButton,
@@ -28,6 +29,8 @@ export type SearchFieldProps = Omit<AriaSearchFieldProps, "className" | "style" 
   /** A key hint shown at rest ("/"); the app binds the key. */
   shortcut?: string;
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
 };
 
 /**
@@ -35,7 +38,7 @@ export type SearchFieldProps = Omit<AriaSearchFieldProps, "className" | "style" 
  * is text, Esc clears, Enter submits (`onSubmit`). Debounce in the app.
  */
 export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { label, placeholder, shortcut, size: fieldSize, ...rest },
+  { label, placeholder, shortcut, size: fieldSize, variant, ...rest },
   ref,
 ) {
   const size = useFieldSize(fieldSize);
@@ -46,7 +49,7 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
       {({ isEmpty, isDisabled, isInvalid }) => (
         <>
           {label && <FieldLabel>{label}</FieldLabel>}
-          <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup size={size} variant={variant} isDisabled={isDisabled} isInvalid={isInvalid}>
             <IconGlyph name="search" data-slot="field-icon" className={FIELD_ICON} />
             <Input
               {...controlData}

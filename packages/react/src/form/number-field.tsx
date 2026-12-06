@@ -1,5 +1,6 @@
 "use client";
 
+import type { FieldVariant } from "./styles";
 import * as React from "react";
 import {
   Button as AriaButton,
@@ -43,6 +44,8 @@ export type NumberFieldProps = Omit<AriaNumberFieldProps, "className" | "style" 
   /** Formats and parses in this locale instead of the provider's (the branch locale). */
   locale?: string;
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   /**
    * Who says an empty required field is missing: `field` (default) or `app`. With `app` a DS
    * Form's `onSubmit` runs with the field empty, and the app's own error must clear on change. See
@@ -99,7 +102,7 @@ function Stepper() {
  */
 export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   {
-    label, description, errorMessage, isOptional, placeholder, leading: prefix, trailing: suffix, showStepper, locale, size: fieldSize,
+    label, description, errorMessage, isOptional, placeholder, leading: prefix, trailing: suffix, showStepper, locale, size: fieldSize, variant,
     currency, formatOptions, validate, onBlur, onChange, requiredValidation, ...rest
   },
   ref,
@@ -145,7 +148,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
             {/* The symbol addon is visual; screen readers get the currency in the name. */}
             {currency && <span className="sr-only"> ({currency})</span>}
           </FieldLabel>
-          <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup size={size} variant={variant} isDisabled={isDisabled} isInvalid={isInvalid}>
             {lead !== undefined && (
               <InputAddon position="start">
                 <span aria-hidden={money ? true : undefined}>{lead}</span>

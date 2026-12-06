@@ -5,8 +5,8 @@ import { Button as AriaButton, Group, type ButtonProps as AriaButtonProps } from
 import { IconGlyph, type IconName } from "../display/icon";
 
 import { cn } from "../utils";
-import { fieldRadiusClass, useRadius, useFieldSize, type ComponentRadius } from "../defaults";
-import { ADDON, ADDON_END, ADDON_END_FLUSH, ADDON_START, FIELD_FRAME, FIELD_SIZE, INLINE_ACTION, INPUT, type FieldSize } from "./styles";
+import { fieldRadiusClass, useRadius, useFieldSize, useFieldVariant, type ComponentRadius } from "../defaults";
+import { ADDON, ADDON_END, ADDON_END_FLUSH, ADDON_START, FIELD_FRAME, FIELD_SIZE, INLINE_ACTION, INPUT, type FieldSize, type FieldVariant } from "./styles";
 
 /**
  * Focuses the field's own control wherever inside the frame the press landed: its input or textarea, or a
@@ -22,6 +22,8 @@ function focusControl(frame: HTMLElement | null, pressed?: HTMLElement | null) {
 export type InputGroupProps = {
   children: React.ReactNode;
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   isDisabled?: boolean;
   isInvalid?: boolean;
   /** Multi-line content (TextArea): items align to the top. */
@@ -48,7 +50,7 @@ const InputGroupContext = React.createContext<ControlLink | null>(null);
  * focuses the control, so addons never swallow focus.
  */
 export function InputGroup({
-  children, size: fieldSize, isDisabled, isInvalid: isInvalidProp, multiline, dir, radius, id, "aria-describedby": describedBy, "aria-invalid": ariaInvalid,
+  children, size: fieldSize, variant, isDisabled, isInvalid: isInvalidProp, multiline, dir, radius, id, "aria-describedby": describedBy, "aria-invalid": ariaInvalid,
 }: InputGroupProps) {
   const size = useFieldSize(fieldSize);
   const frameRadius = useRadius(radius);
@@ -64,6 +66,7 @@ export function InputGroup({
       dir={dir}
       data-slot="input-group"
       data-size={size}
+      data-variant={useFieldVariant(variant)}
       className={cn(FIELD_FRAME, FIELD_SIZE[size], multiline ? "items-start rounded-ds-medium [--ds-field-radius:var(--ds-radius-medium)] py-ds-100" : "", fieldRadiusClass(frameRadius))}
       onMouseDown={(event) => {
         const target = event.target as HTMLElement;

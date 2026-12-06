@@ -8,7 +8,7 @@ import { cn } from "../utils";
 import { useFieldSize } from "../defaults";
 import { ControlFieldError, FieldDescription, FieldLabel, forwardedInvalid, useErrorRowLink } from "./field-parts";
 import { InputAddon, InputGroup } from "./input-group";
-import { FIELD_ICON, FIELD_STACK, INPUT, type FieldSize } from "./styles";
+import { FIELD_ICON, FIELD_STACK, INPUT, type FieldSize, type FieldVariant } from "./styles";
 import { useFieldValidation, type RequiredValidation } from "./validation";
 import { splitDataAttributes } from "./data-attributes";
 
@@ -34,8 +34,10 @@ export type TextFieldProps = Omit<AriaTextFieldProps, "className" | "style" | "c
   /** Extra controls at the end of the frame (`InputAction`). */
   actions?: React.ReactNode;
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   /** `code` for codes, references and IDs; `numeric` for money, distance and counts. */
-  variant?: "text" | "code" | "numeric";
+  textStyle?: "text" | "code" | "numeric";
   /**
    * `uppercase` shows the value in capitals (a code: "ab 123" reads "AB 123"); display only
    *. The input's value, `onChange` and the submitted form value stay exactly as
@@ -106,7 +108,7 @@ const DISPLAY_UPPERCASE = "uppercase placeholder:normal-case";
  */
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   {
-    label, description, errorMessage, isOptional, placeholder, leading: prefix, trailing: suffix, actions, size: fieldSize, variant: appearance = "text", displayCase,
+    label, description, errorMessage, isOptional, placeholder, leading: prefix, trailing: suffix, actions, size: fieldSize, variant, textStyle: appearance = "text", displayCase,
     min, max, step, valueDir, validate, onBlur, onChange, "aria-invalid": ariaInvalid, requiredValidation, ...rest
   },
   ref,
@@ -133,7 +135,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
           <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>
             {label}
           </FieldLabel>
-          <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid || forwarded.invalid} dir={valueDir === "inherit" ? undefined : (valueDir ?? (LTR_TYPES.has(rest.type ?? "") ? "ltr" : undefined))}>
+          <InputGroup size={size} variant={variant} isDisabled={isDisabled} isInvalid={isInvalid || forwarded.invalid} dir={valueDir === "inherit" ? undefined : (valueDir ?? (LTR_TYPES.has(rest.type ?? "") ? "ltr" : undefined))}>
             {prefix !== undefined && <Affix value={prefix} position="start" />}
             <Input
               {...controlData}

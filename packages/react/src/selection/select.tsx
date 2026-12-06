@@ -11,9 +11,9 @@ import {
 import { IconGlyph } from "../display/icon";
 
 import { cn } from "../utils";
-import { radiusClass, useRadius, useFieldSize } from "../defaults";
+import { radiusClass, useRadius, useFieldSize, useFieldVariant } from "../defaults";
 import { ControlFieldError, FieldDescription, FieldLabel, forwardedInvalid, useErrorRowLink } from "../form/field-parts";
-import { FIELD_ICON, FIELD_SIZE, FIELD_STACK, type FieldSize } from "../form/styles";
+import { FIELD_ICON, FIELD_SIZE, FIELD_STACK, FIELD_VARIANT, type FieldSize } from "../form/styles";
 import { useRequiredChoice, type RequiredValidation } from "../form/validation";
 import { selectPlaceholder } from "../i18n";
 import { ITEM_ICON, SelectPopover, type SelectItem } from "./listbox";
@@ -25,9 +25,10 @@ import { ITEM_ICON, SelectPopover, type SelectItem } from "./listbox";
  * same in `ds-border-danger`.
  */
 export const SELECT_TRIGGER =
-  "relative flex w-full cursor-pointer items-center gap-ds-075 rounded-ds-control-medium border border-ds-border-bold bg-ds-background-input text-start text-body text-ds-text outline-hidden " +
+  "relative flex w-full cursor-pointer items-center gap-ds-075 rounded-ds-control-medium border border-(--field-border) bg-(--field-bg) text-start text-body text-ds-text outline-hidden " +
+  FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
-  "data-[hovered]:bg-ds-background-input-hovered " +
+  "data-[hovered]:bg-(--field-bg-hovered) " +
   "data-[focus-visible]:border-ds-border-focused data-[focus-visible]:outline-1 data-[focus-visible]:outline-solid data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-ds-border-focused " +
   "group-data-[open]:border-ds-border-focused group-data-[open]:outline-1 group-data-[open]:outline-solid group-data-[open]:-outline-offset-2 group-data-[open]:outline-ds-border-focused " +
   "group-data-[invalid]:border-ds-border-danger group-data-[invalid]:outline-1 group-data-[invalid]:outline-solid group-data-[invalid]:-outline-offset-2 group-data-[invalid]:outline-ds-border-danger " +
@@ -113,6 +114,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
   ref,
 ) {
   const size = useFieldSize(fieldSize);
+  const fieldVariant = useFieldVariant(undefined);
   const frameRadius = useRadius(undefined);
   const { locale } = useLocale();
   // An empty aria-label names nothing: it is treated as absent (no empty attribute), and a given label shows.
@@ -155,7 +157,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
       className={cn("group", FIELD_STACK)}
     >
       {showLabel && <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>}
-      <Button ref={ref} data-slot="select-trigger" className={cn(SELECT_TRIGGER, FIELD_SIZE[size], radiusClass(frameRadius))}>
+      <Button ref={ref} data-slot="select-trigger" data-variant={fieldVariant} className={cn(SELECT_TRIGGER, FIELD_SIZE[size], radiusClass(frameRadius))}>
         {/* The selected option's icon (a flag) before its label, as in the option row; decorative, never read. */}
         {selectedIcon != null && (
           <span aria-hidden data-slot="select-value-icon" className={ITEM_ICON}>
@@ -178,7 +180,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
             ))}
           <SelectValue
             data-slot="select-value"
-            className="col-start-1 row-start-1 min-w-0 truncate data-[placeholder]:text-ds-text-subtlest"
+            className="col-start-1 row-start-1 min-w-0 truncate data-[placeholder]:text-(--field-placeholder,var(--ds-text-subtlest))"
           >
             {/* The field shows the option's label only, never its description or meta. */}
             {({ selectedText, defaultChildren, isPlaceholder }) => (isPlaceholder ? defaultChildren : selectedText)}

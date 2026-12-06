@@ -20,7 +20,7 @@ import {
 } from "react-aria-components";
 
 import { cn } from "../utils";
-import { ComponentDefaultsProvider, fieldRadiusClass, splitRadius, useFieldSize, useRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, fieldRadiusClass, splitFieldLook, useFieldSize, useFieldVariant, useRadius, type ComponentDefaults, type WithFieldVariant, type WithRadius } from "../defaults";
 import { IconGlyph } from "../display/icon";
 import { ControlFieldError, FieldDescription, FieldLabel, forwardedInvalid, useErrorRowLink, useFieldName } from "../form/field-parts";
 import { FIELD_FRAME, FIELD_ICON, FIELD_SIZE, FIELD_STACK, INLINE_ACTION, INPUT, type FieldSize } from "../form/styles";
@@ -192,7 +192,7 @@ export type ComboBoxMultipleProps = ComboBoxLabelProps & BaseProps & {
   selectedItems?: readonly ComboBoxItem[];
 };
 
-export type ComboBoxProps = (ComboBoxSingleProps | ComboBoxMultipleProps) & WithRadius;
+export type ComboBoxProps = (ComboBoxSingleProps | ComboBoxMultipleProps) & WithRadius & WithFieldVariant;
 
 const CREATE_KEY = "__ds-combobox-create__";
 
@@ -513,9 +513,9 @@ function useShowAll() {
  * `aria-describedby` adds the form's hint or error.
  */
 export function ComboBox(allProps: ComboBoxProps) {
-  const [radius, props] = splitRadius(allProps) as [ComboBoxProps["radius"], ComboBoxProps];
+  const [look, props] = splitFieldLook(allProps) as [ComponentDefaults, ComboBoxProps];
   return (
-    <ComponentDefaultsProvider value={{ radius }}>
+    <ComponentDefaultsProvider value={look}>
       {props.selectionMode === "multiple" ? <MultipleComboBox {...props} /> : <SingleComboBox {...props} />}
     </ComponentDefaultsProvider>
   );
@@ -527,6 +527,7 @@ function SingleComboBox({
   isLoading, loadingText, "aria-invalid": ariaInvalid, onSearchChange, onLoadMore, requiredValidation, isInvalid: isInvalidProp, ...rest
 }: ComboBoxSingleProps) {
   const size = useFieldSize(fieldSize);
+  const fieldVariant = useFieldVariant(undefined);
   const frameRadius = useRadius(undefined);
   const { locale } = useLocale();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -652,7 +653,7 @@ function SingleComboBox({
         <>
           <StateBridge into={state} />
           {showLabel && <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>}
-          <Group data-slot="combobox-field" isInvalid={isInvalid || forwarded.invalid} isDisabled={isDisabled} className={cn(FIELD_FRAME, FIELD_SIZE[size], "pe-ds-050", fieldRadiusClass(frameRadius))}>
+          <Group data-slot="combobox-field" data-variant={fieldVariant} isInvalid={isInvalid || forwarded.invalid} isDisabled={isDisabled} className={cn(FIELD_FRAME, FIELD_SIZE[size], "pe-ds-050", fieldRadiusClass(frameRadius))}>
             {/* The chosen item's mark while the field shows its label; typing other text hides it.
                 A press on it focuses the input, as a press on the label text would; dimmed with the field when disabled. */}
             {current && hasContent(current.icon) && input === current.label && (
@@ -716,6 +717,7 @@ function MultipleComboBox({
   isLoading, loadingText, "aria-invalid": ariaInvalid, onSearchChange, onLoadMore, requiredValidation, isInvalid: isInvalidProp, ...rest
 }: ComboBoxMultipleProps) {
   const size = useFieldSize(fieldSize);
+  const fieldVariant = useFieldVariant(undefined);
   const frameRadius = useRadius(undefined);
   const { locale } = useLocale();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -801,6 +803,7 @@ function MultipleComboBox({
           {showLabel && <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>}
           <Group
             data-slot="combobox-field"
+            data-variant={fieldVariant}
             isInvalid={isInvalid || forwarded.invalid}
             isDisabled={isDisabled}
             className={cn(FIELD_FRAME, FIELD_SIZE[size], "flex-wrap gap-ds-050 py-[3px] pe-ds-050", fieldRadiusClass(frameRadius))}

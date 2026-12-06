@@ -23,7 +23,7 @@ import { dateIncompleteLabel, monthHasDaysLabel, type DatePartName } from "../i1
  */
 const SEGMENT =
   "rounded-ds-small px-px tabular-nums outline-hidden caret-transparent select-none " +
-  "data-[placeholder]:uppercase data-[placeholder]:text-ds-text-subtlest " +
+  "data-[placeholder]:uppercase data-[placeholder]:text-(--field-placeholder,var(--ds-text-subtlest)) " +
   "data-[focused]:bg-ds-background-brand-bold data-[focused]:text-ds-text-on-brand data-[focused]:data-[placeholder]:text-ds-text-on-brand " +
   "data-[disabled]:text-ds-text-disabled";
 // whitespace-pre: a literal that is only a space ("10:30 AM") would otherwise collapse inside the flex row.

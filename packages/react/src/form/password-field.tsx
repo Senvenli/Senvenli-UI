@@ -1,5 +1,6 @@
 "use client";
 
+import type { FieldVariant } from "./styles";
 import * as React from "react";
 import { Input, TextField as AriaTextField, useLocale, type TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 
@@ -45,6 +46,8 @@ export type PasswordFieldProps = Omit<AriaTextFieldProps, "className" | "style" 
   showStrength?: boolean;
   /** The field's height, as on the other fields: `large` (44px) beside a large button on a sign-in form. */
   size?: FieldSize;
+  /** How the field is drawn: `outlined` (default) or `filled`, a neutral fill with a soft border. The provider's `defaults.fieldVariant` otherwise. */
+  variant?: FieldVariant;
   placeholder?: string;
   /**
    * Controlled visibility: `true` shows the value as text. Leave it out for the
@@ -65,7 +68,7 @@ export type PasswordFieldProps = Omit<AriaTextFieldProps, "className" | "style" 
 /** A password with a show / hide toggle; never blocks paste and never clears itself. */
 export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
   {
-    label, description, errorMessage, showStrength, autoComplete, placeholder, isRevealed, onRevealChange, size: fieldSize,
+    label, description, errorMessage, showStrength, autoComplete, placeholder, isRevealed, onRevealChange, size: fieldSize, variant,
     value, defaultValue, onChange, validate, onBlur, requiredValidation, ...rest
   },
   ref,
@@ -109,7 +112,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
       {({ isInvalid, isDisabled }) => (
         <>
           <FieldLabel isRequired={rest.isRequired}>{label}</FieldLabel>
-          <InputGroup size={size} isDisabled={isDisabled} isInvalid={isInvalid}>
+          <InputGroup size={size} variant={variant} isDisabled={isDisabled} isInvalid={isInvalid}>
             <Input {...controlData} ref={ref} placeholder={placeholder} data-slot="password-field-input" className={cn(INPUT, "text-body")} />
             <InputAction
               icon={visible ? "eye-off" : "eye"}

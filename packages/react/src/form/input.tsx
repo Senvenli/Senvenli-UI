@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ComponentDefaultsProvider, splitRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, splitFieldLook, type WithFieldVariant, type WithRadius } from "../defaults";
 import { NumberField, type NumberFieldProps } from "./number-field";
 import { PasswordField, type PasswordFieldProps } from "./password-field";
 import { PhoneField, type PhoneFieldProps } from "./phone-field";
@@ -33,7 +33,7 @@ export type InputTelProps = PhoneFieldProps & {
   type: "tel";
 };
 
-export type InputProps = (InputTextProps | InputPasswordProps | InputSearchProps | InputNumberProps | InputTelProps) & WithRadius;
+export type InputProps = (InputTextProps | InputPasswordProps | InputSearchProps | InputNumberProps | InputTelProps) & WithRadius & WithFieldVariant;
 
 /**
  * The one text-entry field, with a label, description and error: `type` picks what it holds (text, email, url,
@@ -41,8 +41,8 @@ export type InputProps = (InputTextProps | InputPasswordProps | InputSearchProps
  * use TextArea; for a one-time code, OtpField.
  */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(allProps, ref) {
-  const [radius, props] = splitRadius(allProps) as [InputProps["radius"], Omit<InputProps, "radius">];
-  return <ComponentDefaultsProvider value={{ radius }}>{field(props as InputProps, ref)}</ComponentDefaultsProvider>;
+  const [look, props] = splitFieldLook(allProps);
+  return <ComponentDefaultsProvider value={look}>{field(props as InputProps, ref)}</ComponentDefaultsProvider>;
 });
 
 function field(props: InputProps, ref: React.ForwardedRef<HTMLInputElement>) {

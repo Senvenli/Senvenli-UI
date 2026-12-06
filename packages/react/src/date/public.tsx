@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ComponentDefaultsProvider, splitRadius, type WithRadius } from "../defaults";
+import { ComponentDefaultsProvider, splitFieldLook, type ComponentDefaults, type WithFieldVariant, type WithRadius } from "../defaults";
 
 import { Calendar as SingleCalendar, RangeCalendar, type CalendarProps as SingleCalendarProps, type RangeCalendarProps } from "./calendar";
 import { DatePicker as SingleDatePicker, DateRangePicker, type DatePickerProps as SingleDatePickerProps, type DateRangePickerProps } from "./pickers";
@@ -35,11 +35,11 @@ export type DatePickerRangeProps = DateRangePickerProps & {
   /** `range`: a start and an end in one control, over one calendar (two months on wide screens). */
   selectionMode: "range";
 };
-export type DatePickerProps = (DatePickerSingleProps | DatePickerRangeProps) & WithRadius;
+export type DatePickerProps = (DatePickerSingleProps | DatePickerRangeProps) & WithRadius & WithFieldVariant;
 
 /** A typed date with a calendar popover; `selectionMode="range"` for a period (start and end in one control). */
 export function DatePicker(allProps: DatePickerProps) {
-  const [radius, props] = splitRadius(allProps) as [DatePickerProps["radius"], DatePickerSingleProps | DatePickerRangeProps];
+  const [look, props] = splitFieldLook(allProps) as [ComponentDefaults, DatePickerSingleProps | DatePickerRangeProps];
   let picker: React.ReactNode;
   if (props.selectionMode === "range") {
     const { selectionMode: _mode, ...rest } = props;
@@ -48,6 +48,6 @@ export function DatePicker(allProps: DatePickerProps) {
     const { selectionMode: _mode, ...rest } = props;
     picker = <SingleDatePicker {...rest} />;
   }
-  return <ComponentDefaultsProvider value={{ radius }}>{picker}</ComponentDefaultsProvider>;
+  return <ComponentDefaultsProvider value={look}>{picker}</ComponentDefaultsProvider>;
 }
 

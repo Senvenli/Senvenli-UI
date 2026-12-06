@@ -9,6 +9,7 @@ export default [
   { id: "spanish", title: "In Spanish", description: "The locale names the months and days and orders the date; the label is yours." },
   { id: "arabic", title: "In Arabic, right to left", description: "`dir=\"rtl\"` mirrors the field and the calendar; digits follow the locale." },
   { id: "sizes", title: "Sizes", description: "`size`: small (32px), medium (36px) or large (44px), the scale of the other fields and Button; the provider can set it for every field." },
+  { id: "filled", title: "Filled", description: "`variant=\"filled\"`, like the other fields; the provider can set it for every field." },
   { id: "radius", title: "Radius", description: "`radius`: none, small, medium (the design), large or full, for the frame and its parts; the provider can set it for every component." },
   { id: "range-report-period", title: "A range: A period", description: "Start and end in one control over one calendar." },
   { id: "range-presets", title: "A range: Quick ranges", description: "`presets` beside the calendar (chips on phones): picking one sets the dates and reports its id for the URL; dates changed by hand report `null`." },
