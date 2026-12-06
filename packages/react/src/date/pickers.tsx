@@ -34,7 +34,7 @@ import { MonthGrid, monthRange } from "./month-grid";
 import { Segments } from "./segments";
 
 // Scrolls rather than clips when the viewport is short (times under the calendar).
-const PICKER_POPOVER = cn(POPOVER, "min-w-0 gap-ds-100 overflow-auto p-ds-200");
+export const PICKER_POPOVER = cn(POPOVER, "min-w-0 gap-ds-100 overflow-auto p-ds-200");
 
 /** The calendar button at the end of the field (24px, like the other inline actions). */
 function CalendarButton() {
@@ -110,7 +110,7 @@ const MONTH_ONLY = fixedSegments("month");
 /** React Aria's bound format for a calendar date (numeric day, month, year), and a month's ("March 2026"). */
 const DAY_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" };
 const DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = { ...{ year: "numeric", month: "numeric", day: "numeric" }, hour: "numeric", minute: "2-digit", timeZone: "UTC" };
-const MONTH_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", timeZone: "UTC" };
+export const MONTH_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", timeZone: "UTC" };
 
 /**
  * The bounds and unavailable-day messages React Aria shows on its own, in the provider locale.
@@ -121,7 +121,7 @@ const MONTH_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "long
  * Only locales the app registered strings for: in any other locale this returns nothing, so React
  * Aria's own text stays, as it was before.
  */
-function boundsErrors(
+export function boundsErrors(
   value: DateValue | null,
   bounds: { minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean },
   locale: string,
@@ -140,14 +140,14 @@ function boundsErrors(
 }
 
 /** A validate result that is an error (React Aria's reading: a non-empty string or list). */
-const isError = (result: string | string[] | true | null | undefined): result is string | string[] =>
+export const isError = (result: string | string[] | true | null | undefined): result is string | string[] =>
   Array.isArray(result) ? result.length > 0 : typeof result === "string" && result !== "";
 
 /**
  * Today and Clear under the calendar; the picker's own button context must not reach them. A month picker
  * says "This month" and picks this month's first day, and cannot pick it when it is outside the bounds.
  */
-function PickerActions({ timeZone, month }: { timeZone?: string; month?: { minValue?: CalendarDate; maxValue?: CalendarDate } }) {
+export function PickerActions({ timeZone, month }: { timeZone?: string; month?: { minValue?: CalendarDate; maxValue?: CalendarDate } }) {
   const state = React.useContext(DatePickerStateContext);
   const { locale } = useLocale();
   if (!state) return null;

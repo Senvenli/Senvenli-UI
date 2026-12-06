@@ -1,0 +1,76 @@
+{
+  "$schema": "../../manifest/component.schema.json",
+  "kind": "component",
+  "family": "date",
+  "status": "alpha",
+  "import": "@senvenli/react/date",
+  "name": "month-picker",
+  "title": "Month picker",
+  "exports": [
+    "MonthPicker"
+  ],
+  "description": "A month shown by its name on a button that opens a grid of the twelve months, with This month and Clear.",
+  "keywords": [
+    "month picker",
+    "month",
+    "report month",
+    "period",
+    "statement month",
+    "month filter",
+    "previous next month"
+  ],
+  "usage": {
+    "when": [
+      "Picking a report or statement month, where the month reads as a word.",
+      "A month filter stepped with previous and next buttons."
+    ],
+    "instead": [
+      {
+        "use": "date-picker",
+        "when": "People type the month (a card's expiry): DatePicker granularity=\"month\"."
+      },
+      {
+        "use": "date-field",
+        "when": "A typed month with no popover: DateField granularity=\"month\"."
+      }
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Enter or Space",
+        "does": "Opens the months."
+      },
+      {
+        "keys": "Arrow keys, Page up / Page down",
+        "does": "Move by a month or a row; by a year."
+      }
+    ],
+    "builtIn": [
+      "The button is named by the label and the month (\"Report month, November 2026\").",
+      "Months outside minValue and maxValue cannot be picked.",
+      "Required fields show \"Fill in this field.\"."
+    ],
+    "youProvide": [
+      "A visible label.",
+      "Names for your own previous and next buttons."
+    ]
+  },
+  "related": [
+    "date-picker",
+    "date-field"
+  ],
+  "genui": {
+    "expose": true,
+    "description": "A month picked from a grid of months. Emits change.",
+    "props": [
+      "label",
+      "description",
+      "isRequired"
+    ],
+    "children": "none",
+    "events": [
+      "change"
+    ]
+  }
+}
