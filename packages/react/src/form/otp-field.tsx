@@ -159,7 +159,7 @@ const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function 
                     "text-metric-medium tabular-nums text-ds-text",
                     isInvalid ? "border-ds-border-danger" : "border-(--field-border)",
                     radiusClass(radius),
-                    focused && index === active && "border-ds-border-focused outline-1 outline-solid -outline-offset-2 outline-ds-border-focused",
+                    focused && index === active && "border-ds-border-focused",
                     isDisabled && "border-transparent bg-ds-background-disabled text-ds-text-disabled",
                   )}
                 >

@@ -76,8 +76,8 @@ export const TAG_REMOVE =
 
 /**
  * The frame around tags and trigger, drawn like a TextField: hover fill,
- * the 2px focused edge while the trigger has keyboard focus or the menu is
- * open, and the danger edge, which stays red while focused or open (compound
+ * the focused border colour while the trigger has keyboard focus or the menu is
+ * open, and the 2px danger edge, which stays red while focused or open (compound
  * variants sort after the single ones). The vertical padding centres a 24px
  * tag row in the 36px control (1px borders).
  */
@@ -85,10 +85,8 @@ export const MULTI_FIELD =
   "flex min-h-ds-control w-full flex-wrap items-center gap-ds-050 rounded-ds-medium border border-(--field-border) bg-(--field-bg) py-[5px] ps-ds-100 pe-ds-075 " +
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard hover:bg-(--field-bg-hovered) " +
-  "has-[[data-slot=multi-select-trigger][data-focus-visible]]:border-ds-border-focused has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-1 " +
-  "has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-solid has-[[data-slot=multi-select-trigger][data-focus-visible]]:-outline-offset-2 " +
-  "has-[[data-slot=multi-select-trigger][data-focus-visible]]:outline-ds-border-focused " +
-  "group-data-[open]:border-ds-border-focused group-data-[open]:outline-1 group-data-[open]:outline-solid group-data-[open]:-outline-offset-2 group-data-[open]:outline-ds-border-focused " +
+  "has-[[data-slot=multi-select-trigger][data-focus-visible]]:border-ds-border-focused " +
+  "group-data-[open]:border-ds-border-focused " +
   "group-data-[invalid]:border-ds-border-danger group-data-[invalid]:outline-1 group-data-[invalid]:outline-solid group-data-[invalid]:-outline-offset-2 group-data-[invalid]:outline-ds-border-danger " +
   "group-data-[invalid]:group-data-[open]:border-ds-border-danger group-data-[invalid]:group-data-[open]:outline-ds-border-danger " +
   "group-data-[invalid]:has-[[data-slot=multi-select-trigger][data-focus-visible]]:border-ds-border-danger " +

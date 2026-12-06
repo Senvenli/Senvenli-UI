@@ -58,7 +58,7 @@ describe("Button variant=\"field\"", () => {
     expect(classes(frame)).toEqual(expect.arrayContaining(["data-[variant=filled]:[--field-border:var(--ds-border)]", "data-[variant=filled]:[--field-bg:var(--ds-background-neutral)]"]));
   });
 
-  it("icon subtle at rest and full on hover; focus is a border colour with a 1px line inside it (a field's 2px band), not the 2px inset ring; disabled keeps the border", () => {
+  it("icon subtle at rest and full on hover; focus is the border colour only, no ring and no inner line; disabled keeps the border", () => {
     withDefaults(<Button variant="field" iconOnly iconBefore="chevron-left" aria-label="Previous month" isDisabled />);
     const list = classes(screen.getByRole("button", { name: "Previous month" }));
     expect(list).toEqual(
@@ -66,11 +66,10 @@ describe("Button variant=\"field\"", () => {
         "text-ds-text-subtle",
         "data-[hovered]:text-ds-text",
         "data-[focus-visible]:border-ds-border-focused",
-        "data-[focus-visible]:inset-ring-1",
-        "data-[focus-visible]:inset-ring-ds-border-focused",
       ]),
     );
-    expect(list).not.toContain("data-[focus-visible]:inset-ring-2");
+    expect(list).toContain("data-[focus-visible]:inset-ring-0");
+    expect(list.some((name) => /^data-\[focus-visible\]:inset-ring-(?!0$)/.test(name))).toBe(false);
     expect(list.some((name) => name.startsWith("data-[disabled]:border"))).toBe(false);
   });
 

@@ -20,7 +20,7 @@ These rules are built into the components. They are worth following in your own 
 
 ## Focus
 
-- **No focus rings.** Keyboard focus turns the control's own border the focus color, 2px, inside its edge. Nothing grows or shifts.
+- **No focus rings.** A focused field (input, select, picker, and a field-look button) only turns its own 1px border the focus color, with no extra line. Other controls mark keyboard focus with a 2px edge in the focus color inside their edge. Nothing grows or shifts.
 
 ## Type
 
