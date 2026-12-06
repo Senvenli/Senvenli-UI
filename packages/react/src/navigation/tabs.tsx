@@ -24,6 +24,8 @@ export type TabItem = {
   /** A count after the label (a Badge), e.g. open damage records. */
   count?: number;
   isDisabled?: boolean;
+  /** The tab's accessible name when the label is not enough ("Revenue, locked"); see Tab `aria-label`. */
+  "aria-label"?: string;
   panel: React.ReactNode;
 };
 
@@ -51,13 +53,23 @@ export type TabsProps = {
    * tab and its sliding fill or frame. `underline` has no box to shape. The provider's default otherwise.
    */
   radius?: ComponentRadius;
+  /**
+   * Where the tabs sit in a horizontal row: `start` (default) or `center` (as MUI `centered`, Mantine `justify`). The
+   * row and its rule stay full width; only the tabs move. A row with more tabs than fit starts at the start edge and
+   * scrolls, so nothing is cut off. Vertical tabs ignore it. On `TabList` when composing.
+   */
+  justify?: TabsJustify;
 };
+
+export type TabsJustify = "start" | "center";
 
 export type TabsVariant = "underline" | "pills" | "outline";
 
 export type TabListProps = {
   /** `Tab` elements. */
   children: React.ReactNode;
+  /** `start` (default) or `center`: where the tabs sit in a horizontal row; see Tabs `justify`. */
+  justify?: TabsJustify;
   /** Names the tab list when no heading above it does. */
   "aria-label"?: string;
   "aria-labelledby"?: string;
@@ -71,6 +83,11 @@ export type TabProps = {
   /** A count after the label (a Badge); hidden at 0. */
   count?: number;
   isDisabled?: boolean;
+  /**
+   * The tab's accessible name when its visible label is not enough, e.g. "Revenue, locked" on a tab the user cannot
+   * open yet. Left out, the label (and count) name it.
+   */
+  "aria-label"?: string;
 };
 
 export type TabPanelProps = {
@@ -111,7 +128,7 @@ const TAB_BOXED: Record<ComponentSize, string> = { small: "px-ds-100", medium: "
 type TabsOrientation = "horizontal" | "vertical";
 
 /** What a TabList and its Tabs draw, from Tabs, so composed tabs look the same as `items`. */
-const TabsLook = React.createContext<{ variant: TabsVariant; orientation: TabsOrientation; size: ComponentSize; radius?: ComponentRadius }>({
+const TabsLook = React.createContext<{ variant: TabsVariant; orientation: TabsOrientation; size: ComponentSize; radius?: ComponentRadius; justify?: TabsJustify }>({
   variant: "underline",
   orientation: "horizontal",
   size: "medium",
@@ -135,6 +152,12 @@ const ROW_FADE =
   "[mask-image:linear-gradient(to_right,transparent,#000_var(--tabs-fade-start,0px),#000_calc(100%-var(--tabs-fade-end,0px)),transparent)] " +
   "rtl:[mask-image:linear-gradient(to_left,transparent,#000_var(--tabs-fade-start,0px),#000_calc(100%-var(--tabs-fade-end,0px)),transparent)]";
 
+/**
+ * Centres the tabs with auto margins on the first and last, not `justify-content: center`: when the tabs overflow the
+ * margins fall to 0 and the row starts at its start edge and scrolls, where centring would cut off the first tabs.
+ */
+const CENTER_TABS = "[&>:first-child]:ms-auto [&>:last-child]:me-auto";
+
 /** Which edges of a scrolling row have more past them, in reading order (RTL's scrollLeft runs negative). */
 function overflowEdges(row: HTMLElement) {
   const scrolled = Math.abs(row.scrollLeft);
@@ -147,11 +170,12 @@ function overflowEdges(row: HTMLElement) {
  * and whenever the selection changes. It scrolls the row alone, never the page (scrollIntoView would scroll every
  * ancestor, the window included).
  */
-export function TabList({ children, "aria-label": label, "aria-labelledby": labelledBy }: TabListProps) {
+export function TabList({ children, "aria-label": label, "aria-labelledby": labelledBy, justify: ownJustify }: TabListProps) {
   const list = React.useRef<HTMLDivElement>(null);
   const selected = React.useContext(TabListStateContext)?.selectedKey;
   const look = React.useContext(TabsLook);
   const horizontal = look.orientation === "horizontal";
+  const centered = horizontal && (ownJustify ?? look.justify) === "center";
   const [edges, setEdges] = React.useState({ start: false, end: false });
   const measure = React.useCallback(() => {
     const row = list.current;
@@ -231,7 +255,8 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
       data-overflow-start={horizontal && edges.start ? "" : undefined}
       data-overflow-end={horizontal && edges.end ? "" : undefined}
       style={fade ? ({ "--tabs-fade-start": edges.start ? `${FADE_PX}px` : "0px", "--tabs-fade-end": edges.end ? `${FADE_PX}px` : "0px" } as React.CSSProperties) : undefined}
-      className={cn(TAB_LIST[look.variant][look.orientation], "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade && ROW_FADE)}
+      data-justify={centered ? "center" : undefined}
+      className={cn(TAB_LIST[look.variant][look.orientation], "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade && ROW_FADE, centered && CENTER_TABS)}
     >
       {children}
     </AriaTabList>
@@ -239,13 +264,14 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
 }
 
 /** One tab: its label, an optional count, and the sliding underline when selected. */
-export function Tab({ id, children, count, isDisabled }: TabProps) {
+export function Tab({ id, children, count, isDisabled, "aria-label": ariaLabel }: TabProps) {
   const look = React.useContext(TabsLook);
   const boxed = look.variant !== "underline" && cn("rounded-ds-control-medium", TAB_BOXED[look.size], radiusClass(look.radius));
   return (
     <AriaTab
       id={id}
       isDisabled={isDisabled}
+      aria-label={ariaLabel}
       data-slot="tab"
       className={cn(TAB, TAB_SIZE[look.size], boxed, look.orientation === "vertical" && "w-full justify-start")}
     >
@@ -280,12 +306,12 @@ export function TabPanel({ id, children }: TabPanelProps) {
  * `Tab` and `TabPanel` as children; both render the same parts.
  */
 function TabsBody({
-  items, children, selectedKey, defaultSelectedKey, onSelectionChange, "aria-label": label, variant = "underline", orientation = "horizontal", size: ownSize, radius: ownRadius,
+  items, children, selectedKey, defaultSelectedKey, onSelectionChange, "aria-label": label, variant = "underline", orientation = "horizontal", size: ownSize, radius: ownRadius, justify,
 }: TabsProps) {
   const defaults = useComponentDefaults();
   const size = ownSize ?? defaults.size ?? "medium";
   const radius = ownRadius ?? defaults.radius;
-  const look = React.useMemo(() => ({ variant, orientation, size, radius }), [variant, orientation, size, radius]);
+  const look = React.useMemo(() => ({ variant, orientation, size, radius, justify }), [variant, orientation, size, radius, justify]);
   return (
     <TabsLook.Provider value={look}>
       <AriaTabs
@@ -301,7 +327,7 @@ function TabsBody({
           <>
             <TabList aria-label={label}>
               {items.map((item) => (
-                <Tab key={item.id} id={item.id} count={item.count} isDisabled={item.isDisabled}>
+                <Tab key={item.id} id={item.id} count={item.count} isDisabled={item.isDisabled} aria-label={item["aria-label"]}>
                   {item.label}
                 </Tab>
               ))}

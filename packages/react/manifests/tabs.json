@@ -85,6 +85,9 @@
               "isDisabled": {
                 "type": "boolean"
               },
+              "aria-label": {
+                "type": "string"
+              },
               "panel": {
                 "type": "string"
               }
@@ -131,6 +134,9 @@
               },
               "isDisabled": {
                 "type": "boolean"
+              },
+              "aria-label": {
+                "type": "string"
               },
               "panel": {
                 "type": "string"
@@ -247,6 +253,20 @@
         }
       },
       {
+        "name": "justify",
+        "type": "TabsJustify",
+        "required": false,
+        "origin": "own",
+        "description": "Where the tabs sit in a horizontal row: `start` (default) or `center` (as MUI `centered`, Mantine `justify`). The\nrow and its rule stay full width; only the tabs move. A row with more tabs than fit starts at the start edge and\nscrolls, so nothing is cut off. Vertical tabs ignore it. On `TabList` when composing.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center"
+          ]
+        }
+      },
+      {
         "name": "motion",
         "type": "ComponentMotion",
         "required": false,
@@ -269,6 +289,20 @@
         "required": true,
         "origin": "own",
         "description": "`Tab` elements."
+      },
+      {
+        "name": "justify",
+        "type": "TabsJustify",
+        "required": false,
+        "origin": "own",
+        "description": "`start` (default) or `center`: where the tabs sit in a horizontal row; see Tabs `justify`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center"
+          ]
+        }
       },
       {
         "name": "aria-label",
@@ -325,6 +359,16 @@
         "origin": "own",
         "schema": {
           "type": "boolean"
+        }
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The tab's accessible name when its visible label is not enough, e.g. \"Revenue, locked\" on a tab the user cannot\nopen yet. Left out, the label (and count) name it.",
+        "schema": {
+          "type": "string"
         }
       }
     ],
