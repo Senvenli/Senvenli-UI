@@ -61,6 +61,7 @@
   "include": [
     "src",
     "tests",
+    "lab",
     ".react-router/types/**/*",
     "*.ts"
   ]

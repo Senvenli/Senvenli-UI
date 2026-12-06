@@ -1,0 +1,38 @@
+name: Visual lab
+# Every docs example, light and dark, against site/lab/baselines. Advisory for now: a difference is reported and
+# the diff images are uploaded, but the job does not block a merge. Baselines: sh scripts/visual-lab.sh --update.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the lab page
+        run: pnpm --filter site exec vite build -c lab/vite.config.ts --logLevel warn
+      - name: Compare in the pinned Playwright image
+        run: |
+          VERSION=$(node -p 'require("./node_modules/@playwright/test/package.json").version')
+          docker run --rm --platform linux/amd64 --ipc=host -v "$PWD":/work -w /work/site/lab -e CI=1 \
+            "mcr.microsoft.com/playwright:v$VERSION-noble" \
+            node /work/node_modules/@playwright/test/cli.js test -c playwright.config.ts
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-lab-diff
+          path: |
+            site/lab/report/
+            site/lab/results/
+          retention-days: 14
