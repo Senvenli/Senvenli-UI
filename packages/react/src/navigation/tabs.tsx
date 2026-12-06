@@ -159,25 +159,17 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
     const next = overflowEdges(row);
     setEdges((now) => (now.start === next.start && now.end === next.end ? now : next));
   }, []);
-  React.useEffect(() => {
-    const row = list.current;
-    if (!row || !horizontal) return;
-    measure();
-    row.addEventListener("scroll", measure, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(row);
-    for (const tab of Array.from(row.children)) observer?.observe(tab);
-    return () => {
-      row.removeEventListener("scroll", measure);
-      observer?.disconnect();
-    };
-  }, [horizontal, measure, children]);
-  React.useEffect(() => {
+  // Scrolls the row alone so the selected tab is in view: rect deltas work the same in RTL. In a row that overflows
+  // (so it can fade), a tab that is not the row's first or last keeps the fade's width clear of it.
+  // The selected tab element last brought into view. React Aria builds the tabs in a second pass and hydration can
+  // re-create them, so on mount the selected key can come before its tab is in the DOM, and a tab scrolled to can be
+  // replaced (the row then clamps back to 0): a new selected element in the row is brought into view again.
+  const revealed = React.useRef<HTMLElement | null>(null);
+  const reveal = React.useCallback(() => {
     const row = list.current;
     const tab = row?.querySelector<HTMLElement>("[data-selected]");
     if (!row || !tab) return;
-    // Rect deltas work the same in RTL. In a row that overflows (so it can fade), a tab that is not the row's first or
-    // last keeps the fade's width clear of it.
+    revealed.current = tab;
     const outer = row.getBoundingClientRect();
     const inner = tab.getBoundingClientRect();
     const fades = horizontal && row.scrollWidth > row.clientWidth;
@@ -187,7 +179,48 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
     if (inner.left - roomLeft < outer.left) row.scrollLeft -= outer.left - inner.left + roomLeft;
     else if (inner.right + roomRight > outer.right) row.scrollLeft += inner.right - outer.right + roomRight;
     measure();
-  }, [selected, measure, horizontal]);
+  }, [horizontal, measure]);
+  React.useEffect(() => {
+    const row = list.current;
+    if (!row || !horizontal) return;
+    measure();
+    row.addEventListener("scroll", measure, { passive: true });
+    // The row's own width changing (its first real layout, a rotated phone, a resized panel) brings the selected tab
+    // back into view; a tab growing (a count appearing) only re-measures the edges.
+    let width = row.clientWidth;
+    let frame = 0;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (row.clientWidth !== width) {
+              width = row.clientWidth;
+              // After the frame's commits settle: a row whose tabs are re-created in the same frame would clamp an
+              // earlier scroll back to 0.
+              cancelAnimationFrame(frame);
+              frame = requestAnimationFrame(reveal);
+            } else measure();
+          });
+    observer?.observe(row);
+    for (const tab of Array.from(row.children)) observer?.observe(tab);
+    const replaced =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            const tab = row.querySelector<HTMLElement>("[data-selected]");
+            if (!tab || tab === revealed.current) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(reveal);
+          });
+    replaced?.observe(row, { childList: true });
+    return () => {
+      row.removeEventListener("scroll", measure);
+      observer?.disconnect();
+      replaced?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [horizontal, measure, reveal, children]);
+  React.useEffect(reveal, [selected, reveal]);
   const fade = horizontal && (edges.start || edges.end);
   return (
     <AriaTabList
