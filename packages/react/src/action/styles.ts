@@ -46,12 +46,12 @@ export const BUTTON_VARIANT: Record<ButtonVariant | "danger" | "subtleDanger" | 
     "data-[focus-visible]:inset-ring-ds-border-focused bg-transparent text-ds-link underline-offset-3 data-[hovered]:underline data-[pressed]:text-ds-link-pressed " +
     "data-[disabled]:text-ds-text-disabled data-[disabled]:no-underline",
   // Looks like the field beside it (its border, fill and hovered fill come from FIELD_LOOK_VARS for the field variant
-  // in effect): the icon or label subtle at rest and full on hover; focus turns the border the focus colour with a 1px
-  // line just inside it, the same 2px band a field draws with its border and inner outline; disabled keeps the border.
+  // in effect): the icon or label subtle at rest and full on hover; focus only turns the border the focus colour, as a
+  // field does (inset-ring-0 cancels the base 2px ring, no inner line); disabled keeps the border.
   field:
     "border border-(--field-border) bg-(--field-bg) text-ds-text-subtle data-[hovered]:bg-(--field-bg-hovered) data-[hovered]:text-ds-text " +
     "data-[pressed]:bg-(--field-bg-hovered) data-[pressed]:text-ds-text " +
-    "data-[focus-visible]:inset-ring-1 data-[focus-visible]:inset-ring-ds-border-focused data-[focus-visible]:border-ds-border-focused " +
+    "data-[focus-visible]:inset-ring-0 data-[focus-visible]:border-ds-border-focused " +
     "data-[disabled]:bg-ds-background-disabled data-[disabled]:text-ds-text-disabled",
   subtleDanger:
     "data-[focus-visible]:inset-ring-ds-border-focused bg-transparent text-ds-text-danger data-[hovered]:bg-ds-background-danger data-[pressed]:bg-ds-background-danger " +

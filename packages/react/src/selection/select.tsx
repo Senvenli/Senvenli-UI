@@ -21,16 +21,16 @@ import { ITEM_ICON, SelectPopover, type SelectItem } from "./listbox";
 /**
  * The trigger looks like a TextField frame. It is a button, so the field
  * states come from the button and the Select root: keyboard focus or an
- * open menu draw the 2px focused edge (border + 1px inner line), invalid the
- * same in `ds-border-danger`.
+ * open menu turn the border the focus colour (no ring, no inner line); invalid
+ * draws a 2px edge (border + 1px inner line) in `ds-border-danger`.
  */
 export const SELECT_TRIGGER =
   "relative flex w-full cursor-pointer items-center gap-ds-075 rounded-ds-control-medium border border-(--field-border) bg-(--field-bg) text-start text-body text-ds-text outline-hidden " +
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
   "data-[hovered]:bg-(--field-bg-hovered) " +
-  "data-[focus-visible]:border-ds-border-focused data-[focus-visible]:outline-1 data-[focus-visible]:outline-solid data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-ds-border-focused " +
-  "group-data-[open]:border-ds-border-focused group-data-[open]:outline-1 group-data-[open]:outline-solid group-data-[open]:-outline-offset-2 group-data-[open]:outline-ds-border-focused " +
+  "data-[focus-visible]:border-ds-border-focused " +
+  "group-data-[open]:border-ds-border-focused " +
   "group-data-[invalid]:border-ds-border-danger group-data-[invalid]:outline-1 group-data-[invalid]:outline-solid group-data-[invalid]:-outline-offset-2 group-data-[invalid]:outline-ds-border-danger " +
   // Invalid stays red while focused or open, as in TextField (compound variants sort after the single ones).
   "group-data-[invalid]:data-[focus-visible]:border-ds-border-danger group-data-[invalid]:data-[focus-visible]:outline-ds-border-danger " +

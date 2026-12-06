@@ -2,12 +2,12 @@
  * Field recipes. The frame is a React Aria `Group`, so it gets
  * `data-hovered`, `data-focus-within`, `data-invalid` and `data-disabled`.
  *
- * Focus (a design rule): no ring. The field's own 1px
- * `ds-border-bold` turns `ds-border-focused` and a 1px inner line joins it,
- * 2px in all. The inner line is an outline pulled inside the border
- * (`-outline-offset-2`), never outside: outlines paint above the addons'
- * fill, so the 2px edge stays whole next to them; invalid uses the same 2px in `ds-border-danger` and stays red
- * while the field is focused, so the error never disappears under the caret.
+ * Focus (a design rule): no ring and no extra line. Only the field's own 1px
+ * border changes colour to `ds-border-focused`; size and weight never change.
+ * Invalid is a 2px edge in `ds-border-danger` (the border plus a 1px outline
+ * pulled inside it with `-outline-offset-2`, which paints above the addons'
+ * fill) and stays red while the field is focused, so the error never
+ * disappears under the caret.
  */
 /**
  * How a field is drawn: `outlined` (default) a bold border on the input surface; `filled` a neutral fill with a
@@ -42,7 +42,7 @@ export const FIELD_FRAME =
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
   "data-[hovered]:bg-(--field-bg-hovered) " +
-  "data-[focus-within]:border-ds-border-focused data-[focus-within]:outline-1 data-[focus-within]:outline-solid data-[focus-within]:-outline-offset-2 data-[focus-within]:outline-ds-border-focused " +
+  "data-[focus-within]:border-ds-border-focused " +
   "data-[invalid]:border-ds-border-danger data-[invalid]:outline-1 data-[invalid]:outline-solid data-[invalid]:-outline-offset-2 data-[invalid]:outline-ds-border-danger " +
   "data-[invalid]:data-[focus-within]:border-ds-border-danger data-[invalid]:data-[focus-within]:outline-ds-border-danger " +
   "data-[disabled]:border-transparent data-[disabled]:bg-ds-background-disabled data-[disabled]:text-ds-text-disabled";

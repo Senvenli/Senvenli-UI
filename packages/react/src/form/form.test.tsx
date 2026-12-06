@@ -45,9 +45,9 @@ describe("form recipes", () => {
     }
   });
 
-  it("mark focus with a 2px edge inside the field, never a ring outside it", () => {
+  it("mark focus with the border colour only, never a ring or an extra line", () => {
     expect(styles.FIELD_FRAME).toContain("data-[focus-within]:border-ds-border-focused");
-    expect(styles.FIELD_FRAME).toContain("data-[focus-within]:-outline-offset-2");
+    expect(styles.FIELD_FRAME).not.toContain("data-[focus-within]:outline-1");
     expect(styles.FIELD_FRAME).toContain("data-[invalid]:border-ds-border-danger");
     const all = recipes.join(" ");
     // Only inward (negative) outline offsets; no outward ring or offset.
