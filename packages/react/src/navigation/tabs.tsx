@@ -166,8 +166,8 @@ function overflowEdges(row: HTMLElement) {
 
 /**
  * The row of tabs. On a narrow screen it scrolls sideways (the scrollbar hidden, no snapping, never collapsed into a
- * select), fades at an edge with more tabs past it, and keeps the selected tab in view, clear of the fade, on mount
- * and whenever the selection changes. It scrolls the row alone, never the page (scrollIntoView would scroll every
+ * select), fades at an edge with more tabs past it, and keeps the selected tab in view, clear of the fade, on mount,
+ * whenever the selection changes and when web fonts finish loading. It scrolls the row alone, never the page (scrollIntoView would scroll every
  * ancestor, the window included).
  */
 export function TabList({ children, "aria-label": label, "aria-labelledby": labelledBy, justify: ownJustify }: TabListProps) {
@@ -237,7 +237,16 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
             frame = requestAnimationFrame(reveal);
           });
     replaced?.observe(row, { childList: true });
+    // A web font arriving after the first reveal widens the tabs while the row keeps its width: the selected tab can
+    // end up past the row's edge, so it is brought into view again once the fonts have loaded.
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    const refont = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(reveal);
+    };
+    fonts?.addEventListener?.("loadingdone", refont);
     return () => {
+      fonts?.removeEventListener?.("loadingdone", refont);
       row.removeEventListener("scroll", measure);
       observer?.disconnect();
       replaced?.disconnect();
