@@ -137,6 +137,9 @@
   --ds-chart-heat: oklch(0.4732 0 0);
   --ds-text-on-chart: oklch(0.9967 0.0013 106.42);
   --ds-text-on-chart-heat: oklch(0.9967 0.0013 106.42);
+  --ds-chart-1-subtle: oklch(0.6131 0.0007 106.42);
+  --ds-chart-neutral-bold: oklch(0.45 0 0);
+  --ds-chart-neutral-subtle: oklch(0.8124 0.0007 106.42);
 }
 
 [data-theme="dark"], .dark {
@@ -237,6 +240,9 @@
   --ds-chart-heat: oklch(0.7388 0 0);
   --ds-text-on-chart: oklch(0.128 0.0028 106.79);
   --ds-text-on-chart-heat: oklch(0.128 0.0028 106.79);
+  --ds-chart-1-subtle: oklch(0.5591 0.001 106.64);
+  --ds-chart-neutral-bold: oklch(0.75 0 0);
+  --ds-chart-neutral-subtle: oklch(0.3375 0.001 106.64);
 }
 
 @theme inline {
@@ -337,6 +343,9 @@
   --color-ds-chart-heat: var(--ds-chart-heat);
   --color-ds-text-on-chart: var(--ds-text-on-chart);
   --color-ds-text-on-chart-heat: var(--ds-text-on-chart-heat);
+  --color-ds-chart-1-subtle: var(--ds-chart-1-subtle);
+  --color-ds-chart-neutral-bold: var(--ds-chart-neutral-bold);
+  --color-ds-chart-neutral-subtle: var(--ds-chart-neutral-subtle);
   --spacing-ds-0: var(--ds-space-0);
   --spacing-ds-025: var(--ds-space-025);
   --spacing-ds-050: var(--ds-space-050);

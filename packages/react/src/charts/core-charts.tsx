@@ -26,6 +26,8 @@ import {
   ChartLegend,
   ChartTooltip,
   chartColor,
+  chartToken,
+  type ChartColor,
   chartSeries,
   useChartAnimation,
   useChartDirection,
@@ -61,6 +63,12 @@ export type ChartBaseProps<T extends Row> = ChartTableProps & {
   categories: readonly (keyof T & string)[];
   /** Series names by key ("web" → "Website"); the key by default. */
   labels?: Readonly<Partial<Record<string, string>>>;
+  /**
+   * A chart token per series key, for series whose color carries meaning ("new" in the brand color, "churned" in a
+   * dark neutral): `{ new: "chart-1", expansion: "chart-1-subtle", churned: "chart-neutral-bold" }`. A series left
+   * out keeps its color from the order. Token names only, never hex; the legend, the tooltip and the table follow.
+   */
+  colors?: Readonly<Partial<Record<keyof T & string, ChartColor>>>;
   /** Shared by axis, tooltip and table (Intl): "€ 48.920". */
   valueFormatter?: ChartValueFormatter;
   /** The index label on the category axis, in the tooltip and in the table ("August 2026" for "2026-08"). */
@@ -104,12 +112,18 @@ function useShell<T extends Row>(
   const animate = useChartAnimation();
   const direction = useChartDirection();
   const label = (key: string) => labels?.[key] ?? key;
+  const named = props.colors as Readonly<Partial<Record<string, ChartColor>>> | undefined;
+  const unknown = named ? Object.keys(named).filter((key) => !seriesKeys.includes(key)) : [];
+  useOnce(unknown.length > 0, `Chart: colors names ${unknown.map((key) => `"${key}"`).join(", ")}, not a series of this chart; check the key against categories.`);
+  // A named series takes its token; the others keep the order's colors, as if none were named.
   let colorIndex = 0;
   const styles = Object.fromEntries(
     seriesKeys.map((key) => {
       const isComparison = key === comparison;
-      const style = chartSeries(isComparison ? 0 : colorIndex, { kind: kinds[key], isComparison });
+      const ordered = chartSeries(isComparison ? 0 : colorIndex, { kind: kinds[key], isComparison });
       if (!isComparison) colorIndex += 1;
+      const own = named?.[key];
+      const style = own ? { ...ordered, color: chartToken(own) } : ordered;
       return [key, dashes?.[key] ? { ...style, strokeDasharray: dashes[key] } : style];
     }),
   );
@@ -414,7 +428,7 @@ export function AreaChart<T extends Row>(props: AreaChartProps<T>) {
             />
           ))}
         {comparison && !shell.series.isHidden(comparison) && (
-          <Line dataKey={comparison as string} name={comparison} type="monotone" stroke={CHART_NEUTRAL} strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={ACTIVE_DOT} isAnimationActive={shell.animate} />
+          <Line dataKey={comparison as string} name={comparison} type="monotone" stroke={shell.styles[comparison]?.color ?? CHART_NEUTRAL} strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={ACTIVE_DOT} isAnimationActive={shell.animate} />
         )}
         {shell.tooltip}
       </RechartsComposedChart>
@@ -872,6 +886,8 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
             // A comparison (last year) sits beside the stack, never on it.
             stackId={stacked && key !== comparison ? "stack" : undefined}
             fill={shell.styles[key]!.color}
+            // Chosen tones can sit close (a light tint on its full color): a 1px surface edge keeps stacked parts apart.
+            {...(stacked && key !== comparison && props.colors ? { stroke: "var(--ds-surface-raised)", strokeWidth: 1 } : {})}
             radius={2}
             isAnimationActive={shell.animate}
           >
@@ -923,7 +939,8 @@ export function ComposedChart<T extends Row>(props: ComposedChartProps<T>) {
   // One sequence across both kinds, the line first (ds-chart-1) and the bar next (ds-chart-2), as the design
   // draws them; further lines are dashed, so no two series share a hue and a pattern.
   const order = Array.from({ length: Math.max(lines.length, bars.length) }, (_, position) => [lines[position]?.key, bars[position]?.key]).flat().filter(Boolean) as string[];
-  const color = (key: string) => chartColor(order.indexOf(key));
+  const named = props.colors as Readonly<Partial<Record<string, ChartColor>>> | undefined;
+  const color = (key: string) => (named?.[key] ? chartToken(named[key]!) : chartColor(order.indexOf(key)));
   const lineDash = (key: string) => (lines.findIndex((line) => line.key === key) >= 1 ? "6 4" : undefined);
   const format = (key: string) => (axisOf[key] === "right" ? valueFormatters.right : valueFormatters.left);
   const columns: TableColumn<T>[] = [

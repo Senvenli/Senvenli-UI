@@ -325,6 +325,13 @@
         "description": "Series names by key (\"web\" → \"Website\"); the key by default."
       },
       {
+        "name": "colors",
+        "type": "Readonly<Partial<Record<keyof T & string, ChartColor>>>",
+        "required": false,
+        "origin": "own",
+        "description": "A chart token per series key, for series whose color carries meaning (\"new\" in the brand color, \"churned\" in a\ndark neutral): `{ new: \"chart-1\", expansion: \"chart-1-subtle\", churned: \"chart-neutral-bold\" }`. A series left\nout keeps its color from the order. Token names only, never hex; the legend, the tooltip and the table follow."
+      },
+      {
         "name": "indexFormatter",
         "type": "(value: unknown) => string",
         "required": false,
