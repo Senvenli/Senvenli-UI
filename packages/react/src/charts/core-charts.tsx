@@ -660,33 +660,44 @@ export function BarEndLabel({ viewBox, parentViewBox, value, fill, fontSize, sty
 type EndLabel = { text: string; forward: boolean; at: number };
 
 /**
- * A stack as Recharts draws it (`stackOffset` "none"): its parts in series order, each from where the last one
- * ended, whatever their signs. A part counts as Recharts counts it (`Number(value)`: null is 0, `"1500000"` is
- * 1,500,000); one that is not a number (NaN) is skipped, the next one starting where it would have. `ends` are
- * the edges the parts reach (the value axis spans them); `last` the last part Recharts draws (one with a
- * non-zero length), which carries the stack's total.
+ * A stack as Recharts draws it with `stackOffset` "sign" (diverging): in series order, the positive parts stack up
+ * from zero and the negative parts down from zero, so a part never runs back over another. A part counts as
+ * Recharts counts it (`Number(value)`: null is 0, `"1500000"` is 1,500,000); one that is not a number (NaN) is
+ * skipped. `ends` are the edges the parts reach (the value axis spans them); `total` the parts' sum. `last` is the
+ * outermost part on the total's side (the positive side for a total of zero or more, unless it has no part), which
+ * carries the total at its end, `at`.
  */
 function walkStack(row: Row, parts: readonly string[]) {
-  let reached = 0;
+  let up = 0;
+  let down = 0;
+  let total = 0;
   const ends = [0];
-  let last: { key: string; value: number } | undefined;
+  let lastUp: { key: string; value: number } | undefined;
+  let lastDown: { key: string; value: number } | undefined;
   for (const key of parts) {
     const raw = row[key];
     const value = raw === undefined || raw === null ? 0 : Number(raw);
-    const end = reached + value;
-    if (!Number.isFinite(end)) continue;
-    ends.push(end);
-    if (value !== 0) last = { key, value };
-    reached = end;
+    if (!Number.isFinite(value)) continue;
+    total += value;
+    if (value < 0) {
+      down += value;
+      ends.push(down);
+      lastDown = { key, value };
+    } else {
+      up += value;
+      ends.push(up);
+      if (value > 0) lastUp = { key, value };
+    }
   }
-  return { total: reached, ends, last };
+  const last = total >= 0 ? lastUp ?? lastDown : lastDown ?? lastUp;
+  return { total, ends, last, at: last === lastUp ? up : down };
 }
 
 /** Every percent a 0–100% share axis can print: its ticks are shares rounded to whole percents. */
 const PERCENT_STEPS = Array.from({ length: 101 }, (_, step) => step / 100);
 
 export type BarChartProps<T extends Row> = ChartBaseProps<T> & {
-  /** `grouped` periods side by side, `stacked` parts of a whole, `percent` parts as shares. */
+  /** `grouped` periods side by side, `stacked` parts of a whole (negative parts stack down from zero, positive parts up), `percent` parts as shares. */
   type?: "grouped" | "stacked" | "percent";
   /** `horizontal` for long category names, ranked; `vertical` columns by default. */
   layout?: "vertical" | "horizontal";
@@ -752,7 +763,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
     if (stacked && key !== comparison) {
       const stack = stacks.get(row);
       if (!stack?.last || stack.last.key !== key) return undefined;
-      return { text: shell.valueFormatter(stack.total), forward: stack.last.value > 0, at: stack.total };
+      return { text: shell.valueFormatter(stack.total), forward: stack.last.value > 0, at: stack.at };
     }
     const value = chartNumber(row[key]);
     if (value === undefined || value === 0) return undefined;
@@ -809,7 +820,8 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
       <RechartsComposedChart
         data={data as Row[]}
         layout={horizontal ? "vertical" : "horizontal"}
-        stackOffset={percent ? "expand" : undefined}
+        // Stacks diverge: positive parts up from zero, negative parts down (an MRR movement: new above, churn below).
+        stackOffset={percent ? "expand" : stacked ? "sign" : undefined}
         barCategoryGap="20%"
         accessibilityLayer
         // Room for totals at the bar ends, and above the plot for a reference line's label.

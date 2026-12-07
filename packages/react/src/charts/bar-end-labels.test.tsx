@@ -364,13 +364,13 @@ describe("added scope", () => {
     expect(Number(ticks[0]!.getAttribute("x")) - 4 + 8).toBe(76);
   });
 
-  it("5: a mixed-sign stack spans what Recharts stacks (in series order), so its axis is no wider than its ticks", () => {
+  it("5: a mixed-sign stack spans what Recharts stacks (diverging by sign), so its axis fits its ticks", () => {
     inLocale(<BarChart title="Net" data={[{ month: "Jun", a: 1_000_000, b: -1_500_000 }]} index="month" categories={["a", "b"]} type="stacked" valueFormatter={euro} />);
     const ticks = [...document.querySelectorAll(".recharts-yAxis-tick-labels text")];
-    // Recharts stacks the parts in order, 0 → 1,000,000 → -500,000: its ticks run from -500,000. Summing the
-    // negatives by sign predicted an axis from -2,000,000 and 80px for "€ -2,000,000".
-    expect(ticks.map((tick) => tick.textContent)).toEqual(["€ -500,000", "€ 0", "€ 500,000", "€ 1,000,000"]);
-    expect(Number(ticks[0]!.getAttribute("x")) - 4 + 8).toBe(76);
+    // The stack diverges (stackOffset "sign"): 0 → 1,000,000 up, 0 → -1,500,000 down; its ticks run from -2,000,000.
+    expect(ticks.map((tick) => tick.textContent)).toEqual(["€ -2,000,000", "€ -1,000,000", "€ 0", "€ 1,000,000"]);
+    // Sized for its widest tick, "€ -2,000,000".
+    expect(Number(ticks[0]!.getAttribute("x")) - 4 + 8).toBe(81);
   });
 
   it("6: a sized value axis gives each tick its room (less the 8px inset); past the clamp its ticks are compact and it is sized for them", () => {
