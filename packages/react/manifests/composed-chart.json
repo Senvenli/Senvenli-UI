@@ -169,7 +169,7 @@
         "type": "(value: unknown) => string",
         "required": false,
         "origin": "own",
-        "description": "The index label in the tooltip and the table (\"August 2026\")."
+        "description": "The index label on the category axis, in the tooltip and in the table (\"August 2026\" for \"2026-08\")."
       },
       {
         "name": "indexLabel",

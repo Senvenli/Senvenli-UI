@@ -63,7 +63,7 @@ export type ChartBaseProps<T extends Row> = ChartTableProps & {
   labels?: Readonly<Partial<Record<string, string>>>;
   /** Shared by axis, tooltip and table (Intl): "€ 48.920". */
   valueFormatter?: ChartValueFormatter;
-  /** The index label in the tooltip and the table ("August 2026"). */
+  /** The index label on the category axis, in the tooltip and in the table ("August 2026" for "2026-08"). */
   indexFormatter?: (value: unknown) => string;
   /** The index column's header in the data table; "Period" for time charts, "Category" for BarChart. */
   indexLabel?: string;
@@ -322,8 +322,10 @@ const valueAxisOverhang = (format: ChartValueFormatter, width: number, ticks: re
 const CHART_TOP = 8;
 
 /** The time or category axis under the plot: Recharts' ticks, kept inside the chart ({@link CategoryTick}). */
-const xAxisProps = (index: string, shell: { direction: ReturnType<typeof useChartDirection> }) => ({
+const xAxisProps = (index: string, shell: { direction: ReturnType<typeof useChartDirection>; indexFormatter: (value: unknown) => string }) => ({
   dataKey: index,
+  // The periods or categories as the app writes them ("Mar 2026" for "2026-03"), as in the tooltip and the table.
+  tickFormatter: (value: unknown) => shell.indexFormatter(value),
   reversed: shell.direction.reversed,
   tickLine: false,
   axisLine: { stroke: "var(--ds-border-bold)" },
@@ -337,9 +339,9 @@ const xAxisProps = (index: string, shell: { direction: ReturnType<typeof useChar
  * estimated width (axis-width's textWidth, as drawn in tabular figures), so "Sep" no longer passes the chart's edge;
  * 4px as before where it is narrower. The start side is the value axis's, which holds the first tick's other half.
  */
-function edgeMargin<T extends Row>(data: readonly T[], index: string, isRtl: boolean, overhang = 0) {
+function edgeMargin<T extends Row>(data: readonly T[], index: string, isRtl: boolean, overhang = 0, indexFormatter: (value: unknown) => string = String) {
   const last = data.at(-1);
-  const end = Math.max(CHART_EDGE, Math.ceil(textWidth(last === undefined ? "" : String(last[index] ?? ""), "tabular") / 2));
+  const end = Math.max(CHART_EDGE, Math.ceil(textWidth(last === undefined ? "" : indexFormatter(last[index] ?? ""), "tabular") / 2));
   return { top: CHART_TOP + overhang, right: isRtl ? CHART_EDGE : end, bottom: 0, left: isRtl ? end : CHART_EDGE };
 }
 
@@ -388,7 +390,7 @@ export function AreaChart<T extends Row>(props: AreaChartProps<T>) {
           const position = state?.activeIndex == null ? NaN : Number(state.activeIndex);
           onValueChange?.(Number.isInteger(position) ? (data[position] ?? null) : null);
         }}
-        margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale))}
+        margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}
       >
         {GRID}
         <XAxis {...xAxisProps(index, shell)} />
@@ -475,7 +477,7 @@ export function LineChart<T extends Row>(props: LineChartProps<T>) {
   const ticks = valueAxisTicks(values, VALUE_TICKS, allowDecimals);
   return (
     <Shell props={props} shell={shell} showLegend legendPlacement="bottom">
-      <RechartsComposedChart data={data as Row[]} accessibilityLayer margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale))}>
+      <RechartsComposedChart data={data as Row[]} accessibilityLayer margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}>
         {GRID}
         <XAxis {...xAxisProps(index, shell)} />
         <YAxis {...yAxisProps(shell, axisWidth, true, ticks, allowDecimals)} />
@@ -837,6 +839,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
               tickLine={false}
               axisLine={false}
               width={CATEGORY_AXIS}
+              tickFormatter={(value: unknown) => shell.indexFormatter(value)}
               // Recharts' own tick (its Text, its wrapping), each name in its own reading direction (value-tick's NameTick).
               tick={<NameTick {...AXIS_TICK} fill="var(--ds-text-subtle)" />}
             />
@@ -939,7 +942,7 @@ export function ComposedChart<T extends Row>(props: ComposedChartProps<T>) {
         margin={
           usesRight || bars.some((bar) => !shell.series.isHidden(bar.key))
             ? { top: CHART_TOP + overhang, right: CHART_EDGE, bottom: 0, left: CHART_EDGE }
-            : edgeMargin(data, index, shell.direction.isRtl, overhang)
+            : edgeMargin(data, index, shell.direction.isRtl, overhang, shell.indexFormatter)
         }
       >
         {GRID}
