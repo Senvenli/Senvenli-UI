@@ -17,6 +17,7 @@ import { IconGlyph, type IconName } from "../display/icon";
 import { collapseSidebarLabel, expandSidebarLabel, mainNavigationLabel } from "../i18n";
 import { Menu, Tooltip, TooltipFor, type MenuEntry } from "../overlay/floating";
 import { Avatar } from "../display/avatar";
+import { Kbd } from "../display/kbd";
 import { NavPanel } from "./nav-panel";
 import { ROOT_ATTRIBUTE } from "./sidebar-script";
 
@@ -80,6 +81,11 @@ export type SidebarProps = {
    * collapsible. Left out (or empty), the Sidebar renders exactly as before.
    */
   sections?: readonly SidebarSectionData[];
+  /**
+   * A `SidebarSearch` under the brand: the row that opens the app's search (a ⌘K `Command`). It stays above the
+   * navigation and does not scroll with it. Or a `SidebarSearch` child.
+   */
+  search?: React.ReactNode;
   /** The id of the page's item: marked `aria-current="page"`; its group stays open. */
   currentKey?: string;
   /** The account at the bottom: name and role after `avatar` (or Avatar, name and role together). Or a `SidebarFooter` child. */
@@ -291,6 +297,7 @@ function SidebarBody({
   items,
   children,
   sections,
+  search: searchProp,
   currentKey,
   footer: footerProp,
   avatar: avatarProp,
@@ -313,6 +320,7 @@ function SidebarBody({
   const logo = logoProp ?? slots.logo;
   const footer = footerProp ?? slots.footer;
   const avatar = avatarProp ?? slots.avatar;
+  const search = searchProp ?? slots.search;
   const hasBrand = brand != null || logo != null;
   const hasFooter = footer != null || avatar != null;
   const name = label ?? mainNavigationLabel(locale);
@@ -411,6 +419,11 @@ function SidebarBody({
         ) : (
           hasBrand && <Brand brand={brand} logo={logo} href={brandHref} />
         )}
+        {search != null && (
+          <SearchContext.Provider value={{ collapsed }}>
+            <div data-slot="sidebar-search-row" className="flex shrink-0 flex-col">{search}</div>
+          </SearchContext.Provider>
+        )}
         {isFooterPinned ? (
           <div data-slot="sidebar-scroll" className={PINNED.scroll}>
             <Navigation items={items} nodes={nav} sections={labelled} shared={shared} />
@@ -448,6 +461,12 @@ function SidebarBody({
         slot="sidebar"
         header={hasBrand ? <Brand brand={brand} logo={logo} href={brandHref} /> : undefined}
       >
+        {/* An action button: the panel closes as it is pressed, so the search opens over the page. */}
+        {search != null && (
+          <SearchContext.Provider value={{ collapsed: false }}>
+            <div data-slot="sidebar-search-row" className="flex shrink-0 flex-col pb-ds-200">{search}</div>
+          </SearchContext.Provider>
+        )}
         {/* The dialog already carries the name; a second landmark name would be read twice. */}
         {isFooterPinned ? (
           // Pinned: the list scrolls inside the panel and the account stays at its bottom edge.
@@ -784,6 +803,78 @@ export function SidebarTrigger({ isCollapsed, onCollapsedChange, "aria-controls"
   );
 }
 
+/** Where a `SidebarSearch` sits: in the rail (collapsed or not) or in the phone panel (never collapsed). */
+const SearchContext = React.createContext<{ collapsed: boolean } | null>(null);
+
+export type SidebarSearchProps = {
+  /** The row's text and its name ("Search…"); collapsed, its tooltip. */
+  label: string;
+  /**
+   * The key that opens the search with the platform modifier ("K" for ⌘K on Apple platforms, Ctrl K elsewhere): shown
+   * as keycaps at the row's end and announced with `aria-keyshortcuts`. Left out, no keys are shown. The row only shows
+   * the keys; the search binds them (`Command shortcut`).
+   */
+  shortcut?: string;
+  /** Opens the app's search; in the phone panel the panel closes as well. */
+  onPress: () => void;
+};
+
+/**
+ * The search row under the brand (`search` on the Sidebar, or a child): a nav-row-sized button with a search icon,
+ * the label and the shortcut's keycaps, which opens the app's search (a ⌘K `Command`). Collapsed it is the icon
+ * alone with the label in a tooltip; in the phone panel it is a full-width row above the links. A trigger, not a
+ * text field: the typing happens in the search it opens.
+ */
+export function SidebarSearch({ label, shortcut, onPress }: SidebarSearchProps) {
+  const place = React.useContext(SearchContext);
+  if (!place) throw new Error("SidebarSearch must be the Sidebar's search (its `search` prop or a child).");
+  const apple = useApplePlatform(shortcut != null);
+  const keys = shortcut ? `${apple ? "Meta" : "Control"}+${shortcut.toUpperCase()}` : undefined;
+  // React Aria's Button drops aria-keyshortcuts, so it is set on the element.
+  const ref = React.useRef<HTMLButtonElement>(null);
+  React.useLayoutEffect(() => {
+    if (keys) ref.current?.setAttribute("aria-keyshortcuts", keys);
+    else ref.current?.removeAttribute("aria-keyshortcuts");
+  }, [keys]);
+  const row = (
+    <AriaButton
+      ref={ref}
+      data-slot="sidebar-search"
+      onPress={onPress}
+      className={cn("group/row cursor-pointer", ROW, "font-normal")}
+    >
+      <IconGlyph name="search" data-slot="sidebar-item-icon" className={ICON} />
+      <span data-slot="sidebar-search-label" className={cn("min-w-0 flex-1 truncate text-start", WHEN_COLLAPSED.label)}>
+        {label}
+      </span>
+      {shortcut && (
+        <span data-slot="sidebar-search-keys" aria-hidden className={cn("flex shrink-0 items-center gap-ds-025", WHEN_COLLAPSED.hidden)}>
+          <Kbd isModifier />
+          <Kbd>{shortcut.toUpperCase()}</Kbd>
+        </span>
+      )}
+    </AriaButton>
+  );
+  return place.collapsed ? (
+    <TooltipFor content={label} placement="end">
+      {row}
+    </TooltipFor>
+  ) : (
+    row
+  );
+}
+
+/** Apple or not, settled after mount (the server and the first client render say Control), as Kbd does. */
+function useApplePlatform(enabled: boolean) {
+  const [apple, setApple] = React.useState(false);
+  React.useEffect(() => {
+    if (!enabled || typeof navigator === "undefined") return;
+    const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? "";
+    setApple(/mac|iphone|ipad|ipod/i.test(platform));
+  }, [enabled]);
+  return apple;
+}
+
 /** The brand at the top, as a child instead of the `brand` prop. */
 export function SidebarHeader({ children }: SidebarHeaderProps) {
   return <>{children}</>;
@@ -876,12 +967,13 @@ function holdsKey(children: React.ReactNode, key: string | undefined): boolean {
   });
 }
 
-/** Pulls the `SidebarHeader` and `SidebarFooter` out of the children; the rest is the navigation. */
+/** Pulls the `SidebarHeader`, `SidebarSearch` and `SidebarFooter` out of the children; the rest is the navigation. */
 function splitSlots(children: React.ReactNode) {
   let header: React.ReactNode;
   let logo: React.ReactNode;
   let footer: React.ReactNode;
   let avatar: React.ReactNode;
+  let search: React.ReactNode;
   const nav: React.ReactNode[] = [];
   for (const child of React.Children.toArray(children)) {
     if (React.isValidElement<SidebarHeaderProps>(child) && child.type === SidebarHeader) {
@@ -890,9 +982,11 @@ function splitSlots(children: React.ReactNode) {
     } else if (React.isValidElement<SidebarFooterProps>(child) && child.type === SidebarFooter) {
       footer = child.props.children;
       avatar = child.props.avatar;
+    } else if (React.isValidElement(child) && child.type === SidebarSearch) {
+      search = child;
     } else nav.push(child);
   }
-  return { header, logo, footer, avatar, nav };
+  return { header, logo, footer, avatar, search, nav };
 }
 
 /** The composed navigation: loose items in one list, then the sections, as with `items` and `sections`. */

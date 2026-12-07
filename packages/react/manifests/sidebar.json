@@ -12,6 +12,7 @@
     "SidebarItem",
     "SidebarSubmenu",
     "SidebarSection",
+    "SidebarSearch",
     "SidebarFooter",
     "SidebarAccount",
     "SidebarTrigger"
@@ -19,12 +20,15 @@
   "description": "The main navigation of an app: brand, sections with nested items and badges, a pinned footer, collapsible to icons.",
   "keywords": [
     "app shell",
+    "command palette",
     "compound",
     "menu",
     "navigation",
+    "search",
     "side nav",
     "sidebar",
     "sidebar item",
+    "sidebar search",
     "sidebar section"
   ],
   "usage": {
@@ -68,6 +72,9 @@
     },
     {
       "rule": "Pick how it collapses with collapsible: icon (default, a 56px rail), offcanvas (out of view; the app holds isCollapsed and puts a SidebarTrigger in its top bar) or none (static, always expanded, no toggle)."
+    },
+    {
+      "rule": "Give the app's ⌘K search a visible way in with search={<SidebarSearch label shortcut onPress />}: a row under the brand that opens the Command (which binds the keys itself; shortcut only shows them). Collapsed it is the search icon with the label as its tooltip; in the phone panel the panel closes as it opens the search."
     }
   ],
   "source": [
@@ -268,6 +275,13 @@
             ]
           }
         }
+      },
+      {
+        "name": "search",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "A `SidebarSearch` under the brand: the row that opens the app's search (a ⌘K `Command`). It stays above the\nnavigation and does not scroll with it. Or a `SidebarSearch` child."
       },
       {
         "name": "currentKey",
@@ -569,6 +583,35 @@
         "description": "`SidebarItem`s and `SidebarSubmenu`s."
       }
     ],
+    "SidebarSearch": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "origin": "own",
+        "description": "The row's text and its name (\"Search…\"); collapsed, its tooltip.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The key that opens the search with the platform modifier (\"K\" for ⌘K on Apple platforms, Ctrl K elsewhere): shown\nas keycaps at the row's end and announced with `aria-keyshortcuts`. Left out, no keys are shown. The row only shows\nthe keys; the search binds them (`Command shortcut`).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "onPress",
+        "type": "() => void",
+        "required": true,
+        "origin": "own",
+        "description": "Opens the app's search; in the phone panel the panel closes as well."
+      }
+    ],
     "SidebarFooter": [
       {
         "name": "children",
@@ -674,6 +717,7 @@
     "ds-icon-subtle",
     "ds-radius-medium",
     "ds-shadow-overlay",
+    "ds-space-025",
     "ds-space-050",
     "ds-space-100",
     "ds-space-150",
