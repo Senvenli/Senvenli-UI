@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.3 (2026-12-08)
+
+- `@senvenli/react` Sidebar: `SidebarSearch` (or the Sidebar `search` slot), a search row under the brand that opens
+  your command palette (`onPress`); with `shortcut` it shows ⌘K or Ctrl+K and sets `aria-keyshortcuts`. Collapsed, it
+  is an icon with a tooltip; in the mobile NavPanel it closes the panel first.
+- `@senvenli/react` DatePicker: at `size="small"` a range is one line, "start – end", at the small controls' height,
+  so it lines up with a small Select and Button in a toolbar. The Start and End overlines are not shown; the halves
+  keep their names. Medium and large are unchanged.
+- `@senvenli/react` DatePicker (single and range): `aria-label` in place of `label` where the context names the field
+  (a toolbar), as on Select; exactly one of the two is given.
+- `@senvenli/react` BarChart: stacked bars diverge by sign (as Recharts `stackOffset="sign"`): positive parts stack up
+  from zero and negative parts down, so a negative part no longer draws back over the positive ones. The net total
+  stands at the outer end of its own side. Charts with positive parts only are unchanged.
+- `@senvenli/react` AreaChart, LineChart, BarChart, ComposedChart: `indexFormatter` names the category axis ticks too,
+  as in the tooltip and the table ("Mar 2026" for "2026-03").
+- `@senvenli/react` DataTable: no toolbar when nothing would go in it (`showSearch={false}`, no filters, no
+  `toolbarStart`/`toolbarEnd`, no hideable columns), in place of an empty strip.
+- `@senvenli/react` Tabs: the selected tab is brought into view again when web fonts finish loading, so a row that
+  widened after its first layout no longer leaves it cut off.
+- Docs: Sidebar "A search row"; DatePicker "A range: In a toolbar"; BarChart "Stacked: Gains and losses".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.2 (2026-12-07)
 
 - `@senvenli/react` fields: focus is the border colour only. A focused Input (and every field frame: text, number,
