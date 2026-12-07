@@ -31,6 +31,7 @@ import { BulkBar, Toolbar, ToolbarSpacer } from "../layout/toolbar";
 import { Menu } from "../overlay/floating";
 import { matchesQuery } from "../selection/match";
 import type { DataTableView } from "./data-table-url";
+import { DateRangeFilterControl, inDateRange, isDateRangeFilterValue, parseDateRangeFilter, type DataTableDateRangePreset } from "./data-table-range";
 import { TableView, uniqueRowKeys, type TableColumn } from "./table";
 
 export type DataTableColumn<T> = TableColumn<T> & {
@@ -43,7 +44,9 @@ export type DataTableColumn<T> = TableColumn<T> & {
   value?: (row: T) => string | number | null | undefined;
 };
 
-export type DataTableFilter = {
+/** A filter of options (the default type): a menu of choices. */
+export type DataTableOptionsFilter = {
+  type?: "options";
   /** Also the URL param name. */
   key: string;
   /** "Durum". */
@@ -57,6 +60,31 @@ export type DataTableFilter = {
    */
   selectionMode?: "single" | "multiple";
 };
+
+/**
+ * A date or date-time range (`type: "dateRange"`): a toolbar button opens quick ranges and a start and an end picker;
+ * either side may stay open. The view holds it as one value, `filters[key] = ["start~end"]` (`2026-11-12T14:00~`), so
+ * the URL, "Clear filters" and Back and Forward treat it like any filter; read it in a `query` with
+ * `parseDateRangeFilter(view.filters[key])`. Local wall-clock values, no time zone: convert in the `query`.
+ */
+export type DataTableDateRangeFilter = {
+  type: "dateRange";
+  /** Also the URL param name. */
+  key: string;
+  /** "Tarih". */
+  label: string;
+  /** `day` (default) picks dates; `hour` adds times (minutes typed freely). With `hour`, an end picked as a day alone starts at 23:59. */
+  granularity?: "day" | "hour";
+  /** Quick ranges before the pickers ("Last 24 hours"); `range` is read when picked, so it stays relative to now. */
+  presets?: readonly DataTableDateRangePreset[];
+  /** A client list's date for this filter (an ISO `2026-11-12` or `2026-11-12T14:00` string); the row's value under `key` by default. */
+  value?: (row: never) => string | null | undefined;
+};
+
+export type DataTableFilter = DataTableOptionsFilter | DataTableDateRangeFilter;
+
+/** `ref.current.reload()` refetches a `query` list's current view; the rows stay on screen, dimmed, while it loads. */
+export type DataTableHandle = { reload: () => void };
 
 export type DataTableQuery = DataTableView & { pageSize: number };
 
@@ -76,6 +104,11 @@ export type DataTableBulkAction = {
 type DataTableBase<T> = {
   /** Names the table ("Orders"). */
   "aria-label": string;
+  /**
+   * `reload()` refetches a `query` list's current view (same page, sort and filters) after a change the table did not
+   * make (a row marked handled, a mail resent); the rows stay, dimmed under the loading bar. Does nothing for a `rows` list.
+   */
+  ref?: React.Ref<DataTableHandle>;
   columns: readonly DataTableColumn<T>[];
   /**
    * The row's stable id; `row.id` by default. Selection is kept by it across pages. Ids must be unique within
@@ -162,10 +195,16 @@ export type DataTableProps<T> = DataTableBase<T> &
     | {
         /**
          * A server list: fetches one page for the view; aborted when the view changes again. It is read when
-         * the view changes, not when the function does: for a list that depends on something else (a parent
-         * tab), give the DataTable a `key` from it so it starts afresh.
+         * the view changes, not when the function does: for a list that depends on something else, pass that
+         * as `queryKey`, or call `ref.current.reload()`.
          */
         query: (view: DataTableQuery, signal: AbortSignal) => Promise<DataTableResult<T>>;
+        /**
+         * What the `query` reads besides the view (an app control in the toolbar, a parent tab): when its value changes
+         * (compared by value: `queryKey={[actor]}`) the list refetches from page 1 and the rows stay, dimmed. Use it in
+         * place of a `key`, which starts the table afresh, skeleton and all.
+         */
+        queryKey?: unknown;
         rows?: never;
         isLoading?: never;
         virtualizeAbove?: never;
@@ -175,6 +214,7 @@ export type DataTableProps<T> = DataTableBase<T> &
         /** A client list: searched, filtered and sorted here; paged, or virtualized when long. */
         rows: readonly T[];
         query?: never;
+        queryKey?: never;
         /**
          * The app is fetching `rows`: skeleton lines while there are none yet, the rows dimmed under a sweeping bar
          * once there are. A `query` list tracks this itself.
@@ -319,6 +359,16 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     return () => controller.abort();
     // `view` is read through `viewKey`.
   }, [isServer, viewKey, search, pageSize, reload]);
+  React.useImperativeHandle(props.ref, () => ({ reload: () => setReload((n) => n + 1) }), []);
+  // A new `queryKey` (by value): back to page 1, or a refetch of page 1 when already there.
+  const queryKeyText = JSON.stringify((props as { queryKey?: unknown }).queryKey ?? null);
+  const shownQueryKey = React.useRef(queryKeyText);
+  React.useEffect(() => {
+    if (queryKeyText === shownQueryKey.current) return;
+    shownQueryKey.current = queryKeyText;
+    if (viewRef.current.page !== 1) setView({ page: 1 });
+    else setReload((n) => n + 1);
+  });
 
   // Client data: searched, filtered and sorted here.
   const collator = React.useMemo(() => new Intl.Collator(intlLocale(locale), { numeric: true, sensitivity: "base" }), [locale]);
@@ -328,7 +378,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     if (search.trim()) rows = rows.filter((row) => matchesQuery(search, ...columns.filter((column) => !column.isActions).map((column) => String(cellValue(row, column) ?? ""))));
     for (const [key, values] of Object.entries(view.filters)) {
       if (!values.length) continue;
-      const accessor = filters.find((filter) => filter.key === key)?.value as ((row: T) => string | readonly string[] | null | undefined) | undefined;
+      const filter = filters.find((item) => item.key === key);
+      const accessor = filter?.value as ((row: T) => string | readonly string[] | null | undefined) | undefined;
+      if (filter?.type === "dateRange") {
+        const range = parseDateRangeFilter(values);
+        if (!range.start && !range.end) continue;
+        const granularity = filter.granularity ?? "day";
+        rows = rows.filter((row) => {
+          const own = accessor ? accessor(row) : (row as Record<string, unknown>)[key];
+          return inDateRange(typeof own === "string" ? own : null, range, granularity);
+        });
+        continue;
+      }
       rows = rows.filter((row) => {
         const own = accessor ? accessor(row) : ((row as Record<string, unknown>)[key] as string | null | undefined);
         const list = Array.isArray(own) ? own : [own];
@@ -388,7 +449,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     }
   };
 
-  const isFiltered = Boolean(search.trim()) || Object.values(view.filters).some((values) => values.length > 0);
+  // A range value that is not one (a hand-edited `?at=foo`) filters nothing, so it does not count as a filter either.
+  const isFiltered =
+    Boolean(search.trim()) ||
+    Object.entries(view.filters).some(([key, values]) =>
+      filters.find((filter) => filter.key === key)?.type === "dateRange" ? values.some(isDateRangeFilterValue) : values.length > 0,
+    );
   const clearFilters = () => {
     clearTimeout(searchTimer.current);
     setSearchInput("");
@@ -445,6 +511,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           )}
           {filters.map((filter) => {
             const values = view.filters[filter.key] ?? [];
+            if (filter.type === "dateRange") {
+              return (
+                <DateRangeFilterControl
+                  key={filter.key}
+                  label={filter.label}
+                  granularity={filter.granularity ?? "day"}
+                  presets={filter.presets}
+                  value={values[0]}
+                  onChange={(next) => setView({ filters: { ...view.filters, [filter.key]: next ? [next] : [] } })}
+                />
+              );
+            }
             if (filter.selectionMode === "single") {
               const current = filter.options.find((option) => option.id === values[0]);
               return (

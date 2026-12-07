@@ -7,7 +7,19 @@ export type { GridDropTarget, GridTileAction, GridTileContent } from "./grid-lis
 export { GridListItem, GridListSection } from "./list";
 export type { GridListItemProps, GridListSectionData } from "./list";
 export { DataTable } from "./data-table";
-export type { DataTableBulkAction, DataTableColumn, DataTableFilter, DataTableProps, DataTableQuery, DataTableResult } from "./data-table";
+export type {
+  DataTableBulkAction,
+  DataTableColumn,
+  DataTableDateRangeFilter,
+  DataTableFilter,
+  DataTableHandle,
+  DataTableOptionsFilter,
+  DataTableProps,
+  DataTableQuery,
+  DataTableResult,
+} from "./data-table";
+export { formatDateRangeFilter, parseDateRangeFilter } from "./data-table-range";
+export type { DataTableDateRange, DataTableDateRangePreset } from "./data-table-range";
 export type { DataTableView } from "./data-table-url";
 export { useDataTableUrl } from "./data-table-url-hook";
 export type { DataTableUrlFilter, UseDataTableUrlOptions } from "./data-table-url-hook";
