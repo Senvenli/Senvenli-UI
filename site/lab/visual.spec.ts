@@ -28,6 +28,27 @@ for (const id of ids) {
       // Fields that load their options on their own (a ComboBox with loadItems) show a spinner until the first answer.
       await expect(page.locator("[data-slot='field-spinner']")).toHaveCount(0, { timeout: 5_000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      // Rows that scroll something into view after layout (Tabs revealing the selected tab once the font has
+      // measured it) move for a frame or two: wait until every element's scroll position holds for five frames.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const read = () => Array.from(document.querySelectorAll("*"), (element) => `${element.scrollLeft},${element.scrollTop}`).join(";");
+            let last = read();
+            let still = 0;
+            // The lab fixes the clock, so the cap counts frames (about two seconds), not time.
+            let frames = 0;
+            const tick = () => {
+              const now = read();
+              still = now === last ? still + 1 : 0;
+              last = now;
+              frames += 1;
+              if (still >= 5 || frames >= 120) resolve();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+      );
       await expect(page).toHaveScreenshot(`${id.replace("/", "--")}--${theme}.png`, { fullPage: true });
     });
   }
