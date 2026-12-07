@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.2 (2026-12-07)
+
+- `@senvenli/react` fields: focus is the border colour only. A focused Input (and every field frame: text, number,
+  date, time, month and range pickers), Select and MultiSelect (focused or open), OTP cell and Button
+  `variant="field"` turns its own 1px border the focus colour, with no inner line and no ring. Invalid keeps its 2px
+  danger edge and stays red while focused. Other controls keep their 2px inset focus edge.
+- `@senvenli/react` DataTable: `ref` gives a `DataTableHandle` whose `reload()` refetches a `query` list's current view
+  (same page, sort and filters); the rows stay on screen, dimmed, with no skeleton (as TanStack Query `refetch()`,
+  MUI DataGrid `apiRef`).
+- `@senvenli/react` DataTable: `queryKey` (query lists), compared by value. When app state the `query` reads changes,
+  the list refetches from page 1 with the rows dimmed, in place of a `key` remount (as TanStack Query `queryKey`,
+  SWR `key`).
+- `@senvenli/react` DataTable: filter `type: "dateRange"` with `granularity` (`day` or `hour`), optional `presets`
+  (read when picked) and open sides; with `hour`, an end picked as a day alone starts at 23:59. The view holds one
+  value, `filters[key] = ["start~end"]` (local wall-clock ISO), so `useDataTableUrl`, "Clear filters" and Back and
+  Forward work unchanged; read it with `parseDateRangeFilter`. `DataTableFilter` is now
+  `DataTableOptionsFilter | DataTableDateRangeFilter`; filters without `type` are unchanged. New exports:
+  `DataTableHandle`, `DataTableDateRangeFilter`, `DataTableOptionsFilter`, `DataTableDateRange`,
+  `DataTableDateRangePreset`, `parseDateRangeFilter`, `formatDateRangeFilter`.
+- `@senvenli/react` DataTable: `noResultsState`, a node or `({ clearFilters }) => node`, for a search or filter that
+  leaves no rows ("Nothing waiting"); `emptyState` still covers the unfiltered empty list (as MUI DataGrid
+  `noResultsOverlay`).
+- Docs: DataTable "A date range, a refetch and app state"; the Tickets example uses `noResultsState`; design rules
+  describe the field focus.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.1 (2026-12-06)
 
 - `@senvenli/react` Tabs and TabList: `justify: "start" | "center"` (default `start`, as MUI `centered` and Mantine
