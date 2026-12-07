@@ -19,6 +19,7 @@ import {
 import { getLocalTimeZone, toCalendarDate, today as todayIn, type CalendarDate, type CalendarDateTime } from "@internationalized/date";
 
 import { cn } from "../utils";
+import { useFieldSize } from "../defaults";
 import { Button } from "../action/index";
 import { IconGlyph } from "../display/icon";
 import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
@@ -45,7 +46,23 @@ function CalendarButton() {
   );
 }
 
-type DatePickerCommon = Omit<DateFieldProps, "granularity" | "hideYear" | "value" | "defaultValue" | "onChange" | "minValue" | "maxValue" | "validate"> & {
+/**
+ * A visible `label` above the field, or, where the context already names it (a toolbar beside its heading, a table
+ * cell), an `aria-label` instead, as on Select. Exactly one of the two is given.
+ */
+export type PickerLabelProps =
+  | {
+      /** The label sits above the field and names its segments. */
+      label: React.ReactNode;
+      "aria-label"?: never;
+    }
+  | {
+      label?: never;
+      /** Names the field and its segments for assistive technology when no visible label is shown. */
+      "aria-label": string;
+    };
+
+type DatePickerCommon = Omit<DateFieldProps, "label" | "granularity" | "hideYear" | "value" | "defaultValue" | "onChange" | "minValue" | "maxValue" | "validate"> & {
   isDateUnavailable?: (date: CalendarDate) => boolean;
   unavailableReason?: (date: CalendarDate) => string | undefined;
   getDateMarkers?: (date: CalendarDate) => DateMarker | undefined;
@@ -103,7 +120,7 @@ type DatePickerDateTime = {
   hourCycle?: 12 | 24;
 };
 
-export type DatePickerProps = DatePickerCommon & (DatePickerDate | DatePickerDateTime);
+export type DatePickerProps = DatePickerCommon & PickerLabelProps & (DatePickerDate | DatePickerDateTime);
 
 const MONTH_ONLY = fixedSegments("month");
 
@@ -279,7 +296,7 @@ export function DatePicker({
     >
       {({ isInvalid, isDisabled }) => (
         <>
-          <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
+          {label != null && <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>}
           <div ref={frame} className="contents">
           <InputGroup isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
             <Segments fixed={month ? MONTH_ONLY : undefined} minuteStep={minuteStep} onReport={reporter("date")} id={id} formValue={formValue(reported)} />
@@ -322,10 +339,8 @@ type Span<T extends DateValue = CalendarDate> = { start: T; end: T };
 /** Start and end: both calendar dates (`granularity="day"`) or both date-times (`"hour"`). */
 export type DateRangePickerValue = Span<CalendarDate> | Span<CalendarDateTime>;
 
-export type DateRangePickerProps = {
-  /** "Trip dates". */
-  label: React.ReactNode;
-  /** Height, as the other fields and Button: `small` (32px), `medium` (36px, default) or `large` (44px). */
+export type DateRangePickerProps = PickerLabelProps & {
+  /** Height, as the other fields and Button: `small` (32px, on one line: "start – end", no overlines), `medium` (36px, default) or `large` (44px). */
   size?: FieldSize;
   description?: React.ReactNode;
   errorMessage?: React.ReactNode;
@@ -353,7 +368,7 @@ export type DateRangePickerProps = {
   isDateUnavailable?: (date: CalendarDate) => boolean;
   unavailableReason?: (date: CalendarDate) => string | undefined;
   allowsNonContiguousRanges?: boolean;
-  /** Overline labels of the two halves; "Start" and "End" by default. */
+  /** Overline labels of the two halves; "Start" and "End" by default. Not shown at `size="small"`, which is one line. */
   startLabel?: string;
   endLabel?: string;
   /** Week start and month names; the provider locale by default. */
@@ -527,6 +542,8 @@ const HALF =
   "relative flex min-w-0 flex-auto flex-col justify-center py-ds-050 " +
   "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-ds-full after:bg-transparent " +
   "focus-within:after:bg-ds-border-selected";
+/** A half on one line (size small): sized to its date, no vertical padding, so the field keeps the control height. */
+const HALF_ONE_LINE = "flex-initial py-0";
 const OVERLINE = "text-heading-xxsmall text-ds-text-subtle group-data-[disabled]/range:text-ds-text-disabled";
 
 /**
@@ -543,6 +560,9 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const { locale } = useLocale();
   const wide = useWide();
+  // Small (a toolbar, a filter row): one line, "start – end", at the small controls' height. The overlines go (they are
+  // aria-hidden; each half keeps its own name), so the field lines up with a small Select and Button beside it.
+  const oneLine = useFieldSize(size) === "small";
   // The chosen preset: the app's, or our own. A pick sets it; any other change to the dates clears it.
   const [ownPreset, setOwnPreset] = React.useState<string | null>(defaultPresetId);
   const preset = presetId !== undefined ? presetId : ownPreset;
@@ -584,15 +604,19 @@ export function DateRangePicker({
     >
       {({ isInvalid, isDisabled }) => (
         <>
-          <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>
+          {label != null && <FieldLabel isRequired={rest.isRequired} isOptional={isOptional}>{label}</FieldLabel>}
           <InputGroup isDisabled={isDisabled} isInvalid={isInvalid} size={size}>
-            <div data-slot="date-range-start" data-field-part className={HALF}>
-              <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{startLabel ?? rangeStartLabel(locale)}</span>
+            <div data-slot="date-range-start" data-field-part className={cn(HALF, oneLine && HALF_ONE_LINE)}>
+              {!oneLine && <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{startLabel ?? rangeStartLabel(locale)}</span>}
               <Segments slot="start" minuteStep={minuteStep} onReport={reporter("start")} id={id} formValue={formValue(reported?.start)} />
             </div>
-            <span aria-hidden data-slot="date-range-separator" className="w-px self-stretch bg-ds-border my-ds-100" />
-            <div data-slot="date-range-end" data-field-part className={HALF}>
-              <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{endLabel ?? rangeEndLabel(locale)}</span>
+            {oneLine ? (
+              <span aria-hidden data-slot="date-range-separator" className="shrink-0 px-ds-050 text-ds-text-subtle">–</span>
+            ) : (
+              <span aria-hidden data-slot="date-range-separator" className="w-px self-stretch bg-ds-border my-ds-100" />
+            )}
+            <div data-slot="date-range-end" data-field-part className={cn(HALF, oneLine && HALF_ONE_LINE)}>
+              {!oneLine && <span aria-hidden data-slot="date-range-overline" className={OVERLINE}>{endLabel ?? rangeEndLabel(locale)}</span>}
               <Segments slot="end" minuteStep={minuteStep} onReport={reporter("end")} formValue={formValue(reported?.end)} />
             </div>
             <CalendarButton />

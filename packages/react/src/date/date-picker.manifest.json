@@ -24,7 +24,8 @@
   "usage": {
     "when": [
       "Picking a date where seeing the month helps.",
-      "Picking a period: a stay, a trip, a report range."
+      "Picking a period: a stay, a trip, a report range.",
+      "A report period in a toolbar or filter row: size=\"small\" is one line, \"start – end\", at a small Select's and Button's height."
     ],
     "instead": [
       {
@@ -51,7 +52,7 @@
       "The range may not cross an unavailable day unless allowed."
     ],
     "youProvide": [
-      "A visible label.",
+      "A visible label, or an aria-label where the context names the field (a toolbar beside its heading).",
       "A label for the range."
     ]
   },

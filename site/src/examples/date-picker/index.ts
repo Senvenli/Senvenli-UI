@@ -14,5 +14,6 @@ export default [
   { id: "range-report-period", title: "A range: A period", description: "Start and end in one control over one calendar." },
   { id: "range-presets", title: "A range: Quick ranges", description: "`presets` beside the calendar (chips on phones): picking one sets the dates and reports its id for the URL; dates changed by hand report `null`." },
   { id: "range-with-times", title: "A range: With times", description: "`granularity=\"hour\"` adds a start and an end time." },
+  { id: "range-in-a-toolbar", title: "A range: In a toolbar", description: "`size=\"small\"` puts the range on one line, \"start – end\", at the height of a small Select and Button; `aria-label` in place of `label` where the toolbar names it." },
   { id: "range-with-a-total", title: "A range: Named halves and a total", description: "Your own labels for the two halves, and a figure beside the day count under the calendar." },
 ] satisfies ExampleMeta[];
