@@ -235,6 +235,13 @@
         "description": "What an empty list shows (with no search or filter active): an `EmptyState size=\"small\"` with the action that\nfills it. \"No records yet\" by default."
       },
       {
+        "name": "noResultsState",
+        "type": "React.ReactNode | ((state: { clearFilters: () => void }) => React.ReactNode)",
+        "required": false,
+        "origin": "own",
+        "description": "What the list shows when a search or filter leaves no rows: an `EmptyState size=\"small\"` with the list's own words\n(\"Nothing waiting\" for an inbox opened on \"Open\"). Give a function to keep the way out: it gets `clearFilters`,\nwhich empties the search and every filter (`primaryAction={<Button onPress={clearFilters}>…</Button>}`). \"No\nrecords match your search and filters\" with Clear filters by default."
+      },
+      {
         "name": "view",
         "type": "DataTableView",
         "required": false,

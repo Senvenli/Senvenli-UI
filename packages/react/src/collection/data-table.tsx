@@ -166,6 +166,13 @@ type DataTableBase<T> = {
    */
   emptyState?: React.ReactNode;
   /**
+   * What the list shows when a search or filter leaves no rows: an `EmptyState size="small"` with the list's own words
+   * ("Nothing waiting" for an inbox opened on "Open"). Give a function to keep the way out: it gets `clearFilters`,
+   * which empties the search and every filter (`primaryAction={<Button onPress={clearFilters}>…</Button>}`). "No
+   * records match your search and filters" with Clear filters by default.
+   */
+  noResultsState?: React.ReactNode | ((state: { clearFilters: () => void }) => React.ReactNode);
+  /**
    * The view (page, sort, search, filters), controlled. Keep it in the URL with `useDataTableUrl`, or anywhere else;
    * left out, the table keeps it itself.
    */
@@ -272,6 +279,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     searchTrigger = "change",
     formatRange,
     emptyState,
+    noResultsState,
     density = "comfortable",
     collapseBelow,
     renderCollapsedRow,
@@ -469,7 +477,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const shownPage = refreshFailed && server.forView ? (JSON.parse(server.forView) as DataTableView).page : view.page;
 
   const empty = () =>
-    isFiltered ? (
+    isFiltered && noResultsState !== undefined ? (
+      typeof noResultsState === "function" ? (
+        noResultsState({ clearFilters })
+      ) : (
+        noResultsState
+      )
+    ) : isFiltered ? (
       <EmptyState
         size="small"
         icon="search-x"
