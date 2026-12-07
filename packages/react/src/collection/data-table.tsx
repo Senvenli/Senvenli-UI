@@ -242,6 +242,9 @@ function cellValue<T>(row: T, column: DataTableColumn<T>) {
 /** A single-choice filter's "All" item: no filter. Not an option id an app would use. */
 const FILTER_ALL = "\u0000all";
 
+/** Whether an app slot renders anything: `{cond && <X />}` passes false, null or undefined when it is off. */
+const hasContent = (node: React.ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
+
 /** Where the rows become cards, the search box takes the toolbar's whole first line. */
 const SEARCH_WIDTH = { sm: "max-sm:w-full", md: "max-md:w-full", lg: "max-lg:w-full" } as const;
 
@@ -494,6 +497,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       emptyState ?? <EmptyState size="small" icon="inbox" title={tableEmptyLabel(locale)} />
     );
 
+  // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty raised strip.
+  const hasTools = showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
+
   return (
     <section data-slot="data-table" aria-busy={isLoading || undefined} className="flex min-w-0 flex-col gap-ds-150">
       {selected.size > 0 && bulkActions.length > 0 ? (
@@ -507,7 +513,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             </Button>
           ))}
         />
-      ) : (
+      ) : hasTools ? (
         <Toolbar aria-label={tableToolsLabel(locale)}>
           {showSearch && (
             // Full width where the rows are cards (phones), a fixed width beside the filters above that.
@@ -597,7 +603,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             />
           )}
         </Toolbar>
-      )}
+      ) : null}
 
       {refreshFailed && (
         <Banner
