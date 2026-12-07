@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@senvenli/react/action";
 import { DataTable, type DataTableFilter } from "@senvenli/react/collection";
+import { EmptyState } from "@senvenli/react/feedback";
 import { Switch } from "@senvenli/react/selection";
 
 type Ticket = { id: string; subject: string; status: "open" | "waiting" | "closed"; archived: boolean };
@@ -39,6 +40,20 @@ export default function Example() {
       searchLabel="Search tickets"
       searchPlaceholder="Subject or number"
       collapseBelow="md"
+      // The list's own words when a search or filter leaves nothing; clearFilters keeps the way back.
+      noResultsState={({ clearFilters }) => (
+        <EmptyState
+          size="small"
+          icon="inbox"
+          title="No tickets here"
+          description="Nothing matches this status and search."
+          primaryAction={
+            <Button size="small" onPress={clearFilters}>
+              Show all tickets
+            </Button>
+          }
+        />
+      )}
       toolbarStart={
         <Switch size="small" isSelected={archived} onChange={setArchived}>
           Archived
