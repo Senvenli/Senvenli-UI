@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "react-aria-components";
 import { cn } from "../utils";
+import { DRAWER_FOOTER_OFFSET } from "../layers";
 import { MotionScope, useRadius, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
 import { Button } from "../action/button";
 import { CloseButton } from "../action/close-button";
@@ -155,6 +156,56 @@ function UnsavedPrompt({ isOpen, onKeep, onDiscard }: { isOpen: boolean; onKeep:
 }
 
 /**
+ * Every open Drawer whose footer sits in the toast region's corner (end or bottom) registers its footer's height;
+ * the largest is published on <html>, so a nested drawer closing never clears the offset another still needs.
+ */
+const footerOffsets = new Map<symbol, number>();
+function publishFooterOffsets() {
+  const root = document.documentElement;
+  if (footerOffsets.size === 0) root.style.removeProperty(DRAWER_FOOTER_OFFSET);
+  else root.style.setProperty(DRAWER_FOOTER_OFFSET, `${Math.max(...footerOffsets.values())}px`);
+}
+
+/**
+ * While the footer is on screen, publish its height (layout height: the slide's transform does not change it).
+ * The footer is anchored to the bottom of the viewport in both positions, so its height is the room it takes.
+ */
+function useFooterOffset(footer: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  React.useLayoutEffect(() => {
+    const element = footer.current;
+    if (!enabled || !element) return;
+    const key = Symbol("drawer-footer");
+    const publish = () => {
+      footerOffsets.set(key, element.offsetHeight);
+      publishFooterOffsets();
+    };
+    publish();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(publish);
+    observer?.observe(element);
+    return () => {
+      observer?.disconnect();
+      footerOffsets.delete(key);
+      publishFooterOffsets();
+    };
+  }, [footer, enabled]);
+}
+
+/** The sticky footer. At the end or the bottom it sits where toasts appear, so it tells the toast region its height. */
+function DrawerFooter({ publishOffset, children }: { publishOffset: boolean; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  useFooterOffset(ref, publishOffset);
+  return (
+    <div
+      ref={ref}
+      data-slot="drawer-footer"
+      className="flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border px-ds-300 pt-ds-150 pb-[max(var(--ds-space-150),env(safe-area-inset-bottom,0px))]"
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
  * A panel over the page to show or edit one record without losing the list behind it, from the edge `position`
  * names: an inline side (380 or 560px, full height), the bottom (a sheet that snaps between half and full height)
  * or the top. Header with
@@ -234,12 +285,7 @@ function DrawerBody({
               {children}
             </div>
             {footer && (
-              <div
-                data-slot="drawer-footer"
-                className="flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border px-ds-300 pt-ds-150 pb-[max(var(--ds-space-150),env(safe-area-inset-bottom,0px))]"
-              >
-                {footer}
-              </div>
+              <DrawerFooter publishOffset={position === "end" || bottom}>{footer}</DrawerFooter>
             )}
           </DrawerCloseContext.Provider>
           </OverlayContents>

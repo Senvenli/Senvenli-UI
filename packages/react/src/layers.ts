@@ -31,3 +31,10 @@ export const LAYER = {
  * region) add it to their own bottom offset, so the banner never covers them.
  */
 export const FLOATING_BANNER_OFFSET = "--ds-floating-banner-offset";
+
+/**
+ * Set on <html> while a Drawer with a footer is open at the end or the bottom: the footer's height. The toast
+ * region, which sits in the same bottom-end corner, adds it to its bottom offset, so a toast never covers the
+ * footer's buttons.
+ */
+export const DRAWER_FOOTER_OFFSET = "--ds-drawer-footer-offset";

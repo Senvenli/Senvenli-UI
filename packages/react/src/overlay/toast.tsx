@@ -180,7 +180,8 @@ function useRegionOwner(enabled: boolean) {
 
 /**
  * The toast region: bottom-right (bottom-centre on phones), clear of the home indicator and of a shown
- * floating banner (`--ds-floating-banner-offset`, as the Fab). DesignSystemProvider mounts it, so apps add
+ * floating banner (`--ds-floating-banner-offset`, as the Fab) and of an open Drawer's footer
+ * (`--ds-drawer-footer-offset`). DesignSystemProvider mounts it, so apps add
  * nothing; on its own it is for pages without the provider. Toasts pause while the region is hovered or
  * focused; F6 reaches it from the keyboard. It renders only while a toast is showing.
  */
@@ -203,9 +204,9 @@ export function Toaster() {
       className={cn(
         LAYER.toast,
         "fixed flex flex-col-reverse gap-ds-100 outline-hidden",
-        "bottom-[max(calc(var(--ds-space-200)+env(safe-area-inset-bottom,0px)),calc(var(--ds-floating-banner-offset,0px)+var(--ds-space-150)))]",
+        "bottom-[max(calc(var(--ds-space-200)+env(safe-area-inset-bottom,0px)),calc(var(--ds-floating-banner-offset,0px)+var(--ds-space-150)),calc(var(--ds-drawer-footer-offset,0px)+var(--ds-space-150)))]",
         "inset-x-ds-200 items-center sm:inset-x-auto sm:end-ds-300 sm:items-end",
-        "sm:bottom-[max(calc(var(--ds-space-300)+env(safe-area-inset-bottom,0px)),calc(var(--ds-floating-banner-offset,0px)+var(--ds-space-150)))]",
+        "sm:bottom-[max(calc(var(--ds-space-300)+env(safe-area-inset-bottom,0px)),calc(var(--ds-floating-banner-offset,0px)+var(--ds-space-150)),calc(var(--ds-drawer-footer-offset,0px)+var(--ds-space-150)))]",
       )}
     >
       {({ toast: item }) => <ToastItem item={item} />}
