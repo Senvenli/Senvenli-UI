@@ -13,6 +13,7 @@ export {
   useChartSeries,
 } from "./chart-parts";
 export type {
+  ChartColor,
   ChartDataTable,
   ChartFrameProps,
   ChartLegendItem,

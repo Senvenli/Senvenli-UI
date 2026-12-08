@@ -375,6 +375,15 @@ function deriveMode(
   t["ds-chart-heat"] = mixOklab(t["ds-chart-1"] as OKLCH, t["ds-background-selected-pressed"] as OKLCH, 0.65);
   t["ds-text-on-chart"] = readableOn(t["ds-chart-1"] as OKLCH, [t["ds-text-on-brand"] as OKLCH, t["ds-text"] as OKLCH, t["ds-text-inverse"] as OKLCH]);
   t["ds-text-on-chart-heat"] = readableOn(t["ds-chart-heat"] as OKLCH, [t["ds-text"] as OKLCH, t["ds-text-inverse"] as OKLCH]);
+  // Series tones a chart can pick (`colors`): the brand's light tint and two neutral steps. A tint is the series
+  // color 50% into the page, as CSS color-mix(in oklab) draws it; it stays at least 1.5:1 from its full color, and
+  // stacked parts keep a surface gap, with the legend and the table carrying the values (a light brand such as gold
+  // has no tint that reaches 3:1 against the page).
+  t["ds-chart-1-subtle"] = mixOklab(t["ds-chart-1"] as OKLCH, t["ds-surface"] as OKLCH, 0.5);
+  // The bold neutral sits between chart-1 and chart-neutral in lightness, so it stays apart from both even where the
+  // brand itself is black or white (the default theme).
+  t["ds-chart-neutral-bold"] = grey(light ? 0.45 : 0.75);
+  t["ds-chart-neutral-subtle"] = mixOklab(t["ds-chart-neutral"] as OKLCH, t["ds-surface"] as OKLCH, 0.5);
   return t;
 }
 

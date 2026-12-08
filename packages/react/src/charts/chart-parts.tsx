@@ -21,6 +21,24 @@ import { hideDataTableLabel, showDataTableLabel } from "../i18n";
 export const CHART_COLORS = ["var(--ds-chart-1)", "var(--ds-chart-2)", "var(--ds-chart-3)", "var(--ds-chart-4)", "var(--ds-chart-5)"] as const;
 /** Comparison series (last year, the target, "other"). */
 export const CHART_NEUTRAL = "var(--ds-chart-neutral)";
+/**
+ * The chart tokens a series can be given by name (`colors`): the five categorical colors, the neutral, the brand's
+ * light tint and two neutral steps. Never hex.
+ */
+export const CHART_COLOR_TOKENS = [
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
+  "chart-neutral",
+  "chart-1-subtle",
+  "chart-neutral-bold",
+  "chart-neutral-subtle",
+] as const;
+export type ChartColor = (typeof CHART_COLOR_TOKENS)[number];
+/** The CSS color of a chart token by name. */
+export const chartToken = (color: ChartColor) => `var(--ds-${color})`;
 /** The color of the n-th series (0-based), cycling through the five. */
 export const chartColor = (index: number) => CHART_COLORS[((index % CHART_COLORS.length) + CHART_COLORS.length) % CHART_COLORS.length]!;
 
