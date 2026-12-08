@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.7 (2026-12-09)
+
+- `@senvenli/react` Drawer, toast: a toast no longer covers an open Drawer's footer. A Drawer at the end or the
+  bottom with a footer tells the toast region its footer's height while open, and toasts sit above it, as they
+  already do above a floating banner. Nested drawers keep the largest footer. No new API.
+- `@senvenli/react` DataTable: when the selection clears (the bulk bar's Clear button, or a bulk action that
+  succeeded), focus goes back to the rows (the row focused last) instead of falling to the page. Without a grid it
+  goes to the toolbar's first control. Focus the user moved elsewhere meanwhile is left alone.
+- `@senvenli/react` toast: `onClose`, called once when a toast leaves for any reason: its time ran out, it was
+  dismissed, or its action ran (after the action). The shortcuts take it too.
+- Docs: Toast "Undo, then commit on close".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.6 (2026-12-08)
 
 - `@senvenli/react` Table, DataTable: a column's `width` now caps its body cells, not only its header. A value with a
