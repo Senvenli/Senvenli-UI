@@ -262,6 +262,47 @@ const defaultRowKey = (row: object): Key => (row as { id: Key }).id;
  * client lists over 200 rows render only the rows in view. Selection survives paging and clears after a
  * bulk action settles.
  */
+/**
+ * The bulk bar replaces the toolbar while rows are selected. When the selection clears (its Clear button, or a
+ * bulk action that succeeded) the bar unmounts with focus inside it, which would drop focus to <body>. Focus goes
+ * back to the rows instead: the grid, which React Aria lands on the row focused last; without a grid (an empty
+ * list), the toolbar's first control; without a toolbar, the table's section itself.
+ */
+function useBulkBarFocusReturn(showBar: boolean) {
+  const section = React.useRef<HTMLElement>(null);
+  const inBar = React.useRef(false);
+  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+    inBar.current = Boolean((event.target as Element).closest?.("[data-slot='bulk-bar']"));
+  };
+  // Focus that leaves the table for somewhere else is no longer the bar's to give back. An element removed with
+  // the bar blurs with no next target, so that case keeps the mark.
+  const onBlur = (event: React.FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !section.current?.contains(next)) inBar.current = false;
+  };
+  const wasShown = React.useRef(showBar);
+  React.useLayoutEffect(() => {
+    const hid = wasShown.current && !showBar;
+    wasShown.current = showBar;
+    if (!hid || !inBar.current) return;
+    inBar.current = false;
+    const root = section.current;
+    const active = root?.ownerDocument.activeElement;
+    // Only when focus was lost with the bar: focus the app moved on purpose stays where it is.
+    if (!root || (active && active !== root.ownerDocument.body && active.isConnected)) return;
+    const target =
+      root.querySelector<HTMLElement>("[role='grid']") ??
+      root.querySelector<HTMLElement>(
+        "[data-slot='toolbar'] :is(input, button, [tabindex]):not([disabled]):not([tabindex='-1'])",
+      ) ??
+      root;
+    // The section takes focus from code only (never a Tab stop), and only in this last case.
+    if (target === root) root.tabIndex = -1;
+    target.focus();
+  }, [showBar]);
+  return { section, onFocus, onBlur };
+}
+
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const {
     "aria-label": label,
@@ -497,12 +538,22 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       emptyState ?? <EmptyState size="small" icon="inbox" title={tableEmptyLabel(locale)} />
     );
 
+  const showBar = selected.size > 0 && bulkActions.length > 0;
+  const barFocus = useBulkBarFocusReturn(showBar);
+
   // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty raised strip.
   const hasTools = showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
 
   return (
-    <section data-slot="data-table" aria-busy={isLoading || undefined} className="flex min-w-0 flex-col gap-ds-150">
-      {selected.size > 0 && bulkActions.length > 0 ? (
+    <section
+      ref={barFocus.section}
+      onFocus={barFocus.onFocus}
+      onBlur={barFocus.onBlur}
+      data-slot="data-table"
+      aria-busy={isLoading || undefined}
+      className="flex min-w-0 flex-col gap-ds-150 outline-hidden"
+    >
+      {showBar ? (
         <BulkBar
           aria-label={tableSelectedLabel(locale)}
           selectedCount={selected.size}
