@@ -1923,7 +1923,8 @@
       "toast",
       "snackbar",
       "notification",
-      "message"
+      "message",
+      "undo"
     ],
     "import": "@senvenli/react/overlay",
     "exports": [
