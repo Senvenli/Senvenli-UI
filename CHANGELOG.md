@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.4 (2026-12-08)
+
+- `@senvenli/react` AreaChart, LineChart, BarChart, ComposedChart: `colors`, a chart token per series key, for
+  series whose color carries meaning (`{ new: "chart-1", expansion: "chart-1-subtle", churned: "chart-neutral-bold" }`;
+  as shadcn and HeroUI ChartConfig, Tremor `colors`). A series left out keeps its color from the order; the legend,
+  the tooltip and the table follow. Token names only, never hex. Stacked bars given `colors` keep a 1px surface edge
+  between parts. An unknown key warns once in development. New type export: `ChartColor`.
+- `@senvenli/tokens`: three chart tones, derived per theme. `ds-chart-1-subtle` (chart-1 50% into the surface),
+  `ds-chart-neutral-bold` (a grey between chart-1 and chart-neutral, apart from both even where the brand is black or
+  white) and `ds-chart-neutral-subtle` (chart-neutral 50% into the surface). The tints stay at least 1.5:1 from their
+  full color; a light brand such as gold has no tint that reaches 3:1 on the page, so the legend and the table carry
+  the values.
+- Docs: BarChart "Stacked: Colors with meaning"; the site theme CSS has the three tones.
+- `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.3 (2026-12-08)
 
 - `@senvenli/react` Sidebar: `SidebarSearch` (or the Sidebar `search` slot), a search row under the brand that opens
