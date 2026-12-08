@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.6 (2026-12-08)
+
+- `@senvenli/react` Table, DataTable: a column's `width` now caps its body cells, not only its header. A value with a
+  `description` no longer widens the column past its width: both lines end in an ellipsis. Plain text wraps inside the
+  width, a long unbroken word too. Lengths and percents both work. Actions columns, columns without `width` and
+  virtualized tables are unchanged.
+- Docs: Table "Column width".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.5 (2026-12-08)
 
 - `@senvenli/react` PageHeader: `back` (`{ href, label, onPress? }`), a subtle icon-only button before the title that
