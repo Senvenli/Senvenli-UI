@@ -441,6 +441,7 @@ export function TableView<T extends object>({
               )}
               {columns.map((column, index) => {
                 const raw = column.render ? column.render(item.row) : (item.row as Record<string, unknown>)[column.key];
+                const capped = Boolean(column.width) && !column.isActions && !virtual;
                 // Text and numbers are isolated, so a phone or a price keeps its order in RTL ("+1 555 0100").
                 const value = typeof raw === "string" || typeof raw === "number" ? <bdi>{raw}</bdi> : raw;
                 return (
@@ -459,6 +460,12 @@ export function TableView<T extends object>({
                       // One line per cell, as shadcn's tables: on a phone the table scrolls sideways instead of breaking
                       // "SO-1081" or a name over two lines. `wrap` columns clamp to two lines; `width` columns truncate.
                       column.align === "end" ? "whitespace-nowrap text-end tabular-nums" : cn("text-start", !column.wrap && !column.width && "whitespace-nowrap"),
+                      // A width caps the column: in an auto-layout table a cell's nowrap text would widen it past the
+                      // header's width, so the cell adds no minimum of its own (max-width 0) and the header's width
+                      // decides. Truncated lines then end in an ellipsis; plain text wraps, a long unbroken word too.
+                      // The actions column keeps its content's width.
+                      capped && "max-w-0",
+                      capped && !column.description && !column.wrap && "[overflow-wrap:anywhere]",
                       cellBox,
                       virtual && column.align === "end" && "justify-end",
                       hiddenClass(column),
