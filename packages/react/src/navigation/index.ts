@@ -22,6 +22,6 @@ export { SkipLink } from "./skip-link";
 export type { SkipLinkProps } from "./skip-link";
 // The panel page header: the bar the shell renders, and what a page passes to it.
 export { PageHeader, PageHeaderBar, PageHeaderProvider } from "./page-header";
-export type { PageHeaderBarProps, PageHeaderProps } from "./page-header";
+export type { PageHeaderBack, PageHeaderBarProps, PageHeaderProps } from "./page-header";
 
 export { BrandLinkContext } from "./brand-link-context";

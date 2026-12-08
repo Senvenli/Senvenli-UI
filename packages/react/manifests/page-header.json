@@ -16,7 +16,8 @@
     "page header",
     "title bar",
     "app shell",
-    "header"
+    "header",
+    "back button"
   ],
   "usage": {
     "when": [
@@ -35,10 +36,12 @@
   },
   "a11y": {
     "builtIn": [
-      "The menu button is named \"Open menu\" and opens the sidebar panel."
+      "The menu button is named \"Open menu\" and opens the sidebar panel.",
+      "The back link is named by its label, which is also its tooltip, and its arrow mirrors in right-to-left pages."
     ],
     "youProvide": [
-      "A page title."
+      "A page title.",
+      "With `back`, a label that says where it goes (\"Back to Vehicles\")."
     ]
   },
   "related": [
@@ -67,11 +70,18 @@
         "description": "One line under the title."
       },
       {
+        "name": "actions",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "The page's actions: filters, a search field, one primary button."
+      },
+      {
         "name": "breadcrumbs",
         "type": "readonly BreadcrumbItem[]",
         "required": false,
         "origin": "own",
-        "description": "Where the page sits, above the title (a detail page under its list).",
+        "description": "Where the page sits, above the title (a deep hierarchy). Use `back` or breadcrumbs, not both.",
         "schema": {
           "type": "array",
           "items": {
@@ -96,11 +106,11 @@
         }
       },
       {
-        "name": "actions",
-        "type": "React.ReactNode",
+        "name": "back",
+        "type": "PageHeaderBack",
         "required": false,
         "origin": "own",
-        "description": "The page's actions: filters, a search field, one primary button."
+        "description": "A link back, before the title (a detail page under its list). Use `back` or breadcrumbs, not both."
       }
     ],
     "PageHeaderBar": [
