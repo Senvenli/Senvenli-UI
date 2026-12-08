@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.5 (2026-12-08)
+
+- `@senvenli/react` PageHeader: `back` (`{ href, label, onPress? }`), a subtle icon-only button before the title that
+  leads one level up, for a record page without a breadcrumb trail. The button is a link named by `label`, shown as its
+  tooltip; the arrow mirrors in right-to-left pages; it goes through the provider's router, or `onPress` handles it.
+  `back` and `breadcrumbs` are one or the other: the types refuse both, and given both in plain JavaScript the
+  breadcrumbs win with a development warning. New type export: `PageHeaderBack`.
+- Docs: PageHeader "A way back".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.4 (2026-12-08)
 
 - `@senvenli/react` AreaChart, LineChart, BarChart, ComposedChart: `colors`, a chart token per series key, for
