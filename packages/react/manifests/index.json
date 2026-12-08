@@ -1632,7 +1632,8 @@
       "page header",
       "title bar",
       "app shell",
-      "header"
+      "header",
+      "back button"
     ],
     "import": "@senvenli/react/navigation",
     "exports": [
