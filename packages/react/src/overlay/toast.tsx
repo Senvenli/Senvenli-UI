@@ -35,9 +35,15 @@ export type ToastOptions = {
    * until it is dismissed.
    */
   timeout?: number;
+  /**
+   * Called once when the toast leaves, for any reason: its time ran out, it was dismissed (its close button
+   * or `toast.dismiss`), or its action ran. For work that waits on the toast, such as committing a delete
+   * only once its "Undo" can no longer be pressed.
+   */
+  onClose?: () => void;
 };
 
-type ToastContent = Omit<ToastOptions, "timeout"> & {
+type ToastContent = Omit<ToastOptions, "timeout" | "onClose"> & {
   /** Set by toast.promise: the toast reads its live state (pending, then the result) from the store below. */
   pendingId?: string;
 };
@@ -82,10 +88,11 @@ const queue = new ToastQueue<ToastContent>({ maxVisibleToasts: 3 });
 const DEFAULT_TIMEOUT = 6000;
 
 function show(options: ToastOptions): string {
-  const { timeout, ...content } = options;
+  const { timeout, onClose, ...content } = options;
   const tone = content.tone ?? "information";
   const stays = tone === "danger" && timeout === undefined;
-  return queue.add({ ...content, tone }, stays || timeout === 0 ? {} : { timeout: timeout ?? DEFAULT_TIMEOUT });
+  // React Aria's queue calls onClose once, as the toast is closed (by its timer, a dismiss or the action).
+  return queue.add({ ...content, tone }, { ...(stays || timeout === 0 ? {} : { timeout: timeout ?? DEFAULT_TIMEOUT }), onClose });
 }
 
 type ToastShortcut = (title: string, options?: Omit<ToastOptions, "title" | "tone">) => string;

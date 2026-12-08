@@ -17,7 +17,8 @@
     "toast",
     "snackbar",
     "notification",
-    "message"
+    "message",
+    "undo"
   ],
   "usage": {
     "when": [
@@ -33,6 +34,9 @@
   "guidance": [
     {
       "rule": "Write in the past tense: \"Order confirmed\"."
+    },
+    {
+      "rule": "For an Undo that holds back a delete, commit it in `onClose`: it runs once, when the toast leaves for any reason, so Undo can no longer be pressed."
     }
   ],
   "a11y": {
