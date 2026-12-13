@@ -31,6 +31,12 @@ export type ToastOptions = {
   /** At most one, a link: "Undo" for a reversible delete, "View". The toast closes after it runs. */
   action?: { label: string; onPress: () => void };
   /**
+   * Where the action sits: `end` (default), beside the text; `below`, under the title and description at the
+   * inline end, so the text takes the toast's full width (a long message, a long action label, German copy). The
+   * close button stays in the corner either way.
+   */
+  actionPlacement?: "end" | "below";
+  /**
    * Milliseconds; 6000 by default. A `danger` toast stays until dismissed unless one is given; 0 keeps any toast
    * until it is dismissed.
    */
@@ -233,6 +239,33 @@ function ToastItem({ item }: { item: QueuedToast }) {
   const description = live?.description ?? item.content.description;
   // Toasts follow the provider's radius (the region is mounted by DesignSystemProvider, inside its defaults).
   const radius = useRadius(undefined);
+  const content = (
+    <AriaToastContent data-slot="toast-content" className="flex min-w-0 flex-1 flex-col gap-ds-025">
+      <Text slot="title" data-slot="toast-title" className="text-body-strong">{title}</Text>
+      {description && (
+        <Text slot="description" data-slot="toast-description" className="text-body-small text-ds-text-subtle">{description}</Text>
+      )}
+      {/* The result of a toast.promise is said too: the region only announces a toast when it arrives. */}
+      {live && !pending && (
+        <span role="status" className="sr-only">
+          {title}
+        </span>
+      )}
+    </AriaToastContent>
+  );
+  const action = item.content.action && (
+    <Button
+      variant="link"
+      size="small"
+      data-slot="toast-action"
+      onPress={() => {
+        item.content.action!.onPress();
+        queue.close(item.key);
+      }}
+    >
+      {item.content.action.label}
+    </Button>
+  );
   return (
     <AriaToast
       toast={item}
@@ -258,30 +291,19 @@ function ToastItem({ item }: { item: QueuedToast }) {
           className={cn("mt-0.5 size-5 shrink-0 transition-[scale,opacity] duration-(--ds-duration-medium) ease-ds-enter starting:scale-50 starting:opacity-0 motion-reduce:transition-none", ICON[tone].className)}
         />
       )}
-      <AriaToastContent data-slot="toast-content" className="flex min-w-0 flex-1 flex-col gap-ds-025">
-        <Text slot="title" data-slot="toast-title" className="text-body-strong">{title}</Text>
-        {description && (
-          <Text slot="description" data-slot="toast-description" className="text-body-small text-ds-text-subtle">{description}</Text>
-        )}
-        {/* The result of a toast.promise is said too: the region only announces a toast when it arrives. */}
-        {live && !pending && (
-          <span role="status" className="sr-only">
-            {title}
-          </span>
-        )}
-      </AriaToastContent>
-      {item.content.action && (
-        <Button
-          variant="link"
-          size="small"
-          data-slot="toast-action"
-          onPress={() => {
-            item.content.action!.onPress();
-            queue.close(item.key);
-          }}
-        >
-          {item.content.action.label}
-        </Button>
+      {action && item.content.actionPlacement === "below" ? (
+        // The text takes the full width; the action goes under it, at the inline end.
+        <div data-slot="toast-body" className="flex min-w-0 flex-1 flex-col gap-ds-100">
+          {content}
+          <div data-slot="toast-actions" className="flex justify-end">
+            {action}
+          </div>
+        </div>
+      ) : (
+        <>
+          {content}
+          {action}
+        </>
       )}
       <CloseButton data-slot="toast-close" onPress={() => queue.close(item.key)} />
     </AriaToast>
