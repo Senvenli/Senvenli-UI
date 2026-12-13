@@ -74,7 +74,7 @@ describe("Field from ./form", () => {
         </Field>
       </>,
     );
-    expect(html).toContain('<div class="space-y-ds-075 flex flex-col">');
+    expect(html).toContain('<div class="gap-ds-050 flex flex-col">');
     expect(html).toContain('<span class="ms-0.5 text-ds-text-danger">*</span>');
     expect(html).toContain('<span class="ms-0.5 text-ds-text-brand">*</span>');
   });
