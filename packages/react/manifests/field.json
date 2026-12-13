@@ -33,7 +33,8 @@
   },
   "a11y": {
     "builtIn": [
-      "Label, hint and error are linked to the control with htmlFor, aria-describedby and aria-invalid."
+      "Label, hint and error are linked to the control with htmlFor, aria-describedby and aria-invalid.",
+      "Around a Menu or Popover, the trigger button is named by the label and its own value (aria-labelledby) and described by the hint or error; a click on the label focuses it."
     ],
     "youProvide": [
       "A control with a matching `id`, or a single child Field can give one to."

@@ -1245,7 +1245,9 @@
       "fieldset",
       "submit",
       "section",
-      "layout"
+      "layout",
+      "filter bar",
+      "inline form"
     ],
     "import": "@senvenli/react/form",
     "exports": [

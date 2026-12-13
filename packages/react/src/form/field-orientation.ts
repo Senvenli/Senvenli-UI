@@ -17,3 +17,6 @@ export function useFieldOrientation(): FieldOrientation {
 
 /** A Switch or Checkbox with its control at the end of the row: the text first, the control at the far end. */
 export const CONTROL_AT_END = "flex w-full flex-row-reverse justify-between gap-ds-300";
+
+/** Set by `FormRow layout="inline"`: a `Field` inside marks its parts (label, description, error) as the library's fields do, so the row places them. Internal. */
+export const InlineRowContext = React.createContext(false);

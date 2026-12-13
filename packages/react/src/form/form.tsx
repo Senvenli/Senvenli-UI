@@ -5,7 +5,8 @@ import { flushSync } from "react-dom";
 import { Form as AriaForm, type FormProps as AriaFormProps } from "react-aria-components";
 
 import { FormSubmittedContext } from "./validation";
-import { FieldOrientationContext, type FieldOrientation } from "./field-orientation";
+import { FieldOrientationContext, InlineRowContext, type FieldOrientation } from "./field-orientation";
+import { ComponentDefaultsProvider, type ComponentSize } from "../defaults";
 import { cn } from "../utils";
 
 export type FormProps = Omit<AriaFormProps, "className" | "style"> & {
@@ -219,8 +220,65 @@ export function FormGroup({ children, orientation = "vertical", separated = fals
   );
 }
 
-/** Two fields read together (first and last name); stacks when the row is narrower than 360px. */
-export function FormRow({ children }: { children: React.ReactNode }) {
+export type FormRowProps = {
+  children: React.ReactNode;
+  /**
+   * `columns` (default): two fields read together (first and last name), stacking when the row is narrower than
+   * 360px. `inline`: any number of fields and actions in one row, as a filter bar or an inline form, with every
+   * label on one line, every control on the next and every hint or error under its own control. A child without a
+   * label of its own (a Button, a ButtonGroup with Clear and Apply) sits on the control line. It wraps to more rows
+   * when narrow, down to one column, in the order given: put the actions last.
+   */
+  layout?: "columns" | "inline";
+  /** `inline` only: the size every field and button in the row starts from, so their heights match. */
+  size?: ComponentSize;
+  /** `inline` only: names the row, a `role="group"` (the filters it holds: "Filter payouts"). */
+  "aria-label"?: string;
+};
+
+/**
+ * Each child of an inline row takes four shared lines (label, control, description, error) through a subgrid, so
+ * a two-line label moves every control down together and a hint or error moves nothing else. A field's own stack
+ * (`ds-field-stack`) gives up its box (`display: contents`) and its parts go on their line by slot; any other child
+ * (an action) sits on the control line at its own width. Written out in full so Tailwind finds the classes.
+ */
+// No row gap: an empty message line must take no space. Each item's bottom padding (on its last line) parts the
+// wrapped rows, and the row's negative margin takes the last one back.
+const INLINE_ROW =
+  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-x-ds-200 gap-y-0 -mb-ds-200";
+const INLINE_ITEM =
+  "row-span-4 grid min-w-0 grid-rows-subgrid pb-ds-200 " +
+  "[&>.ds-field-stack]:contents " +
+  "[&>.ds-field-stack>*]:row-start-2 [&>.ds-field-stack>*]:m-0 [&>.ds-field-stack>*]:min-w-0 " +
+  // A button as a field's control (a Field around a Menu) keeps its own width, as an action does.
+  "[&>.ds-field-stack>button]:justify-self-start " +
+  "[&>.ds-field-stack>[data-slot=field-label]]:row-start-1 [&>.ds-field-stack>[data-slot=field-label]]:self-end [&>.ds-field-stack>[data-slot=field-label]]:pb-ds-050 " +
+  "[&>.ds-field-stack>[data-slot=field-description]]:row-start-3 [&>.ds-field-stack>[data-slot=field-description]]:pt-ds-050 " +
+  "[&>.ds-field-stack>[data-slot=field-error]]:row-start-4 [&>.ds-field-stack>[data-slot=field-error]]:pt-ds-050 " +
+  "[&>:not(.ds-field-stack)]:row-start-2 [&>:not(.ds-field-stack)]:self-center [&>:not(.ds-field-stack)]:justify-self-start";
+
+/**
+ * Fields side by side. `columns` (default): two fields read together, stacking when narrower than 360px.
+ * `inline`: a labelled control row (a filter bar, an inline form) whose labels, controls and messages line up.
+ */
+export function FormRow({ children, layout = "columns", size, "aria-label": ariaLabel }: FormRowProps) {
+  if (layout === "inline") {
+    return (
+      <ComponentDefaultsProvider value={{ size }}>
+        <InlineRowContext.Provider value={true}>
+          <div role="group" aria-label={ariaLabel} data-slot="form-row" data-layout="inline" className={INLINE_ROW}>
+            {React.Children.map(children, (child) =>
+              child == null || typeof child === "boolean" ? null : (
+                <div data-slot="form-row-item" className={INLINE_ITEM}>
+                  {child}
+                </div>
+              ),
+            )}
+          </div>
+        </InlineRowContext.Provider>
+      </ComponentDefaultsProvider>
+    );
+  }
   return (
     <div data-slot="form-row" className="@container">
       <div className="grid grid-cols-1 gap-ds-200 @min-[360px]:grid-cols-2">{children}</div>
