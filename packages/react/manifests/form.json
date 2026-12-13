@@ -18,7 +18,9 @@
     "fieldset",
     "submit",
     "section",
-    "layout"
+    "layout",
+    "filter bar",
+    "inline form"
   ],
   "usage": {
     "when": [
@@ -44,6 +46,9 @@
     },
     {
       "rule": "A settings page: Form width=\"wide\", FormSection layout=\"split\" with a description, and a FormGroup orientation=\"horizontal\" separated for rows with the control at the end. Rules between sections and rows are opt-in (separator, separated); space alone separates them otherwise."
+    },
+    {
+      "rule": "A filter bar or an inline form: FormRow layout=\"inline\" with an aria-label, every control labelled, the actions (one Button, or Clear and Apply in a ButtonGroup) last, and size on the row instead of on each control. Labels, controls and hints each share a line; actions sit on the control line."
     }
   ],
   "a11y": {
@@ -55,10 +60,12 @@
     ],
     "builtIn": [
       "On submit, focus moves to the first invalid field.",
-      "FormSection is a fieldset named by its legend."
+      "FormSection is a fieldset named by its legend.",
+      "FormRow layout=\"inline\" is a group named by its aria-label."
     ],
     "youProvide": [
-      "A legend for each FormSection."
+      "A legend for each FormSection.",
+      "An aria-label for an inline FormRow."
     ]
   },
   "related": [
@@ -883,6 +890,46 @@
         "type": "React.ReactNode",
         "required": true,
         "origin": "own"
+      },
+      {
+        "name": "layout",
+        "type": "\"inline\" | \"columns\"",
+        "required": false,
+        "origin": "own",
+        "default": "\"columns\"",
+        "description": "`columns` (default): two fields read together (first and last name), stacking when the row is narrower than\n360px. `inline`: any number of fields and actions in one row, as a filter bar or an inline form, with every\nlabel on one line, every control on the next and every hint or error under its own control. A child without a\nlabel of its own (a Button, a ButtonGroup with Clear and Apply) sits on the control line. It wraps to more rows\nwhen narrow, down to one column, in the order given: put the actions last.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "columns"
+          ]
+        }
+      },
+      {
+        "name": "size",
+        "type": "ComponentSize",
+        "required": false,
+        "origin": "own",
+        "description": "`inline` only: the size every field and button in the row starts from, so their heights match.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "`inline` only: names the row, a `role=\"group\"` (the filters it holds: \"Filter payouts\").",
+        "schema": {
+          "type": "string"
+        }
       }
     ],
     "FormFooter": [
