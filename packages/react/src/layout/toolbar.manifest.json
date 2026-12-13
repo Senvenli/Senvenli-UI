@@ -54,5 +54,10 @@
   ],
   "genui": {
     "expose": false
-  }
+  },
+  "guidance": [
+    {
+      "rule": "Controls with labels above them: labels=\"above\" lines them up along their bottom edge, so an unlabelled button sits level with the labelled controls. Keep hints and errors out of a toolbar control."
+    }
+  ]
 }

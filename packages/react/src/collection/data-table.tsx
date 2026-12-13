@@ -25,10 +25,12 @@ import {
   tableSearchLabel,
   tableSelectedLabel,
   tableToolsLabel,
+  selectedCountLabel,
 } from "../i18n";
 import { Pagination } from "../navigation/pagination";
 import { BulkBar, Toolbar, ToolbarSpacer } from "../layout/toolbar";
 import { Menu } from "../overlay/floating";
+import { Field } from "../form/field";
 import { matchesQuery } from "../selection/match";
 import type { DataTableView } from "./data-table-url";
 import { DateRangeFilterControl, inDateRange, isDateRangeFilterValue, parseDateRangeFilter, type DataTableDateRangePreset } from "./data-table-range";
@@ -146,6 +148,13 @@ type DataTableBase<T> = {
   toolbarStart?: React.ReactNode;
   /** App controls at the toolbar's end, before the column picker: an export or an "Add" button. */
   toolbarEnd?: React.ReactNode;
+  /**
+   * `inline` (default): each toolbar control names itself (the search box by its placeholder, a filter button as
+   * "Status · Open"). `above`: the search box and every filter carry a visible label above them, a filter button then
+   * shows only its value ("Open", "3 selected", "All"), and the toolbar lines its controls up along their bottom
+   * edge, so Columns sits level with them. Give `toolbarStart` and `toolbarEnd` controls a `label` to match.
+   */
+  labels?: "inline" | "above";
   /**
    * `false` leaves out the search box, for a list whose API has no text search; the view's `search` is then ignored
    * (a stale `?q=` filters nothing). `true` by default.
@@ -319,6 +328,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     searchPlaceholder,
     toolbarStart,
     toolbarEnd,
+    labels = "inline",
     searchDebounce = 300,
     searchTrigger = "change",
     formatRange,
@@ -542,6 +552,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const barFocus = useBulkBarFocusReturn(showBar);
 
   // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty raised strip.
+  const above = labels === "above";
   const hasTools = showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
 
   return (
@@ -565,12 +576,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           ))}
         />
       ) : hasTools ? (
-        <Toolbar aria-label={tableToolsLabel(locale)}>
+        <Toolbar aria-label={tableToolsLabel(locale)} labels={labels}>
           {showSearch && (
             // Full width where the rows are cards (phones), a fixed width beside the filters above that.
             <div data-slot="data-table-search" className={cn("w-56 max-w-full", collapseBelow && SEARCH_WIDTH[collapseBelow])}>
               <SearchField
-                aria-label={searchLabel ?? tableSearchLabel(locale)}
+                {...(above ? { label: searchLabel ?? tableSearchLabel(locale) } : { "aria-label": searchLabel ?? tableSearchLabel(locale) })}
                 placeholder={searchPlaceholder ?? searchLabel ?? tableSearchLabel(locale)}
                 size="small"
                 value={searchInput}
@@ -587,6 +598,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 <DateRangeFilterControl
                   key={filter.key}
                   label={filter.label}
+                  labelAbove={above}
                   granularity={filter.granularity ?? "day"}
                   presets={filter.presets}
                   value={values[0]}
@@ -596,7 +608,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             }
             if (filter.selectionMode === "single") {
               const current = filter.options.find((option) => option.id === values[0]);
-              return (
+              const menu = (
                 <Menu
                   key={filter.key}
                   aria-label={filter.label}
@@ -609,14 +621,21 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   }}
                   items={[{ id: FILTER_ALL, label: tableFilterAllLabel(locale) }, ...filter.options.map((option) => ({ id: option.id, label: option.label }))]}
                   trigger={
-                    <Button size="small" variant={current ? "default" : "subtle"} iconBefore="filter">
-                      {current ? `${filter.label} · ${current.label}` : filter.label}
-                    </Button>
+                    above ? (
+                      <Button size="small" variant="field" iconAfter="chevron-down">
+                        {current ? current.label : tableFilterAllLabel(locale)}
+                      </Button>
+                    ) : (
+                      <Button size="small" variant={current ? "default" : "subtle"} iconBefore="filter">
+                        {current ? `${filter.label} · ${current.label}` : filter.label}
+                      </Button>
+                    )
                   }
                 />
               );
+              return above ? <Field key={filter.key} label={filter.label}>{menu}</Field> : menu;
             }
-            return (
+            const menu = (
               <Menu
                 key={filter.key}
                 aria-label={filter.label}
@@ -626,12 +645,19 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 onSelectionChange={(keys) => setView({ filters: { ...view.filters, [filter.key]: keys === "all" ? filter.options.map((option) => option.id) : [...keys].map(String) } })}
                 items={filter.options.map((option) => ({ id: option.id, label: option.label }))}
                 trigger={
-                  <Button size="small" variant={values.length ? "default" : "subtle"} iconBefore="filter">
-                    {values.length ? `${filter.label} · ${values.length}` : filter.label}
-                  </Button>
+                  above ? (
+                    <Button size="small" variant="field" iconAfter="chevron-down">
+                      {multiValueLabel(filter, values, locale)}
+                    </Button>
+                  ) : (
+                    <Button size="small" variant={values.length ? "default" : "subtle"} iconBefore="filter">
+                      {values.length ? `${filter.label} · ${values.length}` : filter.label}
+                    </Button>
+                  )
                 }
               />
             );
+            return above ? <Field key={filter.key} label={filter.label}>{menu}</Field> : menu;
           })}
           {toolbarStart}
           <ToolbarSpacer />
@@ -721,4 +747,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       )}
     </section>
   );
+}
+
+/** A multi-select filter's value with its label above: none "All", one its option's label, more "3 selected". */
+function multiValueLabel(filter: DataTableOptionsFilter, values: readonly string[], locale: string): string {
+  if (values.length === 0) return tableFilterAllLabel(locale);
+  if (values.length === 1) return filter.options.find((option) => option.id === values[0])?.label ?? selectedCountLabel(locale, 1);
+  return selectedCountLabel(locale, values.length);
 }

@@ -56,6 +56,11 @@
   "genui": {
     "expose": false
   },
+  "guidance": [
+    {
+      "rule": "Filter bars where every control must show a label: labels=\"above\". The search box and each filter draw their label above, a filter button shows only its value, and Columns and app actions sit level with the controls; give toolbarStart and toolbarEnd controls a label to match. The default (inline) keeps buttons that name themselves (\"Status · Open\")."
+    }
+  ],
   "source": [
     "src/collection/data-table.tsx"
   ],
@@ -185,6 +190,20 @@
         "required": false,
         "origin": "own",
         "description": "App controls at the toolbar's end, before the column picker: an export or an \"Add\" button."
+      },
+      {
+        "name": "labels",
+        "type": "\"inline\" | \"above\"",
+        "required": false,
+        "origin": "own",
+        "description": "`inline` (default): each toolbar control names itself (the search box by its placeholder, a filter button as\n\"Status · Open\"). `above`: the search box and every filter carry a visible label above them, a filter button then\nshows only its value (\"Open\", \"3 selected\", \"All\"), and the toolbar lines its controls up along their bottom\nedge, so Columns sits level with them. Give `toolbarStart` and `toolbarEnd` controls a `label` to match.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "above"
+          ]
+        }
       },
       {
         "name": "showSearch",

@@ -55,5 +55,10 @@
   ],
   "genui": {
     "expose": false
-  }
+  },
+  "guidance": [
+    {
+      "rule": "Filter bars where every control must show a label: labels=\"above\". The search box and each filter draw their label above, a filter button shows only its value, and Columns and app actions sit level with the controls; give toolbarStart and toolbarEnd controls a label to match. The default (inline) keeps buttons that name themselves (\"Status · Open\")."
+    }
+  ]
 }
