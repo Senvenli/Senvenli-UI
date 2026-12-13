@@ -6,7 +6,8 @@ import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 
 import { Button } from "../action/button";
 import { DatePicker } from "../date/public";
-import { clearLabel, intlLocale, rangeEndLabel, rangePresetsLabel, rangeStartLabel } from "../i18n";
+import { clearLabel, intlLocale, rangeEndLabel, rangePresetsLabel, rangeStartLabel, tableFilterAllLabel } from "../i18n";
+import { Field } from "../form/field";
 import { Popover } from "../overlay/floating";
 
 /**
@@ -98,6 +99,8 @@ function summary(range: DataTableDateRange, granularity: "day" | "hour", locale:
 
 export type DateRangeFilterControlProps = {
   label: string;
+  /** The label is drawn above the trigger (DataTable `labels="above"`), which then shows only the range or "All". */
+  labelAbove?: boolean;
   granularity: "day" | "hour";
   presets?: readonly DataTableDateRangePreset[];
   /** The view's value (`start~end`), or none. */
@@ -109,7 +112,7 @@ export type DateRangeFilterControlProps = {
  * The toolbar trigger and popover of a DataTable `type: "dateRange"` filter: quick ranges, then a start and an end
  * picker. A change applies at once when both sides are complete or empty and the end is not before the start.
  */
-export function DateRangeFilterControl({ label, granularity, presets, value, onChange }: DateRangeFilterControlProps) {
+export function DateRangeFilterControl({ label, labelAbove = false, granularity, presets, value, onChange }: DateRangeFilterControlProps) {
   const { locale } = useLocale();
   const committed = parseDateRangeFilter(value);
   const [draft, setDraft] = React.useState<DataTableDateRange>(committed);
@@ -193,13 +196,19 @@ export function DateRangeFilterControl({ label, granularity, presets, value, onC
         ),
       };
 
-  return (
+  const popover = (
     <Popover
       title={label}
       trigger={
-        <Button size="small" variant={active ? "default" : "subtle"} iconBefore="calendar">
-          {active ? `${label} · ${summary(committed, granularity, locale)}` : label}
-        </Button>
+        labelAbove ? (
+          <Button size="small" variant="field" iconAfter="calendar">
+            {active ? summary(committed, granularity, locale) : tableFilterAllLabel(locale)}
+          </Button>
+        ) : (
+          <Button size="small" variant={active ? "default" : "subtle"} iconBefore="calendar">
+            {active ? `${label} · ${summary(committed, granularity, locale)}` : label}
+          </Button>
+        )
       }
     >
       {presets && presets.length > 0 && (
@@ -224,4 +233,5 @@ export function DateRangeFilterControl({ label, granularity, presets, value, onC
       )}
     </Popover>
   );
+  return labelAbove ? <Field label={label}>{popover}</Field> : popover;
 }

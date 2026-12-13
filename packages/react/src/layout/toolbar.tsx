@@ -5,12 +5,20 @@ import { Toolbar as AriaToolbar, useLocale } from "react-aria-components";
 
 import { Button } from "../action/button";
 import { clearSelectionLabel, selectedCountLabel } from "../i18n";
+import { cn } from "../utils";
 
 export type ToolbarProps = {
   /** Compact (32px) controls acting on the view below: search, filters, date range, view switch, export. */
   children: React.ReactNode;
   /** Names the toolbar ("Order tools"). */
   "aria-label": string;
+  /**
+   * `inline` (default): the controls are centred on one line, each naming itself (a filter button that reads
+   * "Status · Open"). `above`: the controls carry their labels above them and line up along their bottom edge, so a
+   * control without a label (Columns, an export button) sits level with the labelled ones. Hints and errors do not
+   * belong under a toolbar control: they would lift it off that line.
+   */
+  labels?: "inline" | "above";
 };
 
 /**
@@ -24,7 +32,7 @@ export type ToolbarProps = {
  * `type="email"` input with a value has no readable caret and keeps ←/→ (Tab leaves it); prefer NumberField,
  * or TextField with `inputMode`, inside a toolbar.
  */
-export function Toolbar({ children, "aria-label": label }: ToolbarProps) {
+export function Toolbar({ children, "aria-label": label, labels = "inline" }: ToolbarProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { toolbarProps } = useToolbarKeys(ref);
   return (
@@ -33,7 +41,12 @@ export function Toolbar({ children, "aria-label": label }: ToolbarProps) {
       data-slot="toolbar"
       // A search field takes the free space first, up to 28rem (before the spacer; its placeholder stays whole), and wraps to its own line on a narrow
       // toolbar; filters keep their own width.
-      className="flex flex-wrap items-center gap-ds-100 rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48"
+      data-labels={labels === "above" ? "above" : undefined}
+      className={cn(
+        "flex flex-wrap gap-ds-100 rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
+        // Labels above: the controls share their bottom edge; a little more room between them, as labelled fields have.
+        labels === "above" ? "items-end gap-ds-150" : "items-center",
+      )}
       data-rac=""
       aria-label={label}
       {...toolbarProps}
