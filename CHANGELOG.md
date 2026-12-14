@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.8 (2026-12-13)
+
+- `@senvenli/react` FormRow: `layout="inline"`, a labelled control row (a filter bar, an inline form). Any number of
+  fields and actions in one row: labels on one line, controls on the next, each hint or error under its own control
+  (subgrid), so a two-line label moves every control together and a message moves nothing else. A child without a
+  label (a Button, a ButtonGroup) sits on the control line; `size` reaches every control; it wraps down to one
+  column. A group named by `aria-label`. The default (`columns`) is unchanged.
+- `@senvenli/react` Field: the library fields' label (text-body, medium) and a 4px gap, so mixed rows line up.
+  Around a Menu or Popover, Field names the trigger by the label and its value (aria-labelledby) and describes it
+  by the hint or error; a click on the label focuses it.
+- `@senvenli/react` DataTable, Toolbar: `labels="above"`. The search box and every filter carry a visible label above
+  them, and a filter button then shows only its value ("All", an option, "3 selected", a range); the toolbar lines
+  its controls up along their bottom edge, so Columns and app actions sit level with them. The default (`inline`)
+  is unchanged.
+- `@senvenli/react` toast: `actionPlacement` (`"end"` by default; `"below"`): the title and description keep the
+  toast's full width and the action sits under them at the inline end; the close button stays in the corner.
+- Docs: Form "A labelled control row", DataTable "Labels above the controls", Toast "The action below the message".
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.7 (2026-12-09)
 
 - `@senvenli/react` Drawer, toast: a toast no longer covers an open Drawer's footer. A Drawer at the end or the
