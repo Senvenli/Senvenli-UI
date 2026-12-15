@@ -9,7 +9,7 @@ export default function Example() {
         toast.success("Rechnung an Lindqvist Gartenbau versendet", {
           description: "RE-2026-0418 · Zahlungserinnerung in 14 Tagen geplant",
           action: { label: "Rechnung anzeigen", onPress: () => {} },
-          actionPlacement: "below",
+          actionPlacement: "below-end",
         })
       }
     >

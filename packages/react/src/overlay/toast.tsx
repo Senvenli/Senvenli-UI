@@ -31,12 +31,12 @@ export type ToastOptions = {
   /** At most one, a link: "Undo" for a reversible delete, "View". The toast closes after it runs. */
   action?: { label: string; onPress: () => void };
   /**
-   * Where the action sits: `end` (default), beside the text; `below-start` or `below-end`, under the title and
+   * Where the action sits: `inline` (default), beside the text; `below-start` or `below-end`, under the title and
    * description, so the text takes the toast's full width (a long message, a long action label, German copy).
-   * `below-start` lines the action up with the text, `below-end` puts it at the inline end (mirrored in RTL);
-   * `below` is `below-end`. The close button stays in the corner either way.
+   * `below-start` lines the action up with the text, `below-end` puts it at the inline end (mirrored in RTL). The
+   * close button stays in the corner either way. The 0.4.8 names still work: `end` is `inline`, `below` is `below-end`.
    */
-  actionPlacement?: "end" | "below" | "below-start" | "below-end";
+  actionPlacement?: "inline" | "below-start" | "below-end" | "end" | "below";
   /**
    * Milliseconds; 6000 by default. A `danger` toast stays until dismissed unless one is given; 0 keeps any toast
    * until it is dismissed.
@@ -229,6 +229,9 @@ export function Toaster() {
 }
 
 
+// The 0.4.8 names (`end`, `below`) map onto the current ones.
+const PLACEMENT = { inline: "inline", "below-start": "below-start", "below-end": "below-end", end: "inline", below: "below-end" } as const;
+
 type QueuedToast = Parameters<typeof AriaToast>[0]["toast"] & { content: ToastContent; key: string };
 
 /** One toast; a toast.promise toast reads its live state and turns its spinner into the result in place. */
@@ -240,7 +243,7 @@ function ToastItem({ item }: { item: QueuedToast }) {
   const description = live?.description ?? item.content.description;
   // Toasts follow the provider's radius (the region is mounted by DesignSystemProvider, inside its defaults).
   const radius = useRadius(undefined);
-  const placement = item.content.actionPlacement === "below" ? "below-end" : (item.content.actionPlacement ?? "end");
+  const placement = PLACEMENT[item.content.actionPlacement ?? "inline"];
   const content = (
     <AriaToastContent data-slot="toast-content" className="flex min-w-0 flex-1 flex-col gap-ds-025">
       <Text slot="title" data-slot="toast-title" className="text-body-strong">{title}</Text>
@@ -293,7 +296,7 @@ function ToastItem({ item }: { item: QueuedToast }) {
           className={cn("mt-0.5 size-5 shrink-0 transition-[scale,opacity] duration-(--ds-duration-medium) ease-ds-enter starting:scale-50 starting:opacity-0 motion-reduce:transition-none", ICON[tone].className)}
         />
       )}
-      {action && placement !== "end" ? (
+      {action && placement !== "inline" ? (
         // The text takes the full width; the action goes under it, at the inline end or lined up with the text (the
         // row gives back the link button's inline padding, so the label starts where the title does).
         <div data-slot="toast-body" className="flex min-w-0 flex-1 flex-col gap-ds-100">
