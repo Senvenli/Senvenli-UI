@@ -5,6 +5,7 @@ import { useLocale } from "react-aria-components";
 import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 
 import { Button } from "../action/button";
+import { ValueFrame } from "../action/value-frame";
 import { DatePicker } from "../date/public";
 import { clearLabel, intlLocale, rangeEndLabel, rangePresetsLabel, rangeStartLabel, tableFilterAllLabel } from "../i18n";
 import { Field } from "../form/field";
@@ -97,6 +98,18 @@ function summary(range: DataTableDateRange, granularity: "day" | "hour", locale:
   return `${start} – ${end}`.trim();
 }
 
+/** What the trigger can show with its label above: "All", and a two-sided range in each month of this year. */
+function rangeTexts(granularity: "day" | "hour", locale: string): string[] {
+  const year = new Date().getFullYear();
+  return [
+    tableFilterAllLabel(locale),
+    ...Array.from({ length: 12 }, (_, month) => {
+      const day = `${year}-${String(month + 1).padStart(2, "0")}-28${granularity === "hour" ? "T22:58" : ""}`;
+      return summary({ start: day, end: day }, granularity, locale);
+    }),
+  ];
+}
+
 export type DateRangeFilterControlProps = {
   label: string;
   /** The label is drawn above the trigger (DataTable `labels="above"`), which then shows only the range or "All". */
@@ -146,6 +159,7 @@ export function DateRangeFilterControl({ label, labelAbove = false, granularity,
   };
 
   const active = Boolean(committed.start || committed.end);
+  const texts = React.useMemo(() => (labelAbove ? rangeTexts(granularity, locale) : []), [labelAbove, granularity, locale]);
   const start = toValue(draft.start, granularity);
   const end = toValue(draft.end, granularity);
   const withTime = granularity === "hour";
@@ -202,7 +216,10 @@ export function DateRangeFilterControl({ label, labelAbove = false, granularity,
       trigger={
         labelAbove ? (
           <Button size="small" variant="field" iconAfter="calendar">
-            {active ? summary(committed, granularity, locale) : tableFilterAllLabel(locale)}
+            {/* On a phone a long range is cut; the popover shows both ends in full. */}
+            <ValueFrame className="max-w-56 sm:max-w-none" texts={texts}>
+              {active ? summary(committed, granularity, locale) : tableFilterAllLabel(locale)}
+            </ValueFrame>
           </Button>
         ) : (
           <Button size="small" variant={active ? "default" : "subtle"} iconBefore="calendar">
