@@ -280,6 +280,10 @@ function ToastItem({ item }: { item: QueuedToast }) {
       className={cn(
         "flex w-full max-w-90 items-start gap-ds-150 rounded-ds-large bg-ds-surface-overlay p-ds-150 text-ds-text shadow-ds-overlay outline-hidden",
         "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
+        // Close, and an inline action, are centred on the title's first line like the icon: a button is taller than a
+        // line, so it gives back the difference above and below (a title-only toast is then one line tall).
+        "[&>[data-slot=toast-close]]:-my-[calc((var(--ds-size-control-compact)-1lh)/2)]",
+        "[&>[data-slot=toast-action]]:-my-[calc((var(--ds-size-control-compact)-1lh)/2)]",
         // Enters from below in ds-duration-medium with the enter easing (@starting-style: no keyframes needed).
         "transition-[opacity,translate] duration-(--ds-duration-medium) ease-ds-enter starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
         surfaceRadiusClass(radius),
