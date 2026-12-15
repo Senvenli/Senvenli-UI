@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.9 (2026-12-15)
+
+- `@senvenli/react` toast: `actionPlacement` is now `"inline"` (default: the action beside the text), `"below-start"`
+  or `"below-end"` (under the message, so the caller picks the side). `"below-start"` lines the action's label up
+  with the title; both mirror in RTL. The 0.4.8 names keep working: `"end"` is `"inline"`, `"below"` is `"below-end"`.
+- Docs: Toast "The action below, at the start"; the action-below example uses `"below-end"`.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.8 (2026-12-13)
 
 - `@senvenli/react` FormRow: `layout="inline"`, a labelled control row (a filter bar, an inline form). Any number of
