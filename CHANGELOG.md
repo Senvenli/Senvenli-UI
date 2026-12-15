@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.10 (2026-12-15)
+
+- `@senvenli/react` toast: the close button, and an action beside the text, line up with the title. They are
+  centred on the title's first line like the icon, so a title-only toast is one line tall; with a description or a
+  two-line title they stay on the first line.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.9 (2026-12-15)
 
 - `@senvenli/react` toast: `actionPlacement` is now `"inline"` (default: the action beside the text), `"below-start"`
