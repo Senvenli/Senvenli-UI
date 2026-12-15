@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.11 (2026-12-15)
+
+- `@senvenli/react` DataTable: with `labels="above"`, a filter button keeps the width of the longest text it can show
+  ("All", every option, "2 selected"), so the toolbar no longer shifts with the choice. A value over 14rem is cut with
+  an ellipsis. The date-range filter reserves a two-sided range and is cut only on phones. Filters that name
+  themselves (`inline`) are unchanged.
+- `@senvenli/react` Pagination: the page-size button keeps the width of its widest size.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.10 (2026-12-15)
 
 - `@senvenli/react` toast: the close button, and an action beside the text, line up with the title. They are
