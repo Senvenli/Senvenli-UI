@@ -5,6 +5,7 @@ import { Button as AriaButton, useLocale } from "react-aria-components";
 
 import { cn } from "../utils";
 import { Button } from "../action/button";
+import { ValueFrame } from "../action/value-frame";
 import { IconGlyph } from "../display/icon";
 import { intlLocale, nextPageLabel, pageLabel, pageOfLabel, pagesLabel, perPageLabel, previousPageLabel, rangeOfLabel } from "../i18n";
 import { Menu } from "../overlay/floating";
@@ -129,7 +130,7 @@ export function Pagination({
             items={sizes.map((size) => ({ id: String(size), label: number.format(size) }))}
             trigger={
               <Button variant="default" size="small" iconAfter="chevron-down" aria-label={`${perPageLabel(locale)}: ${number.format(pageSize)}`}>
-                <span className="tabular-nums">{number.format(pageSize)}</span>
+                <ValueFrame texts={sizes.map((size) => number.format(size))}>{number.format(pageSize)}</ValueFrame>
               </Button>
             }
           />

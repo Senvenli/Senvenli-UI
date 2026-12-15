@@ -7,6 +7,7 @@ import { useLocale, type Key, type Selection, type SortDescriptor } from "react-
 import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/button";
+import { ValueFrame } from "../action/value-frame";
 import { EmptyState } from "../feedback/empty-state";
 import { Banner } from "../feedback/banner";
 import { SearchField } from "../form/search-field";
@@ -623,7 +624,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   trigger={
                     above ? (
                       <Button size="small" variant="field" iconAfter="chevron-down">
-                        {current ? current.label : tableFilterAllLabel(locale)}
+                        <ValueFrame className={FILTER_VALUE_MAX} texts={[tableFilterAllLabel(locale), ...filter.options.map((option) => option.label)]}>
+                          {current ? current.label : tableFilterAllLabel(locale)}
+                        </ValueFrame>
                       </Button>
                     ) : (
                       <Button size="small" variant={current ? "default" : "subtle"} iconBefore="filter">
@@ -647,7 +650,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 trigger={
                   above ? (
                     <Button size="small" variant="field" iconAfter="chevron-down">
-                      {multiValueLabel(filter, values, locale)}
+                      <ValueFrame className={FILTER_VALUE_MAX} texts={multiValueTexts(filter, locale)}>
+                        {multiValueLabel(filter, values, locale)}
+                      </ValueFrame>
                     </Button>
                   ) : (
                     <Button size="small" variant={values.length ? "default" : "subtle"} iconBefore="filter">
@@ -747,6 +752,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       )}
     </section>
   );
+}
+
+/** The widest a filter's value gets with its label above: the button still fits a 320px phone. */
+const FILTER_VALUE_MAX = "max-w-56";
+
+/** Every text `multiValueLabel` can give: "All", each option, and each count from 2 up to all of them. */
+function multiValueTexts(filter: DataTableOptionsFilter, locale: string): string[] {
+  return [
+    tableFilterAllLabel(locale),
+    ...filter.options.map((option) => option.label),
+    ...filter.options.slice(1).map((_, index) => selectedCountLabel(locale, index + 2)),
+  ];
 }
 
 /** A multi-select filter's value with its label above: none "All", one its option's label, more "3 selected". */
