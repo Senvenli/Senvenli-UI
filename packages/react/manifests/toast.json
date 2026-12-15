@@ -39,7 +39,7 @@
       "rule": "For an Undo that holds back a delete, commit it in `onClose`: it runs once, when the toast leaves for any reason, so Undo can no longer be pressed."
     },
     {
-      "rule": "A long message or a long action label (German copy, a full name): actionPlacement=\"below-end\" (or \"below\") keeps the title and description at full width and puts the action under them at the inline end; \"below-start\" lines it up with the text instead. The default (end) keeps a short action beside the text."
+      "rule": "A long message or a long action label (German copy, a full name): actionPlacement=\"below-end\" keeps the title and description at full width and puts the action under them at the inline end; \"below-start\" lines it up with the text instead. The default (\"inline\") keeps a short action beside the text."
     }
   ],
   "a11y": {
