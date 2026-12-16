@@ -20,7 +20,8 @@ export type { IconColor, IconName, IconSize } from "./icon-names";
  * Measured with esbuild for lucide-react 1.34.0 (1,777 icons + 254 aliases):
  * this module is 633.6 KiB minified, 156.9 KiB gzip, 126.0 KiB brotli; the
  * icons alone are 144.8 KiB gzip / 115.8 KiB brotli. The lucide-react peer
- * range is ^1.34.0: the name table follows Lucide 1.x.
+ * range ends at the newest version the tables were built and tested with;
+ * RELEASE.md says how to raise it.
  */
 const REGISTRY = icons as unknown as Record<string, LucideIcon>;
 const warned = new Set<string>();

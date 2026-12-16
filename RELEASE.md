@@ -60,6 +60,21 @@ Right after a publish the registry and its CDN can answer 404 for a few minutes;
 tarballs into an empty project and renders a component in Node, imports every subpath, runs the CLI and the MCP
 server, and typechecks an app file.
 
+## Raising the Lucide limit
+
+Lucide renames icons in minor releases, and an old name then draws nothing. So the `lucide-react` peer range of
+`@senvenli/react` ends right after the newest version we tested; a newer Lucide gives an install error, not missing
+icons. To support a newer one:
+
+1. Move the dev-only copy: `pnpm --filter @senvenli/react add -D lucide-react-newest@npm:lucide-react@<version>`.
+   pnpm holds back versions published less than a day ago; wait, and don't commit a `minimumReleaseAgeExclude` entry.
+2. Regenerate the table: `node packages/react/scripts/build-icon-renames.mjs`.
+3. Run the icon tests: `pnpm exec vitest run packages/react/src/display/icon`. They check that every name of the lowest
+   and of the newest version draws an icon.
+4. Raise the upper bound of `peerDependencies["lucide-react"]` in `packages/react/package.json` to the next minor
+   (tested 1.92.0 → `<1.93.0`), and the range in `icon.test.tsx`.
+5. Look at what Lucide redrew, and name the changes people will notice in the `CHANGELOG.md` entry.
+
 ## design.senvenli.com
 
 `<host>` below is the docs server, as named in the maintainer's SSH config. It serves other sites too: add only this site's

@@ -63,6 +63,12 @@ describe("Icon between the two versions", () => {
 });
 
 describe("the rename table", () => {
+  it("covers the whole peer range: the range ends right after the newest tested version", () => {
+    const { peerDependencies, devDependencies } = JSON.parse(fs.readFileSync(here("../../package.json"), "utf8")) as Record<string, Record<string, string>>;
+    const [major, minor] = devDependencies["lucide-react-newest"].replace("npm:lucide-react@", "").split(".").map(Number);
+    expect(peerDependencies["lucide-react"]).toBe(`>=${devDependencies["lucide-react"]} <${major}.${minor + 1}.0`);
+  });
+
   it("matches the installed versions", () => {
     const fresh = execFileSync(process.execPath, [here("../../scripts/build-icon-renames.mjs").pathname, "--stdout"], { encoding: "utf8" });
     expect(fresh).toBe(fs.readFileSync(here("./icon-renames.ts"), "utf8"));
