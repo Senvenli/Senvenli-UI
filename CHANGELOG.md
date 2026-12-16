@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.12 (2026-12-16)
+
+- `@senvenli/react` Icon: icons that newer Lucide 1.x versions renamed draw again. With lucide-react 1.92.0, 77 names
+  (`trash-2`, `building-2`, `triangle-alert`...) showed an empty box, also inside the design system's own components.
+- `@senvenli/react`: the `lucide-react` peer range is now `>=1.34.0 <1.93.0` (was `^1.34.0`). Lucide renames icons in
+  minor releases, so a version we have not tested is an install error instead of missing icons. If you use
+  lucide-react 1.93 or later, move to 1.92.x.
+- Moving your app from lucide-react 1.34.0 to 1.92.0 redraws about 150 icons, most of them slightly. Lucide also
+  swapped the drawings of `flip-horizontal-2` and `flip-vertical-2`; swap the names if you use them.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.11 (2026-12-15)
 
 - `@senvenli/react` DataTable: with `labels="above"`, a filter button keeps the width of the longest text it can show
