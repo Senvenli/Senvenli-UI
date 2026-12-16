@@ -6,6 +6,7 @@ import { icons, type LucideIcon } from "lucide-react";
 import { cn } from "../utils";
 import { ICON_ALIASES } from "./icon-aliases";
 import type { IconColor, IconName, IconSize } from "./icon-names";
+import { ICON_RENAMES } from "./icon-renames";
 
 export type { IconColor, IconName, IconSize } from "./icon-names";
 
@@ -13,12 +14,14 @@ export type { IconColor, IconName, IconSize } from "./icon-names";
  * Every Lucide icon ships with the package: no loading state, no flicker, also on the server. They live
  * in this one module, so an app's bundler keeps a single shared copy however
  * many DS components and screens draw icons. Only Lucide's `icons` set
- * ships, plus a small generated table for its alias names (icon-aliases.ts),
- * which keeps the rest of the lucide-react namespace out of the bundle.
+ * ships, plus two small generated tables: its alias names (icon-aliases.ts) and
+ * the icons it renamed in later 1.x versions (icon-renames.ts). They keep the
+ * rest of the lucide-react namespace out of the bundle.
  * Measured with esbuild for lucide-react 1.34.0 (1,777 icons + 254 aliases):
  * this module is 633.6 KiB minified, 156.9 KiB gzip, 126.0 KiB brotli; the
  * icons alone are 144.8 KiB gzip / 115.8 KiB brotli. The lucide-react peer
- * range is ^1.34.0: the name table follows Lucide 1.x.
+ * range ends at the newest version the tables were built and tested with;
+ * RELEASE.md says how to raise it.
  */
 const REGISTRY = icons as unknown as Record<string, LucideIcon>;
 const warned = new Set<string>();
@@ -35,7 +38,10 @@ function componentName(name: string) {
 export function resolveIcon(name: IconName): LucideIcon | undefined {
   // Own names first ("trash-2" → Trash2), then Lucide's older alias names ("alarm-check" → AlarmClockCheck).
   const key = Object.hasOwn(ICON_ALIASES, name) ? ICON_ALIASES[name] : componentName(name);
-  return Object.hasOwn(REGISTRY, key) ? REGISTRY[key] : undefined;
+  if (Object.hasOwn(REGISTRY, key)) return REGISTRY[key];
+  // Lucide renames icons in minor releases, and `icons` keeps only the new name ("Trash2" became "Trash").
+  const renamed = Object.hasOwn(ICON_RENAMES, key) ? ICON_RENAMES[key].find((name) => Object.hasOwn(REGISTRY, name)) : undefined;
+  return renamed ? REGISTRY[renamed] : undefined;
 }
 
 const SIZE: Record<IconSize, string> = {
@@ -87,7 +93,7 @@ export const DIRECTIONAL_ICONS: ReadonlySet<string> = new Set([
   "chevron-left", "chevron-right", "chevrons-left", "chevrons-right", "chevron-first", "chevron-last",
   "circle-arrow-left", "circle-arrow-right", "move-left", "move-right",
   "undo", "undo-2", "redo", "redo-2", "reply", "reply-all", "forward",
-  "send", "send-horizontal", "log-in", "log-out", "external-link", "square-arrow-out-up-right",
+  "send", "send-horizontal", "log-in", "log-out", "external-link", "square-arrow-out-up-right", "square-arrow-up-right-exit",
 ]);
 
 /**
