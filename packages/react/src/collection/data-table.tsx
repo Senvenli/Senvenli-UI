@@ -86,8 +86,15 @@ export type DataTableDateRangeFilter = {
 
 export type DataTableFilter = DataTableOptionsFilter | DataTableDateRangeFilter;
 
-/** `ref.current.reload()` refetches a `query` list's current view; the rows stay on screen, dimmed, while it loads. */
-export type DataTableHandle = { reload: () => void };
+export type DataTableHandle = {
+  /** Refetches a `query` list's current view; the rows stay on screen, dimmed, while it loads. */
+  reload: () => void;
+  /**
+   * Takes rows out of the selection: the ones the app deleted from elsewhere (a row menu), which the table cannot
+   * tell from rows on another page. Keys that are not selected are ignored.
+   */
+  deselect: (keys: Iterable<Key>) => void;
+};
 
 export type DataTableQuery = DataTableView & { pageSize: number };
 
@@ -102,6 +109,11 @@ export type DataTableBulkAction = {
    * clears and the list reloads; when it rejects both stay, so tell the user why from here (a toast).
    */
   onAction: (keys: Key[]) => unknown;
+  /**
+   * The spinner in place of the label until `onAction` settles; true by default. Pass false when the promise waits
+   * for a dialog or drawer the action opened: the label stays, and a second press still does nothing.
+   */
+  showSpinner?: boolean;
 };
 
 type DataTableBase<T> = {
@@ -110,6 +122,7 @@ type DataTableBase<T> = {
   /**
    * `reload()` refetches a `query` list's current view (same page, sort and filters) after a change the table did not
    * make (a row marked handled, a mail resent); the rows stay, dimmed under the loading bar. Does nothing for a `rows` list.
+   * `deselect(keys)` takes deleted rows out of the selection.
    */
   ref?: React.Ref<DataTableHandle>;
   columns: readonly DataTableColumn<T>[];
@@ -422,7 +435,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     return () => controller.abort();
     // `view` is read through `viewKey`.
   }, [isServer, viewKey, search, pageSize, reload]);
-  React.useImperativeHandle(props.ref, () => ({ reload: () => setReload((n) => n + 1) }), []);
+  React.useImperativeHandle(props.ref, () => ({
+    reload: () => setReload((n) => n + 1),
+    deselect: (keys) => {
+      const gone = new Set(keys);
+      setSelected((current) => ([...current].some((key) => gone.has(key)) ? new Set([...current].filter((key) => !gone.has(key))) : current));
+    },
+  }), []);
   // A new `queryKey` (by value): back to page 1, or a refetch of page 1 when already there.
   const queryKeyText = JSON.stringify((props as { queryKey?: unknown }).queryKey ?? null);
   const shownQueryKey = React.useRef(queryKeyText);
@@ -498,6 +517,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   };
   const [pendingAction, setPendingAction] = React.useState<string | null>(null);
   const runBulk = async (action: DataTableBulkAction) => {
+    if (pendingAction !== null) return;
     setPendingAction(action.id);
     try {
       await action.onAction([...selected]);
@@ -570,11 +590,22 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           aria-label={tableSelectedLabel(locale)}
           selectedCount={selected.size}
           onClear={() => setSelected(new Set())}
-          actions={bulkActions.map((action) => (
-            <Button key={action.id} size="small" isPending={pendingAction === action.id} isDisabled={pendingAction !== null} onPress={() => void runBulk(action)}>
-              {action.label}
-            </Button>
-          ))}
+          actions={bulkActions.map((action) => {
+            // Without its spinner the running action stays a plain button that ignores a press: a disabled one could
+            // not take the focus back from the dialog it opened.
+            const isQuiet = action.showSpinner === false && pendingAction === action.id;
+            return (
+              <Button
+                key={action.id}
+                size="small"
+                isPending={pendingAction === action.id && !isQuiet}
+                isDisabled={pendingAction !== null && !isQuiet}
+                onPress={() => void runBulk(action)}
+              >
+                {action.label}
+              </Button>
+            );
+          })}
         />
       ) : hasTools ? (
         <Toolbar aria-label={tableToolsLabel(locale)} labels={labels}>

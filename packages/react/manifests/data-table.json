@@ -81,7 +81,7 @@
         "type": "React.Ref<DataTableHandle>",
         "required": false,
         "origin": "own",
-        "description": "`reload()` refetches a `query` list's current view (same page, sort and filters) after a change the table did not\nmake (a row marked handled, a mail resent); the rows stay, dimmed under the loading bar. Does nothing for a `rows` list."
+        "description": "`reload()` refetches a `query` list's current view (same page, sort and filters) after a change the table did not\nmake (a row marked handled, a mail resent); the rows stay, dimmed under the loading bar. Does nothing for a `rows` list.\n`deselect(keys)` takes deleted rows out of the selection."
       },
       {
         "name": "columns",
