@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.13 (2026-12-18)
+
+- `@senvenli/react` Dialog, Drawer and NavPanel's phone menu: in a long form only the body scrolls; the header and
+  footer stay in view. The overlay itself could scroll before, because the hidden inputs of Select and Checkbox were
+  placed against it.
+- `@senvenli/react` DataTable: a bulk action can turn its spinner off with `showSpinner: false`, for an action that opens
+  a dialog. The label stays, a second press does nothing, and the other actions stay disabled until it settles.
+- `@senvenli/react` DataTable: `ref.current.deselect(keys)` takes rows the app removed itself (for example from a row
+  menu) out of the selection. Rows picked on other pages stay selected.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.12 (2026-12-16)
 
 - `@senvenli/react` Icon: icons that newer Lucide 1.x versions renamed draw again. With lucide-react 1.92.0, 77 names
