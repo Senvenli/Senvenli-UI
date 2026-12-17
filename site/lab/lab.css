@@ -2,6 +2,7 @@
 @import "../src/tailwind.css";
 @source "../src/examples";
 @source "./main.tsx";
+@source "./fixtures";
 
 @font-face {
   font-family: "Geist";

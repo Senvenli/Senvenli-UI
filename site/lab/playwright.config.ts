@@ -3,10 +3,11 @@ import { defineConfig } from "@playwright/test";
 /**
  * The visual lab: every docs example, light and dark, against PNG baselines. Run only in the pinned Playwright
  * Docker image (scripts/visual-lab.sh, and the CI job), so the baselines and the check draw text the same way.
+ * overlay-scroll.spec.ts compares no pictures, so it also runs outside Docker.
  */
 export default defineConfig({
   testDir: ".",
-  testMatch: "visual.spec.ts",
+  testMatch: ["visual.spec.ts", "overlay-scroll.spec.ts"],
   snapshotPathTemplate: "{testDir}/baselines/{arg}{ext}",
   fullyParallel: true,
   workers: process.env.CI ? 4 : undefined,

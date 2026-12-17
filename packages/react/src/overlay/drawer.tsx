@@ -277,7 +277,8 @@ function DrawerBody({
             <div
               data-slot="drawer-body"
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto px-ds-300 pt-ds-200 text-body",
+                // `relative`: hidden inputs (Select, Checkbox) scroll with the content, not against the drawer's box.
+                "relative min-h-0 flex-1 overflow-y-auto px-ds-300 pt-ds-200 text-body",
                 // Without a footer the body is the last thing above the home indicator.
                 footer ? "pb-ds-200" : "pb-[max(var(--ds-space-200),env(safe-area-inset-bottom,0px))]",
               )}

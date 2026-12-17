@@ -88,7 +88,8 @@ export function NavPanel({
             <div className="flex min-w-0 flex-1 items-center">{header}</div>
             <CloseButton onPress={() => onOpenChange(false)} />
           </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-ds-200 overflow-y-auto p-ds-200">{children}</div>
+          {/* `relative`: hidden inputs (Select, Checkbox) scroll with the content, not against the panel's box. */}
+          <div className="relative flex min-h-0 flex-1 flex-col gap-ds-200 overflow-y-auto p-ds-200">{children}</div>
           </div>
         </Dialog>
       </Modal>
