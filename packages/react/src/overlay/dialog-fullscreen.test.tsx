@@ -283,7 +283,7 @@ describe("existing sizes are unchanged by the full-screen variant", () => {
   const MODAL =
     "flex max-h-[calc(100dvh-2*var(--ds-space-300))] w-full flex-col overflow-hidden rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden transition-[opacity,translate] duration-(--ds-duration-slow) ease-ds-enter data-[entering]:translate-y-2 data-[entering]:opacity-0 data-[exiting]:opacity-0 data-[exiting]:ease-ds-exit motion-reduce:transition-none";
   const HEADER = "flex items-start justify-between gap-ds-200 px-ds-300 pt-ds-300";
-  const BODY = "min-h-0 flex-1 overflow-y-auto px-ds-300 py-ds-200 text-body text-ds-text-subtle";
+  const BODY = "relative min-h-0 flex-1 overflow-y-auto px-ds-300 py-ds-200 text-body text-ds-text-subtle";
   const FOOTER = "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-100";
   const WIDTH = { small: "max-w-110", medium: "max-w-150", large: "max-w-200" } as const;
 

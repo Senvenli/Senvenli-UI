@@ -6,7 +6,11 @@ import "./lab.css";
 /**
  * One docs example on its own, on the same stage the docs page draws it on: `?id=button/sizes&theme=dark`.
  * Used only by the visual lab (Playwright); not part of the site.
+ *
+ * `?fixture=overlay-scroll&name=dialog&locale=ar` shows a page of `fixtures/` instead: layouts a behavior test needs
+ * and the docs don't show.
  */
+const fixtures = import.meta.glob<ComponentType<{ name: string }>>("./fixtures/*.tsx", { import: "default", eager: true });
 const examples = import.meta.glob<ComponentType>("../src/examples/*/*.tsx", { import: "default", eager: true });
 
 const params = new URLSearchParams(window.location.search);
@@ -14,7 +18,12 @@ const id = params.get("id") ?? "";
 document.documentElement.setAttribute("data-theme", params.get("theme") === "dark" ? "dark" : "light");
 const Example = examples[`../src/examples/${id}.tsx`];
 
+const Fixture = fixtures[`./fixtures/${params.get("fixture")}.tsx`];
+const locale = params.get("locale") ?? "en";
+if (Fixture) document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+
 function Lab() {
+  if (Fixture) return <DesignSystemProvider locale={locale} navigate={() => {}}><Fixture name={params.get("name") ?? ""} /></DesignSystemProvider>;
   if (!Example) return <p data-slot="lab-missing">No example {id}</p>;
   return (
     <DesignSystemProvider locale="en" navigate={() => {}}>

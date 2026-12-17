@@ -227,11 +227,14 @@ function CornerClose({ onPress, slot, data }: { onPress: () => void; slot: strin
 /**
  * The full-screen parts. Header and footer never shrink and the body is the one scroll container
  * between them, so they stay at the top and bottom; the header clears the notch, the footer the home indicator.
+ *
+ * Every body is `relative`, at all sizes: the visually hidden inputs of Select, Checkbox and the like are absolutely
+ * positioned, and without a position here they are placed against the backdrop, which then scrolls with the dialog.
  */
 const FULL_HEADER =
   "flex shrink-0 items-start justify-between gap-ds-200 border-b border-ds-border px-ds-300 pb-ds-200 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))]";
 
-const FULL_BODY = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-ds-300 py-ds-300 text-body text-ds-text-subtle";
+const FULL_BODY = "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-ds-300 py-ds-300 text-body text-ds-text-subtle";
 
 const FULL_FOOTER =
   "flex shrink-0 flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border px-ds-300 pt-ds-200 pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]";
@@ -243,7 +246,7 @@ const isRenderable = hasDescription;
 // dialog without them renders exactly as before.
 
 /** No footer: the body is the last part, so it clears the home indicator itself (as Drawer's body does). */
-const FULL_BODY_NO_FOOTER = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-ds-300 pt-ds-300 pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))] text-body text-ds-text-subtle";
+const FULL_BODY_NO_FOOTER = "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-ds-300 pt-ds-300 pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))] text-body text-ds-text-subtle";
 
 /** `footerLayout="spread"`: the secondary takes the free space after it, so it sits at the start and the primary at the end. */
 const FOOTER_SPREAD = "[&>[data-slot=dialog-secondary]]:me-auto";
@@ -257,9 +260,9 @@ const TITLE_SIDE = "min-w-0 flex-1";
 type FullScreenOptions = Pick<DialogProps, "footerLayout" | "headerLeading" | "isTitleHidden">;
 
 /** Small, medium and large without a footer (`secondaryAction={null}` and no primary): the body takes the footer's bottom padding. */
-const BODY = "min-h-0 flex-1 overflow-y-auto px-ds-300 py-ds-200 text-body text-ds-text-subtle";
+const BODY = "relative min-h-0 flex-1 overflow-y-auto px-ds-300 py-ds-200 text-body text-ds-text-subtle";
 
-const BODY_NO_FOOTER = "min-h-0 flex-1 overflow-y-auto px-ds-300 pt-ds-200 pb-ds-300 text-body text-ds-text-subtle";
+const BODY_NO_FOOTER = "relative min-h-0 flex-1 overflow-y-auto px-ds-300 pt-ds-200 pb-ds-300 text-body text-ds-text-subtle";
 
 type ContentOptions = Pick<DialogProps, "isCloseButtonHidden" | "initialFocusRef" | "returnFocusRef" | "partData" | "titleRef">;
 
