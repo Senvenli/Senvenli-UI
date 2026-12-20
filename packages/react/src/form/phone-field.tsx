@@ -135,7 +135,11 @@ export type PhoneFieldProps = {
    * - `countrySearch`: the country search box's name ("Search countries");
    * - `countryEmpty`: the list's empty result for the typed search ("No results for “{query}”.");
    * - `suggestedCountries`: the first section's name, the `suggestedCountries` ("Suggested countries");
-   * - `allCountries`: the header above the rest when suggestions show ("All countries").
+   * - `allCountries`: the header above the rest when suggestions show ("All countries");
+   * - `countryName`: a country's name in the list, on the button and in search, from its ISO code ("DE" → "Germany").
+   *   Return `undefined` to keep the name in the provider locale. Use it when the names must follow another locale
+   *   than the field's, or a product's own wording; the list is sorted by the names it returns. Keep the function
+   *   stable (define it outside the component or memoize it), since a new function renames the whole list.
    */
   labels?: {
     country?: (country: string, callingCode: string) => string;
@@ -144,6 +148,7 @@ export type PhoneFieldProps = {
     countryEmpty?: (query: string) => React.ReactNode;
     suggestedCountries?: string;
     allCountries?: string;
+    countryName?: (code: string) => string | undefined;
   };
   /**
    * `data-*` attributes: `data-testid` on the field's wrapper, as on TextField; every other one on the
@@ -154,8 +159,11 @@ export type PhoneFieldProps = {
 
 type CountryOption = { iso: string; dial: string; name: string; english: string };
 
-/** Every country with a calling code, named and sorted in the locale (one formatter for the whole list). */
-function useCountryOptions(locale: string): CountryOption[] {
+/**
+ * Every country with a calling code, named and sorted in the locale (one formatter for the whole list). An app's
+ * `countryName` names a country first; the locale's name is the fallback.
+ */
+function useCountryOptions(locale: string, countryName?: (code: string) => string | undefined): CountryOption[] {
   return React.useMemo(() => {
     const tag = intlLocale(locale);
     const names = regionNames(tag);
@@ -167,9 +175,11 @@ function useCountryOptions(locale: string): CountryOption[] {
     }
     return COUNTRIES.flatMap((country) => {
       const shape = findCountry(country.code);
-      return shape ? [{ iso: country.code, dial: shape.dial, name: names(country.code) ?? country.name, english: country.name }] : [];
+      if (!shape) return [];
+      const name = countryName?.(country.code) || (names(country.code) ?? country.name);
+      return [{ iso: country.code, dial: shape.dial, name, english: country.name }];
     }).sort((a, b) => collator.compare(a.name, b.name));
-  }, [locale]);
+  }, [locale, countryName]);
 }
 
 /** The two-letter ISO code as a chip: the design never shows an emoji flag, nor a color alone (display's IsoChip). */
@@ -242,7 +252,7 @@ export const PhoneField = React.forwardRef<HTMLInputElement, PhoneFieldProps>(fu
   const { wrapperProps: wrapperData, controlData } = splitDataAttributes(data);
   const { locale } = useLocale();
   const defaultCountry = defaultCountryProp ?? localeCountry(locale);
-  const options = useCountryOptions(locale);
+  const options = useCountryOptions(locale, labels?.countryName);
   const byIso = React.useMemo(() => new Map(options.map((option) => [option.iso, option])), [options]);
 
   // Value and country: controlled when given, otherwise owned here. The country of a stored number is read from it.

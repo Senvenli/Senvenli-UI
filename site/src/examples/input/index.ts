@@ -17,5 +17,6 @@ export default [
   { id: "number-units", title: "Number: Units and percentages", description: "A suffix for a unit, or `formatOptions` when Intl can print it." },
   { id: "tel-basic", title: "Phone: A phone number", description: "Opens on `defaultCountry`; the suggested countries lead the list." },
   { id: "tel-controlled", title: "Phone: Controlled", description: "The value is E.164; `onChange` also gives the chosen country." },
+  { id: "tel-country-names", title: "Phone: Country names", description: "`labels.countryName` names the countries in another locale than the field's; the list sorts by those names." },
   { id: "tel-invalid", title: "Phone: Invalid", description: "The error says what a full number looks like." },
 ] satisfies ExampleMeta[];
