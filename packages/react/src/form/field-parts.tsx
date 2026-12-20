@@ -6,6 +6,8 @@ import { IconGlyph } from "../display/icon";
 
 import { optionalLabel } from "../i18n";
 import { DESCRIPTION, ERROR, LABEL, OPTIONAL_MARK, REQUIRED_MARK } from "./styles";
+import { createPortal } from "react-dom";
+import { FieldGroupContext } from "./field-group-context";
 
 export type FieldLabelProps = {
   children: React.ReactNode;
@@ -186,13 +188,17 @@ export function FieldDescription({ children }: { children: React.ReactNode }) {
  */
 export function FieldError({ children }: { children?: React.ReactNode }) {
   const validation = React.useContext(FieldErrorContext);
+  const group = React.useContext(FieldGroupContext);
   const hasMessage = Boolean(validation?.validationErrors.length) || hasContent(children);
   if (validation?.isInvalid && !hasMessage) return null;
-  return (
+  const row = (
     <AriaFieldError data-slot="field-error" className={ERROR}>
       {(validation) => <FieldErrorContent>{validation.validationErrors.length ? validation.validationErrors.join(" ") : children}</FieldErrorContent>}
     </AriaFieldError>
   );
+  // Inside a FieldGroup the row sits under the whole group, in segment order; its id and aria-describedby are
+  // unchanged, so it still belongs to its own control.
+  return group?.errors ? createPortal(row, group.errors) : row;
 }
 
 /**
