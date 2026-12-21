@@ -10,7 +10,9 @@ export default defineConfig({
   // Examples show the site's avatars and logos.
   publicDir: "../public",
   plugins: [tailwindcss()],
-  resolve: { alias: aliases },
+  // @senvenli/react is compiled from its sources (aliases.ts); without dedupe its lucide-react import would resolve
+  // from packages/react, the lowest supported version, not the one this site pins.
+  resolve: { alias: aliases, dedupe: ["lucide-react"] },
   esbuild: { jsx: "automatic" },
   build: {
     outDir: "dist",
