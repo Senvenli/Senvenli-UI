@@ -1493,10 +1493,10 @@
       },
       {
         "name": "labels",
-        "type": "{ country?: (country: string, callingCode: string) => string; countryList?: string; countrySearch?: string; countryEmpty?: (query: string) => React.ReactNode; suggestedCountries?: string; allCountries?: string; }",
+        "type": "{ country?: (country: string, callingCode: string) => string; countryList?: string; countrySearch?: string; countryEmpty?: (query: string) => React.ReactNode; suggestedCountries?: string; allCountries?: string; countryName?: (code: string) => string | undefined; }",
         "required": false,
         "origin": "own",
-        "description": "The field's words, already localized; the DS strings in the provider locale by default:\n- `country`: the country button's name, from the country's name and calling code (\"Country: Germany, +49\");\n- `countryList`: the country list's name, also its popover's (\"Country\");\n- `countrySearch`: the country search box's name (\"Search countries\");\n- `countryEmpty`: the list's empty result for the typed search (\"No results for “{query}”.\");\n- `suggestedCountries`: the first section's name, the `suggestedCountries` (\"Suggested countries\");\n- `allCountries`: the header above the rest when suggestions show (\"All countries\")."
+        "description": "The field's words, already localized; the DS strings in the provider locale by default:\n- `country`: the country button's name, from the country's name and calling code (\"Country: Germany, +49\");\n- `countryList`: the country list's name, also its popover's (\"Country\");\n- `countrySearch`: the country search box's name (\"Search countries\");\n- `countryEmpty`: the list's empty result for the typed search (\"No results for “{query}”.\");\n- `suggestedCountries`: the first section's name, the `suggestedCountries` (\"Suggested countries\");\n- `allCountries`: the header above the rest when suggestions show (\"All countries\");\n- `countryName`: a country's name in the list, on the button and in search, from its ISO code (\"DE\" → \"Germany\").\n  Return `undefined` to keep the name in the provider locale. Use it when the names must follow another locale\n  than the field's, or a product's own wording; the list is sorted by the names it returns. Keep the function\n  stable (define it outside the component or memoize it), since a new function renames the whole list."
       }
     ]
   },
