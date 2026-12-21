@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.14 (2026-12-22)
+
+- `@senvenli/react` FieldGroup (new): joins fields into one frame, such as a search bar of text, select and date with
+  the action at the end. Each field keeps its own label; error messages show under the group, each still tied to its
+  own field. `columns` sets the segment widths, `stackBelow` (`"30rem"`, `"40rem"` default, `"48rem"`, or `false`)
+  stacks the segments when the group itself gets narrow, and `size`, `variant`, `radius` and `isDisabled` apply to
+  every field. FieldGroup fills its parent's width, also as a direct flex item. Inside a wrapper that sizes to its
+  content (`w-fit`, inline-block, a centred stack's child) it has no width of its own, so give that wrapper a width.
+- `@senvenli/react` PhoneField: `labels.countryName(code)` names the countries in the app's own words, for a language
+  the browser's `Intl` does not carry or a house spelling. The name is used on the country button, in the list, in the
+  search and for the sort; without it, nothing changes.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.13 (2026-12-18)
 
 - `@senvenli/react` Dialog, Drawer and NavPanel's phone menu: in a long form only the body scrolls; the header and
