@@ -106,6 +106,10 @@ const isAction = (child: React.ReactElement) => child.type === Button;
  * message shows under the group, still tied to its own field. Below `stackBelow` the segments stack. Every border,
  * divider and corner is a logical property, so the group mirrors in right-to-left.
  *
+ * The group takes its width from its parent: it measures its own width to stack, so it has none of its own content.
+ * It fills a block parent and stretches as a direct flex item, but inside a wrapper that sizes to its content
+ * (inline-block, `w-fit`, a centred stack's child) it collapses, so give that wrapper a width.
+ *
  * For one field with prefix or suffix text, icons or buttons, use InputGroup; for a set of fields under a heading,
  * FormSection.
  */
@@ -146,7 +150,7 @@ export function FieldGroup({
   }, [unnamed]);
 
   return (
-    <div data-slot="field-group-root" className="@container flex min-w-0 flex-col gap-ds-050">
+    <div data-slot="field-group-root" className="@container flex w-full min-w-0 flex-col gap-ds-050">
       <div
         role="group"
         aria-label={ariaLabel}
