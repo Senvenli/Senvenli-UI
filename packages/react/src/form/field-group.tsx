@@ -62,7 +62,7 @@ const STACK: Record<FieldGroupStackBelow, { grid: string; segment: string; actio
 
 /** One frame round every segment: the field look of a single field, drawn once. */
 const GROUP =
-  "grid grid-cols-(--field-group-columns) items-stretch rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] " +
+  "grid grid-cols-(--field-group-columns) items-stretch rounded-ds-control-medium " +
   "border border-(--field-border) bg-(--field-bg) text-ds-text " +
   FIELD_VARIANT + " " +
   "data-[disabled]:border-transparent data-[disabled]:bg-ds-background-disabled";
@@ -74,7 +74,7 @@ const GROUP =
  */
 const SEGMENT =
   "group/segment relative flex min-w-0 flex-col justify-center px-ds-150 py-ds-075 border-s border-ds-border first:border-s-0 " +
-  "rounded-[calc(var(--ds-field-radius)-1px)] transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
+  "rounded-[inherit] transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
   "hover:bg-(--field-bg-hovered) has-[[data-invalid]]:bg-ds-background-danger has-[[data-disabled]]:hover:bg-transparent " +
   "[&_.ds-field-stack]:gap-0 " +
   "[&_[data-slot=field-label]]:text-body-small [&_[data-slot=field-label]]:font-normal [&_[data-slot=field-label]]:text-ds-text-subtle " +
@@ -87,7 +87,7 @@ const SEGMENT =
  * the segment reads as one box. Focus is the border's colour, never a ring.
  */
 const SEGMENT_EDGE =
-  "pointer-events-none absolute -inset-px z-1 rounded-(--ds-field-radius) border border-transparent " +
+  "pointer-events-none absolute -inset-px z-1 rounded-[inherit] border border-transparent " +
   "group-focus-within/segment:border-ds-border-focused group-has-[[data-open]]/segment:border-ds-border-focused " +
   "group-has-[[data-invalid]]/segment:border-ds-border-danger " +
   // Invalid stays red while focused or open, as in Select (compound variants sort after the single ones).
@@ -131,11 +131,11 @@ export function FieldGroup({
 
   // One message slot per segment, in segment order, so errors list in the order of the fields, not of their failing.
   const [slots, setSlots] = React.useState<(HTMLElement | null)[]>([]);
-  const slotRef = React.useCallback(
-    (index: number) => (node: HTMLElement | null) =>
-      setSlots((current) => (current[index] === node ? current : Object.assign([...current], { [index]: node }))),
-    [],
-  );
+  // One stable ref callback per index: a new function each render would detach and reattach the slot every time.
+  const refs = React.useRef<((node: HTMLElement | null) => void)[]>([]);
+  const slotRef = (index: number) =>
+    (refs.current[index] ??= (node: HTMLElement | null) =>
+      setSlots((current) => (current[index] === node ? current : Object.assign([...current], { [index]: node }))));
   const contexts = React.useMemo(() => items.map((_, index) => ({ errors: slots[index] ?? null })), [items.length, slots]);
 
   const unnamed = !ariaLabel && !ariaLabelledBy;

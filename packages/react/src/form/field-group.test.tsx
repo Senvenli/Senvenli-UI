@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "../action/button";
@@ -10,7 +10,11 @@ import { Input } from "./input";
 
 afterEach(cleanup);
 
-const FIND = { timeout: 5_000 };
+// jsdom has no CSS.escape; React Aria uses it to find the focused option of an open list (as field-error-row.test.tsx).
+if (typeof globalThis.CSS === "undefined" || typeof globalThis.CSS.escape !== "function") {
+  Object.assign(globalThis, { CSS: { ...(globalThis.CSS ?? {}), escape: (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`) } });
+}
+
 const SIZES = [
   { id: "small", label: "Small" },
   { id: "large", label: "Large" },
@@ -88,12 +92,18 @@ describe("FieldGroup", () => {
       expect(group.hasAttribute("tabindex")).toBe(false);
     });
 
-    it("a segment keeps its field's own keys: ArrowDown opens the select", async () => {
-      inProvider(<Search />);
+    it("a segment keeps its field's own keys: ArrowDown opens the select", () => {
+      inProvider(
+        <FieldGroup aria-label="Find a plinth">
+          <Input label="Where" />
+          <Select label="Size" items={SIZES} />
+        </FieldGroup>,
+      );
       const trigger = screen.getByRole("button", { name: /Size/ });
+      act(() => trigger.focus());
       fireEvent.keyDown(trigger, { key: "ArrowDown" });
       fireEvent.keyUp(trigger, { key: "ArrowDown" });
-      expect(await screen.findByRole("listbox", {}, FIND)).toBeTruthy();
+      expect(screen.getByRole("listbox")).toBeTruthy();
     });
 
     it("focus and an open popover turn the segment's edge the focus colour, never a ring", () => {
