@@ -37,8 +37,9 @@ export const FIELD_LOOK_VARS: Record<FieldVariant, string> = {
   filled: "[--field-border:var(--ds-border)] [--field-bg:var(--ds-background-neutral)] [--field-bg-hovered:var(--ds-background-neutral-hovered)]",
 };
 
+/** `ds-field-frame` marks the frame (as `ds-field-stack` marks the stack), so a FieldGroup can draw it embedded. */
 export const FIELD_FRAME =
-  "relative flex w-full items-center gap-ds-075 rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] border border-(--field-border) bg-(--field-bg) text-ds-text outline-hidden " +
+  "ds-field-frame relative flex w-full items-center gap-ds-075 rounded-ds-control-medium [--ds-field-radius:var(--ds-radius-control-medium,var(--ds-radius-medium))] border border-(--field-border) bg-(--field-bg) text-ds-text outline-hidden " +
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
   "data-[hovered]:bg-(--field-bg-hovered) " +

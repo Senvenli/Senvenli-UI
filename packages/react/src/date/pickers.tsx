@@ -26,6 +26,7 @@ import { FieldDescription, FieldError, FieldLabel } from "../form/field-parts";
 import { InputGroup } from "../form/input-group";
 import type { FieldSize } from "../form/styles";
 import type { RequiredValidation } from "../form/validation";
+import { FieldGroupContext } from "../form/field-group-context";
 import { FIELD_STACK, INLINE_ACTION } from "../form/styles";
 import { clearLabel, dateMaxLabel, formatDateTime, dateMinLabel, dateUnavailableLabel, hasDsStrings, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, timeLabel, todayLabel } from "../i18n";
 import { POPOVER } from "../selection/listbox";
@@ -307,6 +308,7 @@ export function DatePicker({
           <FieldError>{invalid.errorMessage}</FieldError>
           <Popover data-slot="date-picker-popover" placement="bottom start" offset={4} className={PICKER_POPOVER}>
             <Dialog data-slot="date-picker-dialog" className="flex flex-col gap-ds-100 outline-hidden">
+            <FieldGroupContext.Provider value={null}>
               {month ? (
                 <>
                   <MonthGrid minValue={monthMin} maxValue={monthMax} timeZone={timeZone} shouldCloseOnSelect={shouldCloseOnSelect} />
@@ -327,6 +329,7 @@ export function DatePicker({
                   <PickerActions timeZone={timeZone} />
                 </>
               )}
+            </FieldGroupContext.Provider>
             </Dialog>
           </Popover>
         </>
@@ -625,6 +628,7 @@ export function DateRangePicker({
           <FieldError>{invalid.errorMessage}</FieldError>
           <Popover data-slot="date-range-popover" placement="bottom start" offset={4} className={PICKER_POPOVER}>
             <Dialog data-slot="date-range-dialog" className={cn("flex gap-ds-150 outline-hidden", presets?.length && wide ? "flex-row" : "flex-col")}>
+            <FieldGroupContext.Provider value={null}>
               {presets && presets.length > 0 && (
                 <RangePresets
                   presets={presets}
@@ -651,6 +655,7 @@ export function DateRangePicker({
               {granularity === "hour" && <RangeTimes timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle} />}
               <Duration footer={footer} dayCount={dayCount} />
               </div>
+            </FieldGroupContext.Provider>
             </Dialog>
           </Popover>
         </>
