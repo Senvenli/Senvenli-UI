@@ -10,7 +10,7 @@ const KINDS = [
 // Measured on the group itself, not the viewport: in this narrow box it stacks even on a wide screen.
 export default function Example() {
   return (
-    <div className="max-w-96">
+    <div className="w-96 max-w-full">
       <FieldGroup aria-label="Find a quillet" stackBelow="30rem">
         <Input label="Where" placeholder="Hall, wing or room" />
         <Select label="Kind" items={KINDS} defaultSelectedKey="round" />

@@ -6,7 +6,7 @@ import { FieldGroup, Input } from "@senvenli/react/form";
 // the action follow the reading way.
 export default function Example() {
   return (
-    <div dir="rtl" lang="ar">
+    <div dir="rtl" lang="ar" className="w-[40rem] max-w-full">
       <DesignSystemProvider locale="ar-EG">
         <FieldGroup aria-label="بحث">
           <Input label="المكان" placeholder="القاعة أو الجناح" />
