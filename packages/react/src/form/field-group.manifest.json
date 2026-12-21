@@ -33,6 +33,13 @@
       }
     ]
   },
+  "guidance": [
+    {
+      "rule": "Takes its width from its parent.",
+      "do": "Put it in a block or flex parent, or give a wrapper that sizes to its content a width (`w-[40rem] max-w-full`).",
+      "avoid": "A content-sized wrapper (inline-block, w-fit, a centred stack's child) with no width: the group collapses to nothing."
+    }
+  ],
   "a11y": {
     "builtIn": [
       "The group is a named group; every field keeps its own label, keyboard and popover.",
