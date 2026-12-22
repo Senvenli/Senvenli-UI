@@ -75,6 +75,13 @@ icons. To support a newer one:
    (tested 1.92.0 → `<1.93.0`), and the range in `icon.test.tsx`.
 5. Look at what Lucide redrew, and name the changes people will notice in the `CHANGELOG.md` entry.
 
+## Testing the newest React Aria Components
+
+Apps may install any `react-aria-components` 1.x from the peer range's lowest version up, and Toast uses its `UNSTABLE_*`
+exports. CI runs the tests on the lowest version (`pnpm test`) and on the newest tested one (`pnpm test:newest-aria`).
+Before a release, move the newest one: `pnpm --filter @senvenli/react add -D
+react-aria-components-newest@npm:react-aria-components@<version>`.
+
 ## design.senvenli.com
 
 `<host>` below is the docs server, as named in the maintainer's SSH config. It serves other sites too: add only this site's
