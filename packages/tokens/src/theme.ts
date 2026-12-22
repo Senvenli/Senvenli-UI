@@ -271,7 +271,8 @@ function deriveMode(
   t["ds-text-subtlest"] = light ? NEUTRAL[600] : NEUTRAL[500];
   t["ds-text-disabled"] = light ? NEUTRAL[400] : NEUTRAL[700];
   t["ds-text-inverse"] = light ? WHITE : NEUTRAL[1100];
-  t["ds-background-segment-selected"] = light ? WHITE : NEUTRAL[700];
+  // Dark: a step over the track, not a light box; the label reads at about 7:1 on it.
+  t["ds-background-segment-selected"] = light ? WHITE : achromatic("#4a4a4a");
   t["ds-background-neutral-subtle-hovered"] = light ? NEUTRAL[150] : NEUTRAL[850];
   t["ds-background-neutral-bold"] = light ? NEUTRAL[900] : NEUTRAL[150];
   t["ds-background-input"] = light ? WHITE : achromatic("#121211");

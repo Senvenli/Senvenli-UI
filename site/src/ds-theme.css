@@ -154,7 +154,7 @@
   --ds-text-subtlest: oklch(0.6339 0 0);
   --ds-text-disabled: oklch(0.505 0 0);
   --ds-text-inverse: oklch(0.128 0.0028 106.79);
-  --ds-background-segment-selected: oklch(0.505 0 0);
+  --ds-background-segment-selected: oklch(0.4091 0 0);
   --ds-background-neutral-subtle-hovered: oklch(0.2779 0 0);
   --ds-background-neutral-bold: oklch(0.9644 0 0);
   --ds-background-input: oklch(0.1818 0 0);
