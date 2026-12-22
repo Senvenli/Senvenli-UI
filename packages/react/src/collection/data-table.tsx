@@ -147,7 +147,7 @@ type DataTableBase<T> = {
   /** Rows per page; 20 by default. With `pageSizeOptions`, the size shown until the pager picks another. */
   pageSize?: number;
   /**
-   * The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker. The picked size is the view's
+   * The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker, nor on phones (below 640px). The picked size is the view's
    * `pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.
    */
   pageSizeOptions?: readonly number[];

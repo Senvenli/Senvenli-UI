@@ -82,7 +82,7 @@ export const TAG_REMOVE =
  * tag row in the 36px control (1px borders).
  */
 export const MULTI_FIELD =
-  "flex min-h-ds-control w-full flex-wrap items-center gap-ds-050 rounded-ds-medium border border-(--field-border) bg-(--field-bg) py-[5px] ps-ds-100 pe-ds-075 " +
+  "flex min-h-ds-control w-full max-sm:text-body-large flex-wrap items-center gap-ds-050 rounded-ds-medium border border-(--field-border) bg-(--field-bg) py-[5px] ps-ds-100 pe-ds-075 " +
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard hover:bg-(--field-bg-hovered) " +
   "has-[[data-slot=multi-select-trigger][data-focus-visible]]:border-ds-border-focused " +

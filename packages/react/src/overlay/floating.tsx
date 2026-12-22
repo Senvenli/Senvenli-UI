@@ -297,7 +297,7 @@ export type MenuProps = {
 export const MenuRadiusContext = React.createContext<ComponentRadius | undefined>(undefined);
 
 const ITEM =
-  "group flex min-h-8 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
+  "group flex min-h-8 max-sm:min-h-11 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
   "data-[focused]:bg-ds-background-neutral-subtle-hovered data-[pressed]:bg-ds-background-neutral-pressed " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-ds-text-disabled";
 

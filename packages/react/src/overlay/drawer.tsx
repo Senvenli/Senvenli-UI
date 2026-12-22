@@ -22,7 +22,7 @@ export type DrawerProps = OpenProps & {
   children: React.ReactNode;
   /** Sticky at the bottom: the record's actions. */
   footer?: React.ReactNode;
-  /** small 380px, large 560px (medium reads as large). */
+  /** small 380px, large 560px (medium reads as large); the full width on phones (below 640px). */
   size?: OverlaySize;
   /**
    * The edge it slides in from, at every width (the app decides, e.g. `bottom` on phones): `end` (default) and

@@ -36,12 +36,12 @@ export type SelectItem = {
 export const ITEM_ICON = "inline-flex shrink-0 items-center";
 
 /**
- * Options are 32px on `ds-radius-small`; hover and the keyboard cursor fill
+ * Options are 32px (44px below 640px, for a finger) on `ds-radius-small`; hover and the keyboard cursor fill
  * `ds-background-neutral-subtle-hovered`, keyboard focus adds the 2px inner
  * border (owner rule), selected fills `ds-background-selected`.
  */
 export const OPTION =
-  "flex min-h-8 cursor-pointer items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body text-ds-text outline-hidden select-none " +
+  "flex min-h-8 max-sm:min-h-11 cursor-pointer items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body text-ds-text outline-hidden select-none " +
   "data-[hovered]:bg-ds-background-neutral-subtle-hovered data-[focused]:bg-ds-background-neutral-subtle-hovered " +
   "data-[selected]:bg-ds-background-selected data-[selected]:data-[focused]:bg-ds-background-selected-hovered " +
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused " +
