@@ -4,11 +4,12 @@ import * as React from "react";
 import { Heading, useLocale } from "react-aria-components";
 import { cn } from "../utils";
 import { MotionScope, type ComponentRadius, type WithMotion } from "../defaults";
+import { ACTION_STACK_REVERSED, ACTION_TIGHT, useActionStack } from "../action/action-stack";
 import { Button } from "../action/button";
 import { IconGlyph, type IconName } from "../display/icon";
 import { TextField } from "../form/text-field";
 import { cancelLabel as defaultCancelLabel, typeToConfirmLabel } from "../i18n";
-import { ACTION_PAIR, DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
+import { DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
 
 export type AlertDialogProps = OpenProps & {
   /**
@@ -31,8 +32,8 @@ export type AlertDialogProps = OpenProps & {
   /**
    * The cancel button's text, and so its accessible name ("No, keep it"), in place of the library's "Cancel"
    *. The app passes it already localized; the DS does not translate it. Left out (or `""`), the
-   * locale's "Cancel" renders and the DOM is unchanged. A long label wraps inside the button, beside the
-   * confirm button; focus, Esc and the pending lock are the same either way.
+   * locale's "Cancel" renders and the DOM is unchanged. When the two buttons do not fit side by side they
+   * stack at full width, where a long label wraps; focus, Esc and the pending lock are the same either way.
    */
   cancelLabel?: string;
   /**
@@ -97,6 +98,7 @@ function AlertContent({
 }: Omit<AlertDialogProps, keyof OpenProps | "aria-describedby"> & { descriptionId: string; close: () => void; pending: boolean; setPending: (pending: boolean) => void }) {
   const { locale } = useLocale();
   const cancel = React.useRef<HTMLButtonElement>(null);
+  const footer = useActionStack();
   const [typed, setTyped] = React.useState("");
   // "Cancel" first: the destructive button never has default focus.
   React.useEffect(() => cancel.current?.focus(), []);
@@ -142,7 +144,7 @@ function AlertContent({
           />
         </div>
       )}
-      <div data-slot="alert-dialog-footer" className={cancelLabel?.trim() ? `${ALERT_FOOTER} ${ACTION_PAIR} ${CUSTOM_CANCEL_FOOTER}` : `${ALERT_FOOTER} ${ACTION_PAIR}`}>
+      <div ref={footer} data-slot="alert-dialog-footer" className={cancelLabel?.trim() ? `${ALERT_FOOTER} ${ACTION_STACK_REVERSED} ${ACTION_TIGHT} ${CUSTOM_CANCEL_FOOTER}` : `${ALERT_FOOTER} ${ACTION_STACK_REVERSED} ${ACTION_TIGHT}`}>
         <Button ref={cancel} variant="subtle" onPress={close} isDisabled={pending} data-slot="alert-dialog-cancel">{cancelLabel?.trim() || defaultCancelLabel(locale)}</Button>
         <Button
           variant="primary"
