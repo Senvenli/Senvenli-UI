@@ -8,7 +8,7 @@ import { MotionScope, useRadius, type ComponentRadius, type WithMotion, useMotio
 import { Button } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { collapseSheetLabel, discardCloseLabel, expandSheetLabel, keepEditingLabel, unsavedBodyLabel, unsavedTitleLabel } from "../i18n";
-import { BLANKET, DIALOG_ELEMENT, DRAWER_WIDTH, type OpenProps, OverlayContents, type OverlaySize, hasDescription, useOverlayOpen } from "./overlay-base";
+import { ACTION_PAIR, BLANKET, DIALOG_ELEMENT, DRAWER_WIDTH, type OpenProps, OverlayContents, type OverlaySize, hasDescription, useOverlayOpen } from "./overlay-base";
 
 export type DrawerProps = OpenProps & {
   title: React.ReactNode;
@@ -145,7 +145,7 @@ function UnsavedPrompt({ isOpen, onKeep, onDiscard }: { isOpen: boolean; onKeep:
         <AriaDialog role="alertdialog" data-slot="drawer-unsaved" className="flex flex-col gap-ds-150 p-ds-300 outline-hidden">
           <Heading slot="title" data-slot="drawer-unsaved-title" className="m-0 text-heading-small">{unsavedTitleLabel(locale)}</Heading>
           <span data-slot="drawer-unsaved-body" className="text-body text-ds-text-subtle">{unsavedBodyLabel(locale)}</span>
-          <div data-slot="drawer-unsaved-actions" className="flex flex-wrap justify-end gap-ds-100">
+          <div data-slot="drawer-unsaved-actions" className={`flex flex-wrap justify-end gap-ds-100 ${ACTION_PAIR}`}>
             <Button variant="subtle" autoFocus onPress={onKeep} data-slot="drawer-keep-editing">{keepEditingLabel(locale)}</Button>
             <Button variant="primary" tone="danger" onPress={onDiscard} data-slot="drawer-discard">{discardCloseLabel(locale)}</Button>
           </div>

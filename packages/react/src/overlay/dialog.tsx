@@ -7,7 +7,7 @@ import { MotionScope, type ComponentRadius, type WithMotion, useMotionAttribute 
 import { Button, type ButtonActionProps } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { cancelLabel as defaultCancelLabel } from "../i18n";
-import { BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, type OpenProps, OverlayContents, type OverlaySize, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
+import { ACTION_PAIR, BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, type OpenProps, OverlayContents, type OverlaySize, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
 
 /**
  * `isDisabled`: the action cannot be pressed yet, e.g. until the form is valid.
@@ -323,6 +323,9 @@ function DialogContent({
   ) : (
     <Heading {...partData?.title} slot="title" data-slot="dialog-title" className={titleClass}>{title}</Heading>
   );
+  const footerClass = !fullScreen
+    ? "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-100"
+    : footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER;
   const headerClass = fullScreen ? FULL_HEADER : "flex items-start justify-between gap-ds-200 px-ds-300 pt-ds-300";
   return (
     <DialogCloseContext.Provider value={close}>
@@ -355,7 +358,7 @@ function DialogContent({
           {...partData?.footer}
           data-slot="dialog-footer"
           data-layout={footerLayout === "spread" ? "spread" : undefined}
-          className={fullScreen ? (footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER) : "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-100"}
+          className={hasSecondary && primaryAction ? `${footerClass} ${ACTION_PAIR}` : footerClass}
         >
           {custom ? footer : null}
           {hasSecondary && (

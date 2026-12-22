@@ -65,6 +65,16 @@ export function OverlayContents({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * Added to a footer that holds exactly two actions: they stay side by side, on phones too. Each has its own width while
+ * both fit; then the labels wrap inside the buttons, which stay equally tall. The width a line is measured by is the
+ * longest word (`w-min`, grown up to the whole label), so the buttons go one above the other only when even that cannot
+ * fit. Phones get 8px side padding.
+ */
+export const ACTION_PAIR =
+  "[&>button]:h-auto [&>button]:min-h-ds-control [&>button]:w-min [&>button]:min-w-0 [&>button]:max-w-max! [&>button]:shrink [&>button]:grow " +
+  "[&>button]:self-stretch [&>button]:py-ds-075 [&>button]:whitespace-normal max-sm:[&>button]:px-ds-100";
+
+/**
  * The button that opens a Dialog, AlertDialog or Drawer: put it first, the overlay after it. Inside another
  * overlay (a Dialog in a Drawer) use this one, not React Aria's own DialogTrigger, which there only sees the
  * outer overlay's state.

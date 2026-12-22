@@ -8,7 +8,7 @@ import { Button } from "../action/button";
 import { IconGlyph, type IconName } from "../display/icon";
 import { TextField } from "../form/text-field";
 import { cancelLabel as defaultCancelLabel, typeToConfirmLabel } from "../i18n";
-import { DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
+import { ACTION_PAIR, DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
 
 export type AlertDialogProps = OpenProps & {
   /**
@@ -31,8 +31,8 @@ export type AlertDialogProps = OpenProps & {
   /**
    * The cancel button's text, and so its accessible name ("No, keep it"), in place of the library's "Cancel"
    *. The app passes it already localized; the DS does not translate it. Left out (or `""`), the
-   * locale's "Cancel" renders and the DOM is unchanged. A long label wraps inside the button, which takes at
-   * most the footer's width; focus, Esc and the pending lock are the same either way.
+   * locale's "Cancel" renders and the DOM is unchanged. A long label wraps inside the button, beside the
+   * confirm button; focus, Esc and the pending lock are the same either way.
    */
   cancelLabel?: string;
   /**
@@ -142,7 +142,7 @@ function AlertContent({
           />
         </div>
       )}
-      <div data-slot="alert-dialog-footer" className={cancelLabel?.trim() ? `${ALERT_FOOTER} ${CUSTOM_CANCEL_FOOTER}` : ALERT_FOOTER}>
+      <div data-slot="alert-dialog-footer" className={cancelLabel?.trim() ? `${ALERT_FOOTER} ${ACTION_PAIR} ${CUSTOM_CANCEL_FOOTER}` : `${ALERT_FOOTER} ${ACTION_PAIR}`}>
         <Button ref={cancel} variant="subtle" onPress={close} isDisabled={pending} data-slot="alert-dialog-cancel">{cancelLabel?.trim() || defaultCancelLabel(locale)}</Button>
         <Button
           variant="primary"
