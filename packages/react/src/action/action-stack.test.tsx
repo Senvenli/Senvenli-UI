@@ -55,6 +55,23 @@ describe("ActionGroup", () => {
     expect(row("action-group").hasAttribute("data-stacked")).toBe(false);
   });
 
+  it("fills the row on a phone, only a row of two or more buttons that is not stacked", () => {
+    show(<ActionGroup>{three}</ActionGroup>);
+    const fill = row("action-group").className.split(" ").filter((rule) => rule.startsWith("max-sm:"));
+    expect(fill.map((rule) => rule.slice(rule.lastIndexOf(":") + 1))).toEqual(["flex-1", "min-w-max"]);
+    const selects = (html: string) => {
+      const host = document.createElement("div");
+      host.innerHTML = html;
+      const selector = fill[0]!.slice("max-sm:[&".length, fill[0]!.lastIndexOf("]"));
+      return host.querySelectorAll(`div${selector}`).length;
+    };
+    expect(selects("<div><button>A</button><a>B</a></div>")).toBe(2);
+    expect(selects("<div data-stacked><button>A</button><button>B</button></div>")).toBe(0);
+    expect(selects("<div><button>A</button></div>")).toBe(0);
+    expect(selects("<div><span>Saved</span><button>A</button></div>")).toBe(0);
+    expect(selects("<div><button data-icon-only>A</button><button>B</button></div>")).toBe(1);
+  });
+
   it("puts the main action on top: the last one with align end, the first one otherwise", () => {
     show(<ActionGroup align="start">{three}</ActionGroup>);
     expect(row("action-group").className.split(" ")).toContain("data-[stacked]:flex-col");

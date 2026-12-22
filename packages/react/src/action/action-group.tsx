@@ -16,7 +16,7 @@ const ALIGN = { start: "justify-start", center: "justify-center", end: "justify-
 
 /**
  * The actions of a form, a card or a panel: side by side while they fit, otherwise one under the other, each as wide as
- * the group. Never two rows of buttons with different widths. The footers of Dialog, AlertDialog, Drawer, Card and Form
+ * the group. On phones the row is filled: equally wide buttons, or more for a longer label. Never two rows of buttons with different widths. The footers of Dialog, AlertDialog, Drawer, Card and Form
  * and EmptyState's actions do the same on their own; use this for a row of your own.
  */
 export function ActionGroup({ children, align = "end" }: ActionGroupProps) {

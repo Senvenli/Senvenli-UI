@@ -152,7 +152,7 @@ export function EmptyState({ icon, title, headingLevel, description, primaryActi
       autoFocusTitle={autoFocusTitle}
     >
       {(primaryAction != null || secondaryAction != null) && (
-        <div ref={actions} data-slot="empty-state-actions" className={`flex flex-wrap items-center justify-center gap-ds-100 ${ACTION_STACK}`}>
+        <div ref={actions} data-slot="empty-state-actions" className={`flex flex-wrap items-center justify-center gap-ds-100 max-sm:w-full ${ACTION_STACK}`}>
           {primaryAction}
           {secondaryAction}
         </div>
