@@ -30,6 +30,13 @@ export const DRAWER_WIDTH: Record<OverlaySize, string> = {
   large: "w-140",
 };
 
+/**
+ * The frame every window shares (Dialog, AlertDialog, Drawer): the header and the footer are bands, a soft ground with a
+ * line towards the body, which keeps the window's own surface. A window without actions has no footer band.
+ */
+export const HEADER_BAND = "border-b border-ds-border bg-ds-background-neutral/50";
+export const FOOTER_BAND = "border-t border-ds-border bg-ds-background-neutral/50";
+
 /** The scrim: `ds-blanket`, fading in `ds-duration-slow`; still for reduced motion. */
 export const BLANKET =
   "fixed inset-0 z-50 bg-ds-blanket transition-opacity duration-(--ds-duration-slow) ease-ds-enter " +

@@ -9,7 +9,7 @@ import { Button } from "../action/button";
 import { IconGlyph, type IconName } from "../display/icon";
 import { TextField } from "../form/text-field";
 import { cancelLabel as defaultCancelLabel, typeToConfirmLabel } from "../i18n";
-import { DialogFrame, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
+import { DialogFrame, FOOTER_BAND, HEADER_BAND, type OpenProps, useOverlayOpen, useReturnFocus } from "./overlay-base";
 
 export type AlertDialogProps = OpenProps & {
   /**
@@ -91,7 +91,7 @@ const CUSTOM_CANCEL_FOOTER =
   "[&>[data-slot=alert-dialog-cancel]]:py-ds-075 [&>[data-slot=alert-dialog-cancel]]:whitespace-normal [&>[data-slot=alert-dialog-cancel]]:text-center " +
   "[&>[data-slot=alert-dialog-cancel]]:break-words";
 
-const ALERT_FOOTER = "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-200";
+const ALERT_FOOTER = `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200`;
 
 function AlertContent({
   tone = "danger", title, children, confirmLabel, cancelLabel, onConfirm, requireTypedConfirmation, typedConfirmationLabel, icon, returnFocusRef, isConfirmDisabled, descriptionId, close, pending, setPending,
@@ -122,17 +122,15 @@ function AlertContent({
   const glyph = ALERT_ICON[tone];
   return (
     <>
-      <div data-slot="alert-dialog-header" className="flex items-start gap-ds-200 px-ds-300 pt-ds-300">
+      <div data-slot="alert-dialog-header" className={`flex shrink-0 items-center gap-ds-150 ${HEADER_BAND} px-ds-300 py-ds-200`}>
         <span data-slot="alert-dialog-icon" className={cn("grid size-10 shrink-0 place-items-center rounded-ds-full", glyph.className)}>
           <IconGlyph name={icon ?? glyph.name} />
         </span>
-        <div data-slot="alert-dialog-text" className="flex min-w-0 flex-col gap-ds-050">
-          <Heading slot="title" data-slot="alert-dialog-title" className="m-0 text-heading-medium">{title}</Heading>
-          <div id={descriptionId} data-slot="alert-dialog-description" className="text-body text-ds-text-subtle">{children}</div>
-        </div>
+        <Heading slot="title" data-slot="alert-dialog-title" className="m-0 min-w-0 text-heading-medium">{title}</Heading>
       </div>
-      {requireTypedConfirmation !== undefined && (
-        <div data-slot="alert-dialog-body" className="px-ds-300 pt-ds-200">
+      <div data-slot="alert-dialog-body" className="relative flex min-h-0 flex-1 flex-col gap-ds-200 overflow-y-auto px-ds-300 py-ds-200">
+        <div id={descriptionId} data-slot="alert-dialog-description" className="text-body text-ds-text-subtle">{children}</div>
+        {requireTypedConfirmation !== undefined && (
           <TextField
             label={typedConfirmationLabel ?? typeToConfirmLabel(locale, requireTypedConfirmation)}
             value={typed}
@@ -142,8 +140,8 @@ function AlertContent({
             autoComplete="off"
             isDisabled={pending}
           />
-        </div>
-      )}
+        )}
+      </div>
       <div ref={footer} data-slot="alert-dialog-footer" className={cancelLabel?.trim() ? `${ALERT_FOOTER} ${ACTION_STACK_REVERSED} ${ACTION_TIGHT} ${CUSTOM_CANCEL_FOOTER}` : `${ALERT_FOOTER} ${ACTION_STACK_REVERSED} ${ACTION_TIGHT}`}>
         <Button ref={cancel} variant="subtle" onPress={close} isDisabled={pending} data-slot="alert-dialog-cancel">{cancelLabel?.trim() || defaultCancelLabel(locale)}</Button>
         <Button
