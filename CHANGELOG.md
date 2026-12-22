@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.15 (2026-12-23)
+
+- `@senvenli/react`: the `lucide-react` peer range is now `>=1.34.0 <1.96.0` (was `<1.93.0`), tested on 1.34.0 and
+  1.95.0. Between 1.92.0 and 1.95.0 Lucide removed, renamed and redrew nothing; it added seven icons.
+- Docs: the site draws with lucide-react 1.95.0.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change; released at the same version.
+
 ## 0.4.14 (2026-12-22)
 
 - `@senvenli/react` FieldGroup (new): joins fields into one frame, such as a search bar of text, select and date with
