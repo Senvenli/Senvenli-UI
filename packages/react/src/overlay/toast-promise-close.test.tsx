@@ -95,12 +95,18 @@ describe("toast.promise: never an endless spinner", () => {
     expect(report).toHaveBeenCalledTimes(2);
   });
 
-  it("one dismissed while it runs does not come back with its result", async () => {
+  // Guards the clean-up of stored states; this was already so before it.
+  it("one dismissed while it runs stays gone, and the promise still gives its result", async () => {
     page();
-    let resolve!: () => void;
-    act(() => void toast.promise(new Promise<void>((done) => (resolve = done)), WORDS));
-    act(() => clearToastsForTests());
-    await act(async () => resolve());
+    let resolve!: (value: string) => void;
+    let returned!: Promise<string>;
+    act(() => {
+      returned = toast.promise(new Promise<string>((done) => (resolve = done)), WORDS);
+    });
+    fireEvent.click(shown()!.querySelector("[data-slot='toast-close']")!);
+    expect(shown()).toBeNull();
+    await act(async () => resolve("order 12"));
+    await expect(returned).resolves.toBe("order 12");
     expect(shown()).toBeNull();
   });
 });
