@@ -11,7 +11,7 @@
     "PageHeaderBar",
     "PageHeaderProvider"
   ],
-  "description": "An app page's header bar: menu button on small screens, the page title and its actions, in one row on phones.",
+  "description": "An app page's header bar: menu button on small screens, the page title and its actions, laid out for phones too.",
   "keywords": [
     "page header",
     "title bar",

@@ -38,28 +38,51 @@ export type PageHeaderBarProps = {
   onMenuPress: () => void;
 };
 
-/** The bar below 640px: the title and the line under it on one line each, the back arrow centred beside them. */
+/** The title below 640px: beside a back arrow it and the line under it are one line each, with the arrow centred. */
 const PHONE_TITLE =
-  "max-sm:[&_[data-slot=page-header-back-row]]:items-center max-sm:[&_[data-slot=page-header-text]>[data-slot=heading]]:truncate " +
-  "max-sm:[&_[data-slot=page-header-text]>[data-slot=text]]:truncate max-sm:[&_[data-phone-description=hidden]>[data-slot=text]]:hidden";
+  "max-sm:[&_[data-slot=page-header-back-row]]:items-center max-sm:[&_[data-slot=page-header-back-row]_[data-slot=heading]]:truncate " +
+  "max-sm:[&_[data-slot=page-header-back-row]_[data-slot=page-header-text]>[data-slot=text]]:truncate " +
+  "max-sm:[&_[data-phone-description=hidden]>[data-slot=text]]:hidden";
+
+/**
+ * The bar below 640px on a page without `back`: the menu button and the actions in the first row, the title in a row of
+ * its own under them, from the page's edge. The menu button and the title share a box on wider screens; here it is
+ * `contents`, so each finds its own row.
+ */
+const PHONE_MENU_PAGE =
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))]:flex-row max-sm:[&:not(:has([data-slot=page-header-back-row]))]:flex-wrap " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))]:items-center " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))>[data-slot=page-header-start]]:contents " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))_[data-slot=page-header-title]]:order-1 " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))_[data-slot=page-header-title]]:basis-full " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))>[data-slot=page-header-actions]]:ms-auto " +
+  "max-sm:[&:not(:has([data-slot=page-header-back-row]))>[data-slot=page-header-actions]]:shrink";
+
+/**
+ * The bar below 640px when everything shares one row: the title keeps 8rem at least. A long status (or 200% text) that
+ * would take that too moves to a row of its own, with the actions, at the end.
+ */
+const PHONE_ONE_ROW =
+  "max-sm:has-[[data-one-row]]:flex-wrap max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-start]]:basis-32 " +
+  "max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-actions]]:ms-auto";
 
 /**
  * The panel's top bar (admin apps): the menu button under 1024px, then the page's title and its
  * actions, which the page passes through `PageHeader`. The shell renders it outside the box that scrolls.
- * On a page with `back` the menu button is hidden: the way out is the back link, and the menu is on the page it leads to.
- * Below 640px the title and the line under it are cut to one line each, and `primaryAction`, `secondaryActions` and
- * `status` share the title's row. A page that passes `actions` keeps them in a row of their own there, so a search field
- * never squeezes the title.
+ * Below 640px a page with `back` is one row without the menu button, which is on the page the back link leads to: the back
+ * link, the title and the line under it (each cut to one line), then `status` and the actions given as data; `actions`
+ * keeps a row of its own there. A page without `back` has two: the menu button and the actions, then the title and the
+ * whole line under it from the page's edge.
  */
 export function PageHeaderBar({ menuLabel, onMenuPress }: PageHeaderBarProps) {
   const slots = React.useContext(PageHeaderContext);
   return (
     <header
       data-slot="page-header-bar"
-      className="flex shrink-0 flex-col gap-ds-100 border-b border-ds-border bg-ds-surface px-ds-200 py-ds-100 sm:min-h-16 sm:flex-row sm:items-center sm:justify-between sm:gap-ds-150 sm:px-ds-400 has-[[data-one-row]]:flex-row has-[[data-one-row]]:items-center"
+      className={`flex shrink-0 flex-col gap-ds-100 border-b border-ds-border bg-ds-surface px-ds-200 py-ds-100 sm:min-h-16 sm:flex-row sm:items-center sm:justify-between sm:gap-ds-150 sm:px-ds-400 has-[[data-one-row]]:flex-row has-[[data-one-row]]:items-center ${PHONE_ONE_ROW} ${PHONE_MENU_PAGE}`}
     >
-      <div className="group/start flex min-w-0 flex-1 items-center gap-ds-150 sm:has-[[data-slot=page-header-back-row]]:items-start">
-        <span data-slot="page-header-menu" className="flex group-has-[[data-slot=page-header-back-row]]/start:hidden lg:hidden">
+      <div data-slot="page-header-start" className="group/start flex min-w-0 flex-1 items-center gap-ds-150 sm:has-[[data-slot=page-header-back-row]]:items-start">
+        <span data-slot="page-header-menu" className="flex max-sm:group-has-[[data-slot=page-header-back-row]]/start:hidden lg:hidden">
           <Button variant="subtle" iconOnly iconBefore="menu" aria-label={menuLabel} onPress={onMenuPress} />
         </span>
         <div ref={slots?.setTitleNode} data-slot="page-header-title" className={`min-w-0 flex-1 ${PHONE_TITLE}`} />
@@ -104,6 +127,8 @@ export type PageHeaderAction = {
   isDisabled?: boolean;
   /** The button shows a spinner and ignores presses; behind the three dots the item is disabled. */
   isPending?: boolean;
+  /** Leaves the action out of the bar on phones (below 640px), for one the page itself shows there: a link to another page. */
+  hideOnPhone?: boolean;
   /**
    * The button on screen that stands for the action: its own, or the three dots. Give it to a Dialog's
    * `returnFocusRef` when the action opens one, so focus comes back to it.
@@ -129,8 +154,8 @@ type PageHeaderBaseProps = {
   /** One line under the title. */
   description?: React.ReactNode;
   /**
-   * The line under the title in the bar on phones (below 640px): `line` (default) cuts it to one line, `hidden` leaves
-   * it out, for screen readers too.
+   * The line under the title in the bar on phones (below 640px). `line` (default) shows it: beside a back link cut to one
+   * line, otherwise whole. `hidden` leaves it out, for screen readers too.
    */
   phoneDescription?: "line" | "hidden";
   /** The page's one main action, at the end. In the bar on phones it is an icon button that keeps its name. */
@@ -141,13 +166,13 @@ type PageHeaderBaseProps = {
   actionsLabel?: string;
   /**
    * Short text about the page's state, before the actions ("Saved"), or "Could not save" with a Retry button. It is never
-   * cut: in the bar on phones the title gives way, and text wider than half the screen wraps. Announcing a change is
-   * the app's (`role="status"`).
+   * cut: in the bar on phones text wider than half the screen wraps, and what leaves the title too little room goes under
+   * it. Announcing a change is the app's (`role="status"`).
    */
   status?: React.ReactNode;
   /**
-   * Anything else the header holds: filters, a search field. In the bar on phones it makes a row of its own, with the
-   * actions above in it; without it everything shares the title's row.
+   * Anything else the header holds: filters, a search field. In the bar on phones, on a page with `back`, it makes a row
+   * of its own with the actions above in it; without it everything shares the title's row.
    */
   actions?: React.ReactNode;
 };
@@ -311,16 +336,19 @@ export function PageHeader(props: PageHeaderProps) {
     "PageHeader: `back` and `breadcrumbs` are both set; breadcrumbs win. Use one way back.",
   );
   const text = <TitleBlock title={title} description={description} phoneDescription={phoneDescription} breadcrumbs={breadcrumbs} back={back} />;
-  const hasSet = primaryAction != null || (secondaryActions != null && secondaryActions.length > 0) || status != null;
-  const set = (compact: boolean) =>
-    hasSet && <ActionSet primaryAction={primaryAction} secondaryActions={secondaryActions} actionsLabel={actionsLabel} status={status} compact={compact} />;
+  const compact = narrow && slots != null;
+  const isShown = (action: PageHeaderAction) => !(compact && action.hideOnPhone);
+  const main = primaryAction && isShown(primaryAction) ? primaryAction : undefined;
+  const others = secondaryActions?.filter(isShown) ?? [];
+  const hasSet = main != null || others.length > 0 || status != null;
+  const set = <ActionSet primaryAction={main} secondaryActions={others} actionsLabel={actionsLabel} status={status} compact={compact} />;
   if (slots?.titleNode) {
     return (
       <>
         {createPortal(text, slots.titleNode)}
         {actions != null && slots.actionsNode && createPortal(actions, slots.actionsNode)}
         {hasSet && slots.actionsNode && createPortal(
-          <div data-slot="page-header-action-set" data-one-row={actions == null || undefined} className="flex min-w-0 items-center gap-ds-100">{set(narrow)}</div>,
+          <div data-slot="page-header-action-set" data-one-row={actions == null || undefined} className="flex min-w-0 items-center gap-ds-100">{set}</div>,
           slots.actionsNode,
         )}
       </>
@@ -336,7 +364,7 @@ export function PageHeader(props: PageHeaderProps) {
       {(actions != null || hasSet) && (
         <div data-slot="page-header-inline-actions" className="flex shrink-0 flex-wrap items-center gap-ds-100">
           {actions}
-          {set(false)}
+          {hasSet && set}
         </div>
       )}
     </div>

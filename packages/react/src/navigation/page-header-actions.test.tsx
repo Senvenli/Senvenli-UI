@@ -73,6 +73,19 @@ describe("PageHeader actions as data", () => {
     await waitFor(() => expect(document.activeElement).toBe(more));
   });
 
+  it("hideOnPhone leaves an action out of the bar on a phone only", () => {
+    const secondaryActions = [action("routes", { hideOnPhone: true } as Partial<PageHeaderAction>), action("edit")];
+    show({ title: "Countries", secondaryActions });
+    expect(names()).toEqual(["Routes", "Edit"]);
+    cleanup();
+    // The one left is an icon, not a menu of one.
+    show({ title: "Countries", secondaryActions }, { phone: true });
+    expect(names()).toEqual(["Edit"]);
+    cleanup();
+    show({ title: "Countries", secondaryActions: secondaryActions.slice(0, 1) }, { phone: true });
+    expect(slot("page-header-actions").childElementCount).toBe(0);
+  });
+
   it("actionsLabel names the three dots", () => {
     show({ title: "Invoice", actionsLabel: "Invoice actions", secondaryActions: [action("edit"), action("print")] }, { phone: true });
     expect(names()).toEqual(["Invoice actions"]);
@@ -124,11 +137,29 @@ describe("PageHeader actions as data", () => {
 describe("PageHeaderBar on a phone", () => {
   const marked = () => slot("page-header-bar").querySelector("[data-one-row]") !== null;
 
-  it("shares one row, unless the page passes its own actions", () => {
-    show({ title: "Invoice", primaryAction: action("send"), status: "Saved" });
+  it("without back: the menu button and the actions first, the title in a full row under them", () => {
+    show({ title: "Invoices", description: "All invoices", primaryAction: action("send") });
+    const bar = slot("page-header-bar");
+    expect(slot("page-header-start").parentElement).toBe(bar);
+    expect(slot("page-header-actions").parentElement).toBe(bar);
+    const page = "max-sm:[&:not(:has([data-slot=page-header-back-row]))";
+    expect(bar.className.split(" ")).toEqual(expect.arrayContaining([
+      `${page}]:flex-wrap`, `${page}>[data-slot=page-header-start]]:contents`,
+      `${page}_[data-slot=page-header-title]]:order-1`, `${page}_[data-slot=page-header-title]]:basis-full`,
+    ]));
+    // Only a title beside a back link is cut.
+    expect(slot("page-header-title").className.split(" ").filter((rule) => rule.endsWith(":truncate")).every((rule) => rule.includes("page-header-back-row"))).toBe(true);
+  });
+
+  it("with back: shares one row, unless the page passes its own actions", () => {
+    show({ title: "Invoice", back: { href: "/invoices", label: "Back to Invoices" }, primaryAction: action("send"), status: "Saved" });
     expect(marked()).toBe(true);
     expect(slot("page-header-status").textContent).toBe("Saved");
     expect(slot("page-header-bar").className.split(" ")).toContain("has-[[data-one-row]]:flex-row");
+    // The title keeps 8rem: a status that leaves less goes under it.
+    expect(slot("page-header-bar").className.split(" ")).toEqual(expect.arrayContaining([
+      "max-sm:has-[[data-one-row]]:flex-wrap", "max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-start]]:basis-32",
+    ]));
     cleanup();
     show({ title: "Invoices", primaryAction: action("send"), actions: <input aria-label="Search" /> });
     expect(marked()).toBe(false);
@@ -140,9 +171,10 @@ describe("PageHeaderBar on a phone", () => {
     expect(slot("page-header-status").className).not.toMatch(/truncate|overflow-hidden/);
   });
 
-  it("hides the menu button on a page with a way back", () => {
+  it("hides the menu button on a page with a way back, on phones only", () => {
     show({ title: "Invoice", back: { href: "/invoices", label: "Back to Invoices" } });
-    expect(slot("page-header-menu").className.split(" ")).toContain("group-has-[[data-slot=page-header-back-row]]/start:hidden");
+    expect(slot("page-header-menu").className.split(" ")).toContain("max-sm:group-has-[[data-slot=page-header-back-row]]/start:hidden");
+    expect(slot("page-header-menu").className.split(" ")).not.toContain("group-has-[[data-slot=page-header-back-row]]/start:hidden");
     expect(slot("page-header-menu").parentElement!.querySelector("[data-slot=page-header-back-row]")).not.toBeNull();
   });
 
