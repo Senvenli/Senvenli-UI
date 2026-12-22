@@ -62,7 +62,9 @@ const promiseStates = new Map<string, PromiseState>();
 const promiseListeners = new Set<() => void>();
 let promiseCounter = 0;
 
-function setPromiseState(id: string, state: PromiseState) {
+/** Updates a toast that is still in the queue; one dismissed while it ran stays gone. */
+function settlePromiseState(id: string, state: PromiseState) {
+  if (!promiseStates.has(id)) return;
   promiseStates.set(id, state);
   promiseListeners.forEach((listener) => listener());
 }
@@ -89,6 +91,17 @@ export type ToastPromiseMessages<T> = {
   description?: string;
 };
 
+/** The app's words for a result; a message function that throws is reported and gives nothing. */
+function messageFor<A>(message: string | ((arg: A) => string), arg: A): string | undefined {
+  if (typeof message !== "function") return message;
+  try {
+    return message(arg);
+  } catch (error) {
+    console.error("toast.promise: a message function threw.", error);
+    return undefined;
+  }
+}
+
 /** One queue for the page: three toasts at most on screen, the rest wait their turn. */
 const queue = new ToastQueue<ToastContent>({ maxVisibleToasts: 3 });
 
@@ -106,23 +119,34 @@ type ToastShortcut = (title: string, options?: Omit<ToastOptions, "title" | "ton
 
 /**
  * One toast for a task that takes a moment: a spinner with `loading` while the promise runs, then, in place, the
- * success or the error. A success closes after the usual time; an error stays until dismissed. Returns the same
- * promise, so the caller can still await it.
+ * success or the error. A success closes after the usual time, paused while the toasts are hovered or focused; an
+ * error stays until dismissed. Returns the same promise, so the caller can still await it; a `work` function that
+ * throws counts as rejected.
  */
 function showPromise<T>(work: Promise<T> | (() => Promise<T>), messages: ToastPromiseMessages<T>): Promise<T> {
   const id = `toast-promise-${++promiseCounter}`;
-  setPromiseState(id, { status: "pending", title: messages.loading, description: messages.description });
-  const key = queue.add({ title: messages.loading, description: messages.description, tone: "information", pendingId: id });
-  const promise = typeof work === "function" ? work() : work;
+  const description = messages.description;
+  promiseStates.set(id, { status: "pending", title: messages.loading, description });
+  const key = queue.add(
+    { title: messages.loading, description, tone: "information", pendingId: id },
+    { onClose: () => void promiseStates.delete(id) },
+  );
+  let promise: Promise<T>;
+  try {
+    promise = typeof work === "function" ? work() : work;
+  } catch (error) {
+    promise = Promise.reject(error);
+  }
   promise.then(
     (value) => {
-      const title = typeof messages.success === "function" ? messages.success(value) : messages.success;
-      setPromiseState(id, { status: "success", title, description: messages.description });
-      setTimeout(() => queue.close(key), DEFAULT_TIMEOUT);
+      const title = messageFor(messages.success, value);
+      // Nothing to say about a success: the toast goes rather than spin on. ToastItem times the close.
+      if (title === undefined) queue.close(key);
+      else settlePromiseState(id, { status: "success", title, description });
     },
     (error: unknown) => {
-      const title = typeof messages.error === "function" ? messages.error(error) : messages.error;
-      setPromiseState(id, { status: "danger", title, description: messages.description });
+      // A failure is never dropped: without its own words the toast turns red over the loading ones.
+      settlePromiseState(id, { status: "danger", title: messageFor(messages.error, error) ?? messages.loading, description });
     },
   );
   return promise;
@@ -234,10 +258,69 @@ const PLACEMENT = { inline: "inline", "below-start": "below-start", "below-end":
 
 type QueuedToast = Parameters<typeof AriaToast>[0]["toast"] & { content: ToastContent; key: string };
 
+/**
+ * Closes a toast.promise success after the usual time. React Aria starts a toast's timer when it appears, before the
+ * result is known, so this one is kept here, with the same pauses: while the region is hovered or holds focus.
+ */
+function useCloseAfterSuccess(toastRef: React.RefObject<HTMLElement | null>, key: string, active: boolean) {
+  React.useEffect(() => {
+    const region = toastRef.current?.closest<HTMLElement>("[data-slot='toast-region']");
+    if (!active || !region) return;
+    let hovered = region.matches(":hover");
+    let focused = region.contains(document.activeElement);
+    let remaining = DEFAULT_TIMEOUT;
+    let started = 0;
+    let timer: number | undefined;
+    const update = () => {
+      if (hovered || focused) {
+        if (timer === undefined) return;
+        window.clearTimeout(timer);
+        timer = undefined;
+        remaining -= Date.now() - started;
+      } else if (timer === undefined) {
+        started = Date.now();
+        timer = window.setTimeout(() => queue.close(key), Math.max(0, remaining));
+      }
+    };
+    // A touch is not a hover, as in React Aria.
+    const onEnter = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      hovered = true;
+      update();
+    };
+    const onLeave = () => {
+      hovered = false;
+      update();
+    };
+    const onFocusIn = () => {
+      focused = true;
+      update();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      focused = region.contains(event.relatedTarget as Node | null);
+      update();
+    };
+    region.addEventListener("pointerenter", onEnter);
+    region.addEventListener("pointerleave", onLeave);
+    region.addEventListener("focusin", onFocusIn);
+    region.addEventListener("focusout", onFocusOut);
+    update();
+    return () => {
+      window.clearTimeout(timer);
+      region.removeEventListener("pointerenter", onEnter);
+      region.removeEventListener("pointerleave", onLeave);
+      region.removeEventListener("focusin", onFocusIn);
+      region.removeEventListener("focusout", onFocusOut);
+    };
+  }, [toastRef, key, active]);
+}
+
 /** One toast; a toast.promise toast reads its live state and turns its spinner into the result in place. */
 function ToastItem({ item }: { item: QueuedToast }) {
   const live = usePromiseState(item.content.pendingId);
   const pending = live?.status === "pending";
+  const toastRef = React.useRef<HTMLDivElement>(null);
+  useCloseAfterSuccess(toastRef, item.key, live?.status === "success");
   const tone: ToastTone = live ? (live.status === "pending" ? "information" : live.status) : (item.content.tone ?? "information");
   const title = live?.title ?? item.content.title;
   const description = live?.description ?? item.content.description;
@@ -273,6 +356,7 @@ function ToastItem({ item }: { item: QueuedToast }) {
   );
   return (
     <AriaToast
+      ref={toastRef}
       toast={item}
       data-slot="toast"
       data-tone={tone}
