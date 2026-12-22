@@ -6,7 +6,9 @@ import { aliases } from "./aliases.ts";
 export default defineConfig({
   // reactRouter() brings its own React transform: @vitejs/plugin-react must not run beside it.
   plugins: [tailwindcss(), reactRouter()],
-  resolve: { alias: aliases },
+  // @senvenli/react is compiled from its sources (aliases.ts); without dedupe its lucide-react import would resolve
+  // from packages/react, the lowest supported version, not the one this site pins.
+  resolve: { alias: aliases, dedupe: ["lucide-react"] },
   build: {
     rollupOptions: {
       // The library's files start with "use client" (for Next); a bundle has no use for it and Rollup says so once per file.
