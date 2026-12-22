@@ -1,0 +1,229 @@
+{
+  "$schema": "https://design.senvenli.com/schema/component.full.json",
+  "kind": "component",
+  "family": "form",
+  "status": "alpha",
+  "import": "@senvenli/react/form",
+  "name": "field-group",
+  "title": "Field group",
+  "exports": [
+    "FieldGroup"
+  ],
+  "description": "Joins several fields into one frame, each with its own label inside its segment: a search bar or a compact filter row.",
+  "keywords": [
+    "search bar",
+    "segmented",
+    "joined fields",
+    "filter row",
+    "compound field"
+  ],
+  "usage": {
+    "when": [
+      "Two to five short fields are read as one question (where, when, how many) and submitted together.",
+      "A compact filter row needs one frame instead of separate boxes."
+    ],
+    "instead": [
+      {
+        "use": "input-group",
+        "when": "One field needs prefix or suffix text, icons or buttons."
+      },
+      {
+        "use": "form",
+        "when": "The fields are a form to fill in, each with room for its own help text and error."
+      }
+    ]
+  },
+  "guidance": [
+    {
+      "rule": "Takes its width from its parent.",
+      "do": "Put it in a block or flex parent, or give a wrapper that sizes to its content a width (`w-[40rem] max-w-full`).",
+      "avoid": "A content-sized wrapper (inline-block, w-fit, a centred stack's child) with no width: the group collapses to nothing."
+    }
+  ],
+  "a11y": {
+    "builtIn": [
+      "The group is a named group; every field keeps its own label, keyboard and popover.",
+      "Tab moves from segment to segment; the group adds no stop of its own.",
+      "An error shows under the group and stays the field's own description.",
+      "Focus is the segment's border colour, never a ring, and stays while its popover is open."
+    ],
+    "youProvide": [
+      "An `aria-label` or `aria-labelledby` that names the whole group.",
+      "A visible label on every field."
+    ]
+  },
+  "related": [
+    "input-group",
+    "input",
+    "select",
+    "date-picker"
+  ],
+  "genui": {
+    "expose": false
+  },
+  "source": [
+    "src/form/field-group.tsx"
+  ],
+  "props": {
+    "FieldGroup": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": true,
+        "origin": "own",
+        "description": "The fields, in order: Input, Select, ComboBox, Autocomplete, DatePicker, DateRangePicker, DateField or TimeField,\neach with its own visible `label`; then at most one Button at the end."
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "Names the group (\"Find a venue\"); each field keeps its own label. Give this or `aria-labelledby`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "aria-labelledby",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The id of a visible heading that names the group.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "columns",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The segments' widths as a grid template (\"2fr 1fr 1fr auto\"). Equal widths by default, and `auto` for a trailing\nButton.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "stackBelow",
+        "type": "false | FieldGroupStackBelow",
+        "required": false,
+        "origin": "own",
+        "default": "\"40rem\"",
+        "description": "Below this width of the group itself the segments stack in one column. Default `\"40rem\"`; `false` never stacks.",
+        "schema": {
+          "enum": [
+            false,
+            "30rem",
+            "40rem",
+            "48rem"
+          ]
+        }
+      },
+      {
+        "name": "size",
+        "type": "FieldSize",
+        "required": false,
+        "origin": "own",
+        "description": "The size of every field in the group; the provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        }
+      },
+      {
+        "name": "variant",
+        "type": "FieldVariant",
+        "required": false,
+        "origin": "own",
+        "description": "How the frame is drawn, `outlined` (default) or `filled`; the provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "outlined",
+            "filled"
+          ]
+        }
+      },
+      {
+        "name": "radius",
+        "type": "ComponentRadius",
+        "required": false,
+        "origin": "own",
+        "description": "The frame's corners: `none`, `small`, `medium` (the design), `large` or `full`. The provider's default otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large",
+            "full"
+          ]
+        }
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "required": false,
+        "origin": "own",
+        "default": "false",
+        "description": "Disables every field and the Button. A field's own `isDisabled` still wins.",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "ds-background-danger",
+    "ds-background-disabled",
+    "ds-background-input",
+    "ds-background-input-hovered",
+    "ds-background-neutral",
+    "ds-background-neutral-hovered",
+    "ds-background-neutral-pressed",
+    "ds-background-neutral-subtle-hovered",
+    "ds-border",
+    "ds-border-bold",
+    "ds-border-danger",
+    "ds-border-focused",
+    "ds-easing-standard",
+    "ds-icon-subtle",
+    "ds-radius-control-medium",
+    "ds-radius-medium",
+    "ds-radius-small",
+    "ds-size-control",
+    "ds-size-control-compact",
+    "ds-size-control-large",
+    "ds-size-icon",
+    "ds-space-025",
+    "ds-space-050",
+    "ds-space-075",
+    "ds-space-100",
+    "ds-space-150",
+    "ds-space-200",
+    "ds-surface-sunken",
+    "ds-text",
+    "ds-text-danger",
+    "ds-text-disabled",
+    "ds-text-subtle",
+    "ds-text-subtlest"
+  ],
+  "strings": [
+    "newTab"
+  ],
+  "quality": {
+    "tests": true,
+    "a11y": false,
+    "docs": false,
+    "visual": false,
+    "dark": false,
+    "rtl": false,
+    "mcp": true,
+    "generic": true
+  }
+}

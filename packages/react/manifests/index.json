@@ -1192,6 +1192,25 @@
     "genui": false
   },
   {
+    "name": "field-group",
+    "title": "Field group",
+    "family": "form",
+    "status": "alpha",
+    "description": "Joins several fields into one frame, each with its own label inside its segment: a search bar or a compact filter row.",
+    "keywords": [
+      "search bar",
+      "segmented",
+      "joined fields",
+      "filter row",
+      "compound field"
+    ],
+    "import": "@senvenli/react/form",
+    "exports": [
+      "FieldGroup"
+    ],
+    "genui": false
+  },
+  {
     "name": "field",
     "title": "Field",
     "family": "form",

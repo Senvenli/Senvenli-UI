@@ -25,7 +25,7 @@ import { ITEM_ICON, SelectPopover, type SelectItem } from "./listbox";
  * draws a 2px edge (border + 1px inner line) in `ds-border-danger`.
  */
 export const SELECT_TRIGGER =
-  "relative flex w-full cursor-pointer items-center gap-ds-075 rounded-ds-control-medium border border-(--field-border) bg-(--field-bg) text-start text-body text-ds-text outline-hidden " +
+  "ds-field-frame relative flex w-full cursor-pointer items-center gap-ds-075 rounded-ds-control-medium border border-(--field-border) bg-(--field-bg) text-start text-body text-ds-text outline-hidden " +
   FIELD_VARIANT + " " +
   "transition-colors duration-(--ds-duration-instant) ease-ds-standard " +
   "data-[hovered]:bg-(--field-bg-hovered) " +
