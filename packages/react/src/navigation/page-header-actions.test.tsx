@@ -134,6 +134,12 @@ describe("PageHeaderBar on a phone", () => {
     expect(marked()).toBe(false);
   });
 
+  it("never cuts the status, which may hold a button", () => {
+    show({ title: "Settings", status: <>Could not save <button type="button">Retry</button></> }, { phone: true });
+    expect(within(slot("page-header-status")).getByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(slot("page-header-status").className).not.toMatch(/truncate|overflow-hidden/);
+  });
+
   it("hides the menu button on a page with a way back", () => {
     show({ title: "Invoice", back: { href: "/invoices", label: "Back to Invoices" } });
     expect(slot("page-header-menu").className.split(" ")).toContain("group-has-[[data-slot=page-header-back-row]]/start:hidden");

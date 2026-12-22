@@ -139,7 +139,11 @@ type PageHeaderBaseProps = {
   secondaryActions?: readonly PageHeaderAction[];
   /** The name of the three-dots button; "More actions" in the page's language by default. */
   actionsLabel?: string;
-  /** Short text about the page's state, before the actions ("Saved"). Announcing a change is the app's (`role="status"`). */
+  /**
+   * Short text about the page's state, before the actions ("Saved"), or "Could not save" with a Retry button. It is never
+   * cut: in the bar on phones the title gives way, and text wider than half the screen wraps. Announcing a change is
+   * the app's (`role="status"`).
+   */
   status?: React.ReactNode;
   /**
    * Anything else the header holds: filters, a search field. In the bar on phones it makes a row of its own, with the
@@ -268,7 +272,7 @@ function ActionSet({ primaryAction, secondaryActions = [], actionsLabel, status,
   return (
     <>
       {status != null && (
-        <div data-slot="page-header-status" className={compact ? "max-w-[30vw] min-w-0 truncate" : "min-w-0"}>{status}</div>
+        <div data-slot="page-header-status" className={compact ? "max-w-[50vw] shrink-0" : "min-w-0"}>{status}</div>
       )}
       {compact && secondaryActions.length > 1 ? (
         <MoreActions actions={secondaryActions} label={actionsLabel ?? moreActionsLabel(locale)} />
