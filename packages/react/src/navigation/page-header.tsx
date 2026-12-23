@@ -167,8 +167,8 @@ type PageHeaderBaseProps = {
   actionsLabel?: string;
   /**
    * Short text about the page's state, before the actions ("Saved"), or "Could not save" with a Retry button. It is never
-   * cut: in the bar on phones text wider than half the screen wraps, and what leaves the title too little room goes under
-   * it. Announcing a change is the app's (`role="status"`).
+   * cut: in the bar on phones what leaves the title too little room goes under it, and wraps only when that row is full.
+   * Announcing a change is the app's (`role="status"`).
    */
   status?: React.ReactNode;
   /**
