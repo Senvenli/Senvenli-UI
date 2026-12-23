@@ -418,8 +418,10 @@ export function BulkBar({ selectedCount, actions, onClear, "aria-label": label }
         {spoken}
       </span>
       {actions}
-      <span aria-hidden className="flex-1" />
-      <Button size="small" iconOnly iconBefore="x" aria-label={clearSelectionLabel(locale)} onPress={onClear} />
+      {/* At the bar's end, on its own line too when the actions leave no room beside them. */}
+      <span className="ms-auto inline-flex">
+        <Button size="small" iconOnly iconBefore="x" aria-label={clearSelectionLabel(locale)} onPress={onClear} />
+      </span>
     </AriaToolbar>
   );
 }
