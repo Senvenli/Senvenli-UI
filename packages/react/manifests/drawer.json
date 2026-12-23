@@ -135,10 +135,10 @@
         "schema": {
           "type": "string",
           "enum": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ]
         }
       },
@@ -187,6 +187,7 @@
     ]
   },
   "tokens": [
+    "ds-background-neutral",
     "ds-blanket",
     "ds-border",
     "ds-border-bold",

@@ -148,7 +148,7 @@
         "type": "string",
         "required": false,
         "origin": "own",
-        "description": "The cancel button's text, and so its accessible name (\"No, keep it\"), in place of the library's \"Cancel\"\n. The app passes it already localized; the DS does not translate it. Left out (or `\"\"`), the\nlocale's \"Cancel\" renders and the DOM is unchanged. A long label wraps inside the button, which takes at\nmost the footer's width; focus, Esc and the pending lock are the same either way.",
+        "description": "The cancel button's text, and so its accessible name (\"No, keep it\"), in place of the library's \"Cancel\"\n. The app passes it already localized; the DS does not translate it. Left out (or `\"\"`), the\nlocale's \"Cancel\" renders and the DOM is unchanged. When the two buttons do not fit side by side they\nstack at full width, where a long label wraps; focus, Esc and the pending lock are the same either way.",
         "schema": {
           "type": "string"
         }
@@ -240,6 +240,7 @@
     "ds-background-neutral",
     "ds-background-warning",
     "ds-blanket",
+    "ds-border",
     "ds-easing-enter",
     "ds-easing-exit",
     "ds-icon",
@@ -249,9 +250,9 @@
     "ds-radius-xlarge",
     "ds-shadow-overlay",
     "ds-size-control",
-    "ds-space-050",
     "ds-space-075",
     "ds-space-100",
+    "ds-space-150",
     "ds-space-200",
     "ds-space-300",
     "ds-surface-overlay",

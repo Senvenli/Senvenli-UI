@@ -1,5 +1,24 @@
 [
   {
+    "name": "action-group",
+    "title": "Action group",
+    "family": "action",
+    "status": "alpha",
+    "description": "A row of buttons that stays side by side while it fits, and stacks at full width when it does not.",
+    "keywords": [
+      "actions",
+      "buttons",
+      "footer",
+      "stack",
+      "responsive"
+    ],
+    "import": "@senvenli/react/action",
+    "exports": [
+      "ActionGroup"
+    ],
+    "genui": false
+  },
+  {
     "name": "button-group",
     "title": "Button group",
     "family": "action",
@@ -1648,13 +1667,15 @@
     "title": "Page header",
     "family": "navigation",
     "status": "alpha",
-    "description": "An app page's header bar: menu button on small screens, the page title and its actions.",
+    "description": "An app page's header bar: menu button on small screens, the page title and its actions, laid out for phones too.",
     "keywords": [
       "page header",
       "title bar",
       "app shell",
       "header",
-      "back button"
+      "back button",
+      "three dots",
+      "overflow menu"
     ],
     "import": "@senvenli/react/navigation",
     "exports": [

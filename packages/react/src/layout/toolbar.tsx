@@ -16,10 +16,24 @@ export type ToolbarProps = {
    * `inline` (default): the controls are centred on one line, each naming itself (a filter button that reads
    * "Status · Open"). `above`: the controls carry their labels above them and line up along their bottom edge, so a
    * control without a label (Columns, an export button) sits level with the labelled ones. Hints and errors do not
-   * belong under a toolbar control: they would lift it off that line.
+   * belong under a toolbar control: they would lift it off that line. On phones every labelled field takes a full row, and
+   * the buttons fill theirs.
    */
   labels?: "inline" | "above";
 };
+
+/**
+ * `labels="above"` below 640px: every field takes a full row (search, a select, a date range, a DataTable's filters), so
+ * none ends where its text does. Buttons that stand on their own (Columns, Export) share a row and fill it: equal parts
+ * when the labels fit, and one that does not fit fills the next row. An icon-only button keeps its width.
+ */
+const PHONE_FIELDS =
+  "max-sm:[&>*:not(button,a)]:w-full max-sm:[&>[data-slot=search-field]]:max-w-none max-sm:[&>[data-slot=search-field]]:basis-full " +
+  "max-sm:[&>[data-slot=toolbar-spacer]]:hidden " +
+  "max-sm:[&>:is(button,a):not([data-icon-only])]:flex-1 max-sm:[&>:is(button,a):not([data-icon-only])]:min-w-max " +
+  // A DataTable filter is a button that looks like a field: its value starts at one end, its icon sits at the other.
+  "max-sm:[&_[data-variant=field]:not([data-icon-only])]:w-full max-sm:[&_[data-variant=field]>[data-slot=button-content]]:w-full " +
+  "max-sm:[&_[data-variant=field]_[data-slot=button-value-frame]]:max-w-none max-sm:[&_[data-variant=field]_[data-slot=button-value-frame]]:grow";
 
 /**
  * Controls that act on the view below it. One Tab stop: arrow keys move between the controls (mirrored
@@ -45,7 +59,7 @@ export function Toolbar({ children, "aria-label": label, labels = "inline" }: To
       className={cn(
         "flex flex-wrap gap-ds-100 rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
         // Labels above: the controls share their bottom edge; a little more room between them, as labelled fields have.
-        labels === "above" ? "items-end gap-ds-150" : "items-center",
+        labels === "above" ? `items-end gap-ds-150 ${PHONE_FIELDS}` : "items-center",
       )}
       data-rac=""
       aria-label={label}

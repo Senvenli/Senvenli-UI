@@ -11,13 +11,15 @@
     "PageHeaderBar",
     "PageHeaderProvider"
   ],
-  "description": "An app page's header bar: menu button on small screens, the page title and its actions.",
+  "description": "An app page's header bar: menu button on small screens, the page title and its actions, laid out for phones too.",
   "keywords": [
     "page header",
     "title bar",
     "app shell",
     "header",
-    "back button"
+    "back button",
+    "three dots",
+    "overflow menu"
   ],
   "usage": {
     "when": [
@@ -37,11 +39,13 @@
   "a11y": {
     "builtIn": [
       "The menu button is named \"Open menu\" and opens the sidebar panel.",
+      "On phones an action shown as an icon keeps its label as its name; two or more secondary actions are a menu named \"More actions\".",
       "The back link is named by its label, which is also its tooltip, and its arrow mirrors in right-to-left pages."
     ],
     "youProvide": [
       "A page title.",
-      "With `back`, a label that says where it goes (\"Back to Vehicles\")."
+      "With `back`, a label that says where it goes (\"Back to Vehicles\").",
+      "When an action opens a Dialog, its `buttonRef` as the Dialog's `returnFocusRef`."
     ]
   },
   "related": [

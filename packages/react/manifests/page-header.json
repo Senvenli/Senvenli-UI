@@ -11,13 +11,15 @@
     "PageHeaderBar",
     "PageHeaderProvider"
   ],
-  "description": "An app page's header bar: menu button on small screens, the page title and its actions.",
+  "description": "An app page's header bar: menu button on small screens, the page title and its actions, laid out for phones too.",
   "keywords": [
     "page header",
     "title bar",
     "app shell",
     "header",
-    "back button"
+    "back button",
+    "three dots",
+    "overflow menu"
   ],
   "usage": {
     "when": [
@@ -37,11 +39,13 @@
   "a11y": {
     "builtIn": [
       "The menu button is named \"Open menu\" and opens the sidebar panel.",
+      "On phones an action shown as an icon keeps its label as its name; two or more secondary actions are a menu named \"More actions\".",
       "The back link is named by its label, which is also its tooltip, and its arrow mirrors in right-to-left pages."
     ],
     "youProvide": [
       "A page title.",
-      "With `back`, a label that says where it goes (\"Back to Vehicles\")."
+      "With `back`, a label that says where it goes (\"Back to Vehicles\").",
+      "When an action opens a Dialog, its `buttonRef` as the Dialog's `returnFocusRef`."
     ]
   },
   "related": [
@@ -70,11 +74,56 @@
         "description": "One line under the title."
       },
       {
+        "name": "phoneDescription",
+        "type": "\"hidden\" | \"line\"",
+        "required": false,
+        "origin": "own",
+        "description": "The line under the title in the bar on phones (below 640px). `line` (default) shows it: beside a back link cut to one\nline, otherwise whole. `hidden` leaves it out, for screen readers too.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "hidden",
+            "line"
+          ]
+        }
+      },
+      {
+        "name": "primaryAction",
+        "type": "PageHeaderAction",
+        "required": false,
+        "origin": "own",
+        "description": "The page's one main action, at the end. In the bar on phones it is an icon button that keeps its name."
+      },
+      {
+        "name": "secondaryActions",
+        "type": "readonly PageHeaderAction[]",
+        "required": false,
+        "origin": "own",
+        "description": "The other actions, before the main one. In the bar on phones: one is an icon button, two or more are a menu behind three dots."
+      },
+      {
+        "name": "actionsLabel",
+        "type": "string",
+        "required": false,
+        "origin": "own",
+        "description": "The name of the three-dots button; \"More actions\" in the page's language by default.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "status",
+        "type": "React.ReactNode",
+        "required": false,
+        "origin": "own",
+        "description": "Short text about the page's state, before the actions (\"Saved\"), or \"Could not save\" with a Retry button. It is never\ncut: in the bar on phones text wider than half the screen wraps, and what leaves the title too little room goes under\nit. Announcing a change is the app's (`role=\"status\"`)."
+      },
+      {
         "name": "actions",
         "type": "React.ReactNode",
         "required": false,
         "origin": "own",
-        "description": "The page's actions: filters, a search field, one primary button."
+        "description": "Anything else the header holds: filters, a search field. In the bar on phones, on a page with `back`, it makes a row\nof its own with the actions above in it; without it everything shares the title's row."
       },
       {
         "name": "breadcrumbs",
@@ -158,6 +207,7 @@
   ],
   "strings": [
     "location",
+    "moreActions",
     "newTab",
     "showHiddenLevels"
   ],

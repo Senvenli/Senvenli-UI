@@ -4,6 +4,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { Form as AriaForm, type FormProps as AriaFormProps } from "react-aria-components";
 
+import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
 import { FormSubmittedContext } from "./validation";
 import { FieldOrientationContext, InlineRowContext, type FieldOrientation } from "./field-orientation";
 import { ComponentDefaultsProvider, type ComponentSize } from "../defaults";
@@ -288,8 +289,9 @@ export function FormRow({ children, layout = "columns", size, "aria-label": aria
 
 /** The action footer on a `ds-border` rule: subtle cancel, then primary, aligned to the end. */
 export function FormFooter({ children }: { children: React.ReactNode }) {
+  const ref = useActionStack();
   return (
-    <div data-slot="form-footer" className="flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border pt-ds-200">
+    <div ref={ref} data-slot="form-footer" className={`flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border pt-ds-200 ${ACTION_STACK_REVERSED}`}>
       {children}
     </div>
   );

@@ -101,8 +101,8 @@
           "type": "string",
           "enum": [
             "start",
-            "end",
             "center",
+            "end",
             "stretch",
             "baseline"
           ],
@@ -135,6 +135,15 @@
   ],
   "props": {
     "Stack": [
+      {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "origin": "dom",
+        "schema": {
+          "type": "number"
+        }
+      },
       {
         "name": "role",
         "type": "AriaRole",
@@ -2718,15 +2727,6 @@
         }
       },
       {
-        "name": "start",
-        "type": "number",
-        "required": false,
-        "origin": "dom",
-        "schema": {
-          "type": "number"
-        }
-      },
-      {
         "name": "high",
         "type": "number",
         "required": false,
@@ -3529,7 +3529,7 @@
       },
       {
         "name": "align",
-        "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | Align",
+        "type": "\"start\" | \"center\" | \"end\" | \"stretch\" | Align",
         "required": false,
         "origin": "own",
         "description": "Cross-axis alignment (inline axis).",
@@ -3537,8 +3537,8 @@
           "type": "string",
           "enum": [
             "start",
-            "end",
             "center",
+            "end",
             "stretch",
             "baseline"
           ]
@@ -3556,8 +3556,8 @@
               "type": "string",
               "enum": [
                 "start",
-                "end",
                 "center",
+                "end",
                 "between"
               ]
             },
@@ -3569,8 +3569,8 @@
                   "type": "string",
                   "enum": [
                     "start",
-                    "end",
                     "center",
+                    "end",
                     "between"
                   ]
                 },
@@ -3578,8 +3578,8 @@
                   "type": "string",
                   "enum": [
                     "start",
-                    "end",
                     "center",
+                    "end",
                     "between"
                   ]
                 },
@@ -3587,8 +3587,8 @@
                   "type": "string",
                   "enum": [
                     "start",
-                    "end",
                     "center",
+                    "end",
                     "between"
                   ]
                 },
@@ -3596,8 +3596,8 @@
                   "type": "string",
                   "enum": [
                     "start",
-                    "end",
                     "center",
+                    "end",
                     "between"
                   ]
                 },
@@ -3605,8 +3605,8 @@
                   "type": "string",
                   "enum": [
                     "start",
-                    "end",
                     "center",
+                    "end",
                     "between"
                   ]
                 }

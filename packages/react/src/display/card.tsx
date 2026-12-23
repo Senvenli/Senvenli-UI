@@ -1,5 +1,6 @@
 "use client";
 
+import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
 import type { Density } from "../density";
 import * as React from "react";
 import { Button as AriaButton, Link as AriaLink, type LinkProps as AriaLinkProps } from "react-aria-components";
@@ -185,9 +186,10 @@ export function CardBody({ children }: { children: React.ReactNode }) {
 
 /** Actions on a `ds-border` rule, aligned to the end. */
 export function CardFooter({ children }: { children: React.ReactNode }) {
+  const ref = useActionStack();
   const { isCompact } = React.useContext(CardContext);
   return (
-    <div data-slot="card-footer" className={cn("flex items-center justify-end gap-ds-100 border-t border-ds-border py-ds-150", PAD_X[isCompact ? "compact" : "default"])}>
+    <div ref={ref} data-slot="card-footer" className={cn("flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border py-ds-150", ACTION_STACK_REVERSED, PAD_X[isCompact ? "compact" : "default"])}>
       {children}
     </div>
   );

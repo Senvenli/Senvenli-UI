@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Slider as AriaSlider, SliderThumb, SliderTrack, useLocale } from "react-aria-components";
 
+import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
 import { cn } from "../utils";
 import { Button } from "../action/button";
 import { formatFileSize } from "./files";
@@ -200,6 +201,7 @@ export function ImageCropper({
   const [center, setCenter] = React.useState<{ x: number; y: number } | null>(null);
   const [status, setStatus] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+  const actions = useActionStack();
   const [stageRef, stageWidth, stageElement] = useWidth();
   const helpId = React.useId();
 
@@ -535,7 +537,7 @@ export function ImageCropper({
         </p>
       )}
 
-      <div data-slot="image-cropper-actions" className="flex flex-wrap justify-end gap-ds-100">
+      <div ref={actions} data-slot="image-cropper-actions" className={`flex flex-wrap justify-end gap-ds-100 ${ACTION_STACK_REVERSED}`}>
         {onCancel && <Button onPress={onCancel}>{cancelLabel(locale)}</Button>}
         <Button variant="primary" isPending={saving} isDisabled={!loaded} onPress={() => void save()}>
           {cropSaveLabel(locale)}
