@@ -51,8 +51,8 @@ const PHONE_FIELDS =
  * `type="email"` input with a value has no readable caret and keeps ←/→ (Tab leaves it); prefer NumberField,
  * or TextField with `inputMode`, inside a toolbar.
  */
-export function Toolbar(props: ToolbarProps) {
-  return <ToolbarRow {...props} />;
+export function Toolbar({ children, "aria-label": label, labels = "inline", variant = "flat" }: ToolbarProps) {
+  return <ToolbarRow aria-label={label} labels={labels} variant={variant}>{children}</ToolbarRow>;
 }
 
 /**
