@@ -72,7 +72,7 @@ icons. To support a newer one:
 3. Run the icon tests: `pnpm exec vitest run packages/react/src/display/icon`. They check that every name of the lowest
    and of the newest version draws an icon.
 4. Raise the upper bound of `peerDependencies["lucide-react"]` in `packages/react/package.json` to the next minor
-   (tested 1.92.0 → `<1.93.0`), and the range in `icon.test.tsx`.
+   (tested 1.95.0 → `<1.96.0`), and the range in `icon.test.tsx`.
 5. Look at what Lucide redrew, and name the changes people will notice in the `CHANGELOG.md` entry.
 
 ## design.senvenli.com
