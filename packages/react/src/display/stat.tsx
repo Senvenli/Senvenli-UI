@@ -14,7 +14,7 @@ import { cn } from "../utils";
 import { aboutLabel, contentLang, deltaLabel } from "../i18n";
 import { Button } from "../action/button";
 import { Popover } from "../overlay/floating";
-import { IconGlyph } from "./icon";
+import { IconGlyph, type IconName } from "./icon";
 
 export type StatDelta = {
   /** The change, already formatted ("%12,4"). */
@@ -42,6 +42,8 @@ export type StatProps = {
    * popover ("About MRR"). A sentence or two; a link to the full definition may follow.
    */
   help?: React.ReactNode;
+  /** The icon on the `help` button, "info" by default. It may say what the figure is about; the button keeps its name ("About MRR"). */
+  helpIcon?: IconName;
   /** What the value covers, beside the label ("now", "this month"); `comparison` says what the change is against. */
   period?: React.ReactNode;
 };
@@ -74,7 +76,7 @@ function Sparkline({ values }: { values: number[] }) {
  * optional sparkline. Three or four in a row (StatGroup). The change is said
  * in words to screen readers and shown with an arrow, never by colour alone.
  */
-export function Stat({ label, value, delta, comparison, trend, href, id: key, help, period }: StatProps) {
+export function Stat({ label, value, delta, comparison, trend, href, id: key, help, helpIcon = "info", period }: StatProps) {
   const { locale } = useLocale();
   const id = React.useId();
   const selectable = React.useContext(SelectableContext);
@@ -117,7 +119,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
                     size="small"
                     variant="subtle"
                     iconOnly
-                    iconBefore="info"
+                    iconBefore={helpIcon}
                     aria-label={`${aboutLabel(locale)} ${typeof label === "string" ? label : ""}`.trim()}
                   />
                 }
