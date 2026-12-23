@@ -44,7 +44,10 @@ type AutocompleteFieldProps = {
   /** The free text; it is a valid value on its own. */
   value: string;
   onChange: (value: string) => void;
-  /** Suggestions for the typed text (called after `minLength` characters, debounced). */
+  /**
+   * Suggestions for the typed text (called after `minLength` characters, debounced). Only typing asks: a value the
+   * field starts with, or one the app sets, does not.
+   */
   getSuggestions: (text: string, signal: AbortSignal) => Promise<AutocompleteSuggestion[]>;
   /** Called when a suggestion fills the text, with the suggestion itself (coordinates, ids). */
   onSelectSuggestion?: (suggestion: AutocompleteSuggestion) => void;
@@ -114,9 +117,21 @@ function AutocompleteField({
   // The text a suggestion just filled in: no new search for it, and the menu closes.
   const picked = React.useRef<string | null>(null);
   const state = React.useRef<{ close: () => void } | null>(null);
+  // Whether the next change of `value` comes from typing. A flag, not the text: an app may store it reformatted.
+  const byTyping = React.useRef(false);
+  // The value in the field was typed, so its search may open the menu before the first answer.
+  const [typed, setTyped] = React.useState(false);
 
   React.useEffect(() => {
     const text = value.trim();
+    const wasTyped = byTyping.current;
+    byTyping.current = false;
+    if (!wasTyped) {
+      setTyped(false);
+      setSuggestions([]);
+      setLoading(false);
+      return;
+    }
     if (picked.current !== null && value === picked.current) {
       setSuggestions([]);
       setLoading(false);
@@ -166,6 +181,7 @@ function AutocompleteField({
     const chosen = suggestions.find((suggestion) => suggestion.id === key);
     if (!chosen) return;
     picked.current = chosen.label;
+    byTyping.current = false;
     onChange(chosen.label);
     onSelectSuggestion?.(chosen);
     // Close even when the text did not change (no effect run), after React Aria finishes the press.
@@ -200,9 +216,13 @@ function AutocompleteField({
       allowsCustomValue
       menuTrigger="input"
       // From the second character the menu opens at once with "Loading…", then fills in.
-      allowsEmptyCollection={value.trim().length >= minLength && value !== picked.current}
+      allowsEmptyCollection={typed && value.trim().length >= minLength && value !== picked.current}
       inputValue={value}
-      onInputChange={onChange}
+      onInputChange={(text) => {
+        byTyping.current = true;
+        setTyped(true);
+        onChange(text);
+      }}
       selectedKey={null}
       onSelectionChange={(key) => pick(key)}
       data-slot="autocomplete"
