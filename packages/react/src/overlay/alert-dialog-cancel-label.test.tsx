@@ -183,7 +183,7 @@ describe("AlertDialog cancelLabel", () => {
       const doc = new DOMParser().parseFromString(omitted, "text/html");
       expect(doc.querySelector("[data-slot='alert-dialog-cancel']")!.textContent, locale).toBe(defaultCancelLabel(locale));
       expect(doc.querySelector("[data-slot='alert-dialog-footer']")!.getAttribute("class"), locale).toBe(
-        "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-200",
+        "flex shrink-0 flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border bg-ds-background-neutral/50 px-ds-300 py-ds-200 data-[stacked]:flex-col-reverse data-[stacked]:w-full data-[stacked]:items-stretch data-[stacked]:[&>*]:h-auto data-[stacked]:[&>*]:min-h-ds-control data-[stacked]:[&>*]:w-full data-[stacked]:[&>*]:py-ds-075 data-[stacked]:[&>*]:whitespace-normal max-sm:[&:not([data-stacked]):not(:has(>:not(button,a)))>*:not(:only-child):not([data-icon-only])]:flex-1 max-sm:[&:not([data-stacked]):not(:has(>:not(button,a)))>*:not(:only-child):not([data-icon-only])]:min-w-max max-sm:[&>button]:px-ds-100",
       );
     }
   });
