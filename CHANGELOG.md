@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.17 (2026-12-25)
+
+Changes you will see without changing your code:
+
+- `@senvenli/react` Toolbar: it is flat, without a surface, a shadow or padding, so its first and last control line up
+  with the edges of the table below. `variant="raised"` gives the old look, for controls that float over content.
+- `@senvenli/react` DataTable: search and filters sit flat on the page. The bulk bar takes the toolbar's place without
+  moving the rows, also with `labels="above"` and on phones. The rows can still move down when the bar needs two lines
+  over a one-line toolbar, as on a very narrow phone. While rows are selected the toolbar stays in the page, hidden and
+  inert: a test that looks its controls up by text or label finds them, one that asks by role does not.
+- `@senvenli/react` BulkBar: the clear button keeps the end of the first line, and only the actions wrap.
+
 ## 0.4.16 (2026-12-23)
 
 "Phones" below means screens narrower than 640px.
