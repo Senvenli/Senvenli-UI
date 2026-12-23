@@ -119,7 +119,8 @@
         "name": "onPageSizeChange",
         "type": "(pageSize: number) => void",
         "required": false,
-        "origin": "own"
+        "origin": "own",
+        "description": "Shows the rows-per-page choice, from 640px: on phones the range and the pages have the line to themselves."
       },
       {
         "name": "pageSizeOptions",
