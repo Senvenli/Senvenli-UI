@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.4.16 (2026-12-23)
+
+"Phones" below means screens narrower than 640px.
+
+Changes you will see without changing your code:
+
+- `@senvenli/react` Dialog, AlertDialog and Drawer: the header and the footer are bands with a line and a light tint, on
+  every screen size. AlertDialog's description is now in its own part between them (`alert-dialog-body`) and scrolls
+  when it is long.
+- `@senvenli/react` action rows (the footers of Dialog, AlertDialog, Drawer, Card, Form and ImageCropper, and
+  EmptyState's actions): buttons that do not fit side by side stack at one width, with the main action on top. On phones
+  a row of buttons fills its width.
+- `@senvenli/react` PageHeaderBar on phones: a page with `back` has one row, without the menu button; a page without
+  `back` has the menu button and the actions first, then the title and the whole description at full width.
+- `@senvenli/react` on phones: field text is 16px, so iPhone Safari does not zoom in; menu items, options, command rows
+  and sidebar rows are 44px high; the small Drawer fills the screen; Pagination leaves out the rows-per-page choice.
+- `@senvenli/react` Toolbar and DataTable with `labels="above"` on phones: every field takes a full row, and the buttons
+  share a row and fill it. A DataTable's search is full width there with either `labels`.
+- `@senvenli/react` DataTable: a new search, filter, page size or `queryKey` clears the selection, so a bulk action
+  cannot reach rows that are no longer in the list.
+- `@senvenli/tokens`: the selected segment in dark mode is calmer, and its label has more contrast (4.65 to 6.97).
+
+New:
+
+- `@senvenli/react` ActionGroup: the same action row for your own buttons, with `align` `"end"` (default), `"start"` or
+  `"center"`.
+- `@senvenli/react` PageHeader: actions as data with `primaryAction` and `secondaryActions`, and `status`. On phones the
+  main action is an icon and several others go behind three dots; `hideOnPhone` leaves one out there, `actionsLabel`
+  names the three dots, and `phoneDescription="hidden"` hides the description. `actions` works as before. If you
+  register your own language, add the new string `moreActions`.
+- `@senvenli/react` Stat: `helpIcon` picks the icon of the help button (default `info`).
+
+Fixed:
+
+- `@senvenli/react` ComboBox with `loadItems`: it asks once typing pauses, not on every key. A failed search shows an
+  error and Try again instead of the previous text's rows.
+- `@senvenli/react` Autocomplete: only typing searches; a value it starts with, or one your app sets, does not.
+- `@senvenli/react` `toast.promise`: the toast closes after success, waits while hovered or focused, and shows a failure
+  when the work throws before it returns a promise.
+- `@senvenli/cli`, `@senvenli/mcp`: no change of their own; released at the same version.
+
 ## 0.4.15 (2026-12-23)
 
 - `@senvenli/react`: the `lucide-react` peer range is now `>=1.34.0 <1.96.0` (was `<1.93.0`), tested on 1.34.0 and
