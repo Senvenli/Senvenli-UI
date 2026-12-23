@@ -25,7 +25,7 @@ import { IconGlyph } from "../display/icon";
 import { ControlFieldError, FieldDescription, FieldLabel, forwardedInvalid, useErrorRowLink, useFieldName } from "../form/field-parts";
 import { FIELD_FRAME, FIELD_ICON, FIELD_SIZE, FIELD_STACK, INLINE_ACTION, INPUT, type FieldSize } from "../form/styles";
 import { useRequiredChoice, type RequiredValidation } from "../form/validation";
-import { createItemLabel, loadingLabel, noMatchLabel, removeItemLabel, showSuggestionsLabel } from "../i18n";
+import { createItemLabel, loadingLabel, noMatchLabel, removeItemLabel, retryLabel, showSuggestionsLabel, tableLoadFailedLabel } from "../i18n";
 import { hasContent } from "./choice-text";
 import { ITEM_ICON, LISTBOX, OPTION, POPOVER } from "./listbox";
 import { Highlight, matchesQuery } from "./match";
@@ -51,7 +51,9 @@ export type ComboBoxItem = {
 
 /**
  * Server search: called with the typed text and, for the next page, the
- * cursor the previous page returned. `signal` aborts superseded requests.
+ * cursor the previous page returned. `signal` aborts superseded requests. Typed text is
+ * searched once typing pauses (250ms). When it rejects, the field says so, never as "No results",
+ * with a "Try again" button; opening the list tries again too.
  */
 export type ComboBoxLoader = (
   filterText: string,
@@ -254,6 +256,20 @@ function LoadingState({ isLoading, text, spinner, announce }: { isLoading: boole
   );
 }
 
+/** How long typing must pause before `loadItems` is asked, as Autocomplete's `debounce` default. */
+const SEARCH_PAUSE_MS = 250;
+
+/** Waits for `ms`; rejects at once when the request is superseded. */
+function pause(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
 /**
  * Items for the current query: filtered here, or the latest page from the
  * server. While a server search for new text is in flight the old rows are
@@ -262,16 +278,33 @@ function LoadingState({ isLoading, text, spinner, announce }: { isLoading: boole
 function useSource(items: readonly ComboBoxItem[] | undefined, loadItems: ComboBoxLoader | undefined, query: string, appSearch = false) {
   const seen = React.useRef(new Map<Key, ComboBoxItem>());
   const next = React.useRef<string | undefined>(undefined);
+  // Whether the request that failed was for a further page: its earlier rows still answer the query.
+  const failedPage = React.useRef(false);
+  const mounted = React.useRef(true);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const remote = useAsyncList<ComboBoxItem, string>({
     async load({ signal, cursor, filterText }) {
       if (!loadItems) return { items: [] };
+      if (cursor === undefined && filterText) {
+        // The state is already "filtering", so the old rows are hidden while typing goes on.
+        await pause(SEARCH_PAUSE_MS, signal);
+        if (!mounted.current) return { items: [] };
+      }
       try {
         const page = await loadItems(filterText ?? "", cursor, signal);
         // A superseded request never overwrites the cursor of the current one.
         if (!signal.aborted) next.current = page.cursor;
         return { items: page.items, cursor: page.cursor };
       } catch (error) {
-        if (!signal.aborted) next.current = undefined;
+        if (!signal.aborted) {
+          next.current = undefined;
+          failedPage.current = cursor !== undefined;
+        }
         throw error;
       }
     },
@@ -283,15 +316,20 @@ function useSource(items: readonly ComboBoxItem[] | undefined, loadItems: ComboB
   for (const item of items ?? []) seen.current.set(item.id, item);
   for (const item of remote.items) seen.current.set(item.id, item);
   const loading = Boolean(loadItems) && (remote.loadingState === "loading" || remote.loadingState === "filtering");
+  // The list keeps the previous text's rows after a failed search; they do not answer this one.
+  const failed = Boolean(loadItems) && remote.loadingState === "error";
   // The app's own server search (`onSearchChange`) answers with its results: they are shown as given.
   const list = loadItems
-    ? (loading ? [] : remote.items)
+    ? (loading || (failed && !failedPage.current) ? [] : remote.items)
     : appSearch
       ? [...(items ?? [])]
       : (items ?? []).filter((item) => matchesQuery(query, item.label, item.description));
   return {
     list,
     loading,
+    failed,
+    /** Asks again after a failure: the next page when that failed, else the search for `text`. */
+    retry: (text: string) => (failedPage.current && remote.filterText === text ? remote.loadMore() : remote.setFilterText(text)),
     loadingMore: remote.loadingState === "loadingMore",
     hasMore: Boolean(loadItems) && Boolean(next.current) && !loading && remote.loadingState !== "error",
     loadMore: () => remote.loadMore(),
@@ -386,6 +424,24 @@ function useLoadMore(onLoadMore: (() => void) | undefined, isLoading: boolean, c
   return onLoadMore ? loadMore : undefined;
 }
 
+/**
+ * After a failed `loadItems`: a "Try again" button in the field. As the chevron, it is out of the tab order and
+ * keeps focus in the input, so the typed text stays; from the keyboard, opening the list tries again. The failure is
+ * announced while the list is open, not for a field nobody has touched.
+ */
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { locale } = useLocale();
+  const isOpen = React.useContext(ComboBoxStateContext)?.isOpen ?? false;
+  return (
+    <>
+      {isOpen && <span role="alert" data-slot="combobox-load-failed-status" className="sr-only">{tableLoadFailedLabel(locale)}</span>}
+      <OwnButton aria-label={retryLabel(locale)} excludeFromTabOrder preventFocusOnPress data-slot="combobox-retry" className={INLINE_ACTION} onPress={onRetry}>
+        <IconGlyph name="rotate-cw" className={FIELD_ICON} data-slot="combobox-retry-icon" />
+      </OwnButton>
+    </>
+  );
+}
+
 function Option({ item, query, single }: { item: ComboBoxItem; query: string; single: boolean }) {
   const create = item.id === CREATE_KEY;
   return (
@@ -422,7 +478,7 @@ function Option({ item, query, single }: { item: ComboBoxItem; query: string; si
 }
 
 function OptionList({
-  shown, query, single, hasMore, loadingMore, loadMore, loading, empty, isLoading, loadingText, appLoadMore,
+  shown, query, single, hasMore, loadingMore, loadMore, loading, failed, empty, isLoading, loadingText, appLoadMore,
 }: {
   shown: ComboBoxItem[];
   query: string;
@@ -431,6 +487,8 @@ function OptionList({
   loadingMore: boolean;
   loadMore: () => void;
   loading: boolean;
+  /** The last `loadItems` failed: said in place of "No results", and under rows that are still shown. */
+  failed: boolean;
   empty: React.ReactNode;
   isLoading?: boolean;
   loadingText?: string;
@@ -448,7 +506,7 @@ function OptionList({
         className={LISTBOX}
         renderEmptyState={() => (
           <div data-slot="combobox-empty" className="px-ds-100 py-ds-150 text-body-small text-ds-text-subtlest">
-            {loading || isLoading ? (loadingText ?? loadingLabel(locale)) : empty}
+            {loading || isLoading ? (loadingText ?? loadingLabel(locale)) : failed ? tableLoadFailedLabel(locale) : empty}
           </div>
         )}
       >
@@ -472,6 +530,12 @@ function OptionList({
           >
             <span aria-hidden="true" className={SPIN} />
             <span>{loadingText ?? loadingLabel(locale)}</span>
+          </ListBoxLoadMoreItem>
+        )}
+        {/* Not an option either: the rows above stay usable (the chosen item, the pages already loaded). */}
+        {failed && shown.length > 0 && (
+          <ListBoxLoadMoreItem isLoading data-slot="combobox-load-failed" className="px-ds-100 py-ds-075 text-body-small text-ds-text-subtlest">
+            {tableLoadFailedLabel(locale)}
           </ListBoxLoadMoreItem>
         )}
         {/* A loader row, not an option: arrows and Enter skip it and keep working on the rows above. */}
@@ -589,7 +653,7 @@ function SingleComboBox({
   if (current && !shown.some((item) => item.id === current.id) && (query === "" || query === current.label)) shown.unshift(current);
   const typed = input.trim();
   const exact = shown.some((item) => item.label.localeCompare(typed, locale, { sensitivity: "base" }) === 0);
-  if (onCreate && typed && !exact && !showAll && !awaiting) {
+  if (onCreate && typed && !exact && !showAll && !awaiting && !source.failed) {
     shown.push({ id: CREATE_KEY, label: createLabel?.(typed) ?? createItemLabel(locale, typed) });
   }
 
@@ -612,7 +676,11 @@ function SingleComboBox({
       allowsCustomValue={allowsCustomValue}
       allowsEmptyCollection
       menuTrigger={menuTrigger}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open, trigger) => {
+        onOpenChange(open, trigger);
+        // Opened by the chevron, an arrow key or focus, the list is the full one: ask for it again after a failure.
+        if (open && trigger !== "input" && source.failed) source.retry("");
+      }}
       onInputChange={(text) => {
         setInput(text);
         onType();
@@ -681,6 +749,7 @@ function SingleComboBox({
               }}
             />
             {source.loading && <FieldSpinner />}
+            {source.failed && !isDisabled && <LoadFailed onRetry={() => source.retry(query)} />}
             <LoadingState isLoading={appSearch ? Boolean(isLoading) || awaiting : isLoading} text={loadingText ?? loadingLabel(locale)} spinner={!source.loading} announce={!loadItems} />
             <Button aria-label={showSuggestionsLabel(locale)} data-slot="combobox-button" className={INLINE_ACTION}>
               <IconGlyph name="chevron-down" className={FIELD_ICON} data-slot="combobox-chevron" />
@@ -697,6 +766,7 @@ function SingleComboBox({
             loadingMore={source.loadingMore}
             loadMore={source.loadMore}
             loading={source.loading || awaiting}
+            failed={source.failed}
             isLoading={awaiting || isLoading}
             loadingText={loadingText}
             empty={typed ? (typeof emptyState === "function" ? emptyState(typed) : (emptyState ?? noMatchLabel(locale, typed))) : null}
@@ -757,7 +827,7 @@ function MultipleComboBox({
   for (const item of chosen) if (!shown.some((entry) => entry.id === item.id) && query === "") shown.push(item);
   const typed = input.trim();
   const exact = shown.some((item) => item.label.localeCompare(typed, locale, { sensitivity: "base" }) === 0);
-  if (onCreate && typed && !exact && !showAll && !awaiting) {
+  if (onCreate && typed && !exact && !showAll && !awaiting && !source.failed) {
     shown.push({ id: CREATE_KEY, label: createLabel?.(typed) ?? createItemLabel(locale, typed) });
   }
 
@@ -774,7 +844,11 @@ function MultipleComboBox({
       inputValue={input}
       allowsEmptyCollection
       menuTrigger={menuTrigger}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open, trigger) => {
+        onOpenChange(open, trigger);
+        // Opened by the chevron, an arrow key or focus, the list is the full one: ask for it again after a failure.
+        if (open && trigger !== "input" && source.failed) source.retry("");
+      }}
       onInputChange={(text) => {
         setInput(text);
         onType();
@@ -846,6 +920,7 @@ function MultipleComboBox({
               }}
             />
             {source.loading && <FieldSpinner />}
+            {source.failed && !isDisabled && <LoadFailed onRetry={() => source.retry(query)} />}
             <LoadingState isLoading={appSearch ? Boolean(isLoading) || awaiting : isLoading} text={loadingText ?? loadingLabel(locale)} spinner={!source.loading} announce={!loadItems} />
             <Button aria-label={showSuggestionsLabel(locale)} data-slot="combobox-button" className={INLINE_ACTION}>
               <IconGlyph name="chevron-down" className={FIELD_ICON} data-slot="combobox-chevron" />
@@ -862,6 +937,7 @@ function MultipleComboBox({
             loadingMore={source.loadingMore}
             loadMore={source.loadMore}
             loading={source.loading || awaiting}
+            failed={source.failed}
             isLoading={awaiting || isLoading}
             loadingText={loadingText}
             empty={typed ? (typeof emptyState === "function" ? emptyState(typed) : (emptyState ?? noMatchLabel(locale, typed))) : null}
