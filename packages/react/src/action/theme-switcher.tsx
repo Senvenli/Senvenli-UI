@@ -321,7 +321,7 @@ export function ThemeSwitcher({ value, onChange, labels: given, storageKey, vari
                 textValue={name(id)}
                 data-slot="theme-switcher-option"
                 className={
-                  "flex min-h-8 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
+                  "flex min-h-8 max-sm:min-h-11 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
                   "data-[focused]:bg-ds-background-neutral-subtle-hovered data-[pressed]:bg-ds-background-neutral-pressed"
                 }
               >

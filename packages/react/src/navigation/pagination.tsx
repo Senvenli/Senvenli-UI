@@ -17,6 +17,7 @@ export type PaginationProps = {
   /** All items across pages. */
   total: number;
   onPageChange: (page: number) => void;
+  /** Shows the rows-per-page choice, from 640px: on phones the range and the pages have the line to themselves. */
   onPageSizeChange?: (pageSize: number) => void;
   /** 20, 50 and 100 by default; the current size joins the list when it is not in it. */
   pageSizeOptions?: readonly number[];
@@ -120,7 +121,7 @@ export function Pagination({
         {step(nextPageLabel(locale), "next", current + 1)}
       </nav>
       {onPageSizeChange && (
-        <div data-slot="pagination-size" className={cn("flex items-center gap-ds-100")}>
+        <div data-slot="pagination-size" className={cn("flex items-center gap-ds-100 max-sm:hidden")}>
           <span aria-hidden className="text-body-small text-ds-text-subtle">{perPageLabel(locale)}</span>
           <Menu
             aria-label={perPageLabel(locale)}

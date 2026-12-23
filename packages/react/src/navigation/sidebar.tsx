@@ -232,7 +232,7 @@ const PINNED = {
 const OVERLINE = "px-ds-100 pt-ds-100 pb-ds-050 text-heading-xxsmall text-ds-text-subtlest";
 
 const ROW =
-  "relative flex h-8 w-full items-center gap-ds-100 rounded-ds-medium px-ds-100 text-body font-medium text-ds-text-subtle outline-hidden " +
+  "relative flex h-8 max-sm:h-11 w-full items-center gap-ds-100 rounded-ds-medium px-ds-100 text-body font-medium text-ds-text-subtle outline-hidden " +
   "transition-colors duration-(--ds-duration-fast) motion-reduce:transition-none " +
   "data-[hovered]:bg-ds-background-neutral-subtle-hovered data-[hovered]:text-ds-text data-[pressed]:bg-ds-background-neutral-pressed " +
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused " +
@@ -718,7 +718,7 @@ export type SidebarHeaderProps = {
  * 24px avatar centred where an icon sits.
  */
 const ACCOUNT_TRIGGER =
-  "relative flex min-h-8 w-full cursor-pointer items-center gap-ds-100 rounded-ds-medium px-ds-100 py-ds-050 text-start outline-hidden " +
+  "relative flex min-h-8 max-sm:min-h-11 w-full cursor-pointer items-center gap-ds-100 rounded-ds-medium px-ds-100 py-ds-050 text-start outline-hidden " +
   "transition-colors duration-(--ds-duration-fast) motion-reduce:transition-none " +
   "data-[hovered]:bg-ds-background-neutral-subtle-hovered data-[pressed]:bg-ds-background-neutral-pressed " +
   "aria-expanded:bg-ds-background-neutral-hovered " +

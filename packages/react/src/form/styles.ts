@@ -50,15 +50,21 @@ export const FIELD_FRAME =
 
 export type FieldSize = "small" | "medium" | "large";
 
+/**
+ * What a field holds is 16px below 640px, whatever its size: iPhone Safari zooms the page in when a smaller input gets
+ * the focus. The label, the description and the error keep their size.
+ */
+export const PHONE_TEXT = "max-sm:text-body-large";
+
 /** `--field-pad` carries the inline padding so addons can sit flush with the edge. */
 export const FIELD_SIZE: Record<FieldSize, string> = {
-  medium: "min-h-ds-control [--field-pad:var(--ds-space-150)] px-(--field-pad)",
-  small: "min-h-ds-control-compact [--field-pad:var(--ds-space-100)] px-(--field-pad)",
+  medium: "min-h-ds-control [--field-pad:var(--ds-space-150)] px-(--field-pad) " + PHONE_TEXT,
+  small: "min-h-ds-control-compact [--field-pad:var(--ds-space-100)] px-(--field-pad) " + PHONE_TEXT,
   large: "min-h-ds-control-large [--field-pad:var(--ds-space-200)] px-(--field-pad) text-body-large",
 };
 
 export const INPUT =
-  "min-w-0 flex-1 self-stretch bg-transparent text-inherit outline-hidden placeholder:text-(--field-placeholder,var(--ds-text-subtlest)) disabled:cursor-not-allowed";
+  "min-w-0 flex-1 self-stretch bg-transparent text-inherit outline-hidden placeholder:text-(--field-placeholder,var(--ds-text-subtlest)) disabled:cursor-not-allowed " + PHONE_TEXT;
 
 /**
  * A field's label: 14px, medium, in the full text colour, the size of the value under it (HeroUI v3, shadcn and

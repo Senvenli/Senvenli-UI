@@ -101,7 +101,7 @@ function Row({ item, query, rowId }: { item: CommandItem; query: string; rowId: 
       textValue={item.detail ? `${item.label} ${item.detail}` : item.label}
       data-slot="command-item"
       data-kind={item.kind}
-      className="flex min-h-10 cursor-default items-center gap-ds-150 rounded-ds-medium px-ds-150 text-body text-ds-text outline-hidden data-[focused]:bg-ds-background-selected data-[hovered]:bg-ds-background-neutral-subtle-hovered data-[focused]:data-[hovered]:bg-ds-background-selected"
+      className="flex min-h-10 max-sm:min-h-11 cursor-default items-center gap-ds-150 rounded-ds-medium px-ds-150 text-body text-ds-text outline-hidden data-[focused]:bg-ds-background-selected data-[hovered]:bg-ds-background-neutral-subtle-hovered data-[focused]:data-[hovered]:bg-ds-background-selected"
     >
       {item.icon && <IconGlyph name={item.icon} size="small" data-slot="command-item-icon" className="text-ds-icon-subtle" />}
       <span data-slot="command-item-label" className="min-w-0 flex-1 truncate">
@@ -220,7 +220,7 @@ export function Command({ isOpen, defaultOpen, onOpenChange, groups, search, rec
               <Input
                 placeholder={commandSearchLabel(locale)}
                 data-slot="command-input"
-                className="min-w-0 flex-1 bg-transparent text-body text-ds-text outline-hidden placeholder:text-ds-text-subtlest [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent text-body max-sm:text-body-large text-ds-text outline-hidden placeholder:text-ds-text-subtlest [&::-webkit-search-cancel-button]:hidden"
               />
               <Kbd>Esc</Kbd>
             </SearchField>

@@ -49,7 +49,8 @@ export const BUTTON_VARIANT: Record<ButtonVariant | "danger" | "subtleDanger" | 
   // in effect): the icon or label subtle at rest and full on hover; focus only turns the border the focus colour, as a
   // field does (inset-ring-0 cancels the base 2px ring, no inner line); disabled keeps the border.
   field:
-    "border border-(--field-border) bg-(--field-bg) text-ds-text-subtle data-[hovered]:bg-(--field-bg-hovered) data-[hovered]:text-ds-text " +
+    // 16px on phones as a field's value is, at the button's own weight.
+    "max-sm:text-[16px] max-sm:leading-6 border border-(--field-border) bg-(--field-bg) text-ds-text-subtle data-[hovered]:bg-(--field-bg-hovered) data-[hovered]:text-ds-text " +
     "data-[pressed]:bg-(--field-bg-hovered) data-[pressed]:text-ds-text " +
     "data-[focus-visible]:inset-ring-0 data-[focus-visible]:border-ds-border-focused " +
     "data-[disabled]:bg-ds-background-disabled data-[disabled]:text-ds-text-disabled",

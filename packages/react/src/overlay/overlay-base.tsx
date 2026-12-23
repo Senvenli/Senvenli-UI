@@ -7,7 +7,7 @@ import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius
 
 /**
  * One size dictionary for Dialog and Drawer: small, medium, large. A dialog is 440, 600 or
- * 800px wide; a drawer is 380 or 560px (it has no medium; medium reads as large).
+ * 800px wide; a drawer is 380 or 560px (it has no medium; medium reads as large) and the full width of a phone.
  */
 export type OverlaySize = "small" | "medium" | "large";
 
@@ -25,7 +25,7 @@ const DIALOG_WIDTH: Record<DialogWidth, string> = {
 };
 
 export const DRAWER_WIDTH: Record<OverlaySize, string> = {
-  small: "w-95",
+  small: "w-95 max-sm:w-full",
   medium: "w-140",
   large: "w-140",
 };

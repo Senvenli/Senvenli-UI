@@ -149,7 +149,7 @@
         "type": "readonly number[]",
         "required": false,
         "origin": "own",
-        "description": "The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker. The picked size is the view's\n`pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.",
+        "description": "The sizes the pager offers (`[25, 50, 100]`); left out, there is no size picker, nor on phones (below 640px). The picked size is the view's\n`pageSize` (kept in the URL as `perPage` by `useDataTableUrl`, given the same options) and starts again at page 1.",
         "schema": {
           "type": "array",
           "items": {
