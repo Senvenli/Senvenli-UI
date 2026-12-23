@@ -88,7 +88,7 @@
         "required": false,
         "origin": "own",
         "default": "\"inline\"",
-        "description": "`inline` (default): the controls are centred on one line, each naming itself (a filter button that reads\n\"Status · Open\"). `above`: the controls carry their labels above them and line up along their bottom edge, so a\ncontrol without a label (Columns, an export button) sits level with the labelled ones. Hints and errors do not\nbelong under a toolbar control: they would lift it off that line. On phones every labelled field takes a full row.",
+        "description": "`inline` (default): the controls are centred on one line, each naming itself (a filter button that reads\n\"Status · Open\"). `above`: the controls carry their labels above them and line up along their bottom edge, so a\ncontrol without a label (Columns, an export button) sits level with the labelled ones. Hints and errors do not\nbelong under a toolbar control: they would lift it off that line. On phones every labelled field takes a full row, and\nthe buttons fill theirs.",
         "schema": {
           "type": "string",
           "enum": [
