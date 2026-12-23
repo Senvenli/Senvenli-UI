@@ -56,7 +56,7 @@ describe("Icon", () => {
   it("keeps the lucide-react peer range on the major the name table was built from", () => {
     const manifest = JSON.parse(fs.readFileSync(here("../../package.json"), "utf8")) as { peerDependencies: Record<string, string> };
     const built = /lucide-react (\d+)\./.exec(fs.readFileSync(here("./icon-aliases.ts"), "utf8"))?.[1];
-    expect(manifest.peerDependencies["lucide-react"]).toBe(">=1.34.0 <1.93.0");
+    expect(manifest.peerDependencies["lucide-react"]).toBe(">=1.34.0 <1.96.0");
     expect(manifest.peerDependencies["lucide-react"].startsWith(`>=${built}.`)).toBe(true);
   });
 
