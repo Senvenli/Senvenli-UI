@@ -58,6 +58,9 @@
   "guidance": [
     {
       "rule": "Controls with labels above them: labels=\"above\" lines them up along their bottom edge, so an unlabelled button sits level with the labelled controls. Keep hints and errors out of a toolbar control."
+    },
+    {
+      "rule": "Leave the toolbar flat above a list or table. Use variant=\"raised\" only when it floats over content, such as a map."
     }
   ]
 }

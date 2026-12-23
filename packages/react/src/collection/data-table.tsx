@@ -29,7 +29,7 @@ import {
   selectedCountLabel,
 } from "../i18n";
 import { Pagination } from "../navigation/pagination";
-import { BulkBar, Toolbar, ToolbarSpacer } from "../layout/toolbar";
+import { BulkBar, ToolbarRow, ToolbarSpacer } from "../layout/toolbar";
 import { Menu } from "../overlay/floating";
 import { Field } from "../form/field";
 import { matchesQuery } from "../selection/match";
@@ -271,6 +271,14 @@ const hasContent = (node: React.ReactNode) => node !== undefined && node !== nul
 /** Where the rows become cards, the search box takes the toolbar's whole first line. */
 const SEARCH_WIDTH = { sm: "max-sm:w-full", md: "max-md:w-full", lg: "max-lg:w-full" } as const;
 
+/**
+ * The bulk bar lies over the toolbar, in the same grid row, so the rows below stay where they are. It sits next to them
+ * when the toolbar is taller (labels above, wrapped controls on a phone). It is drawn 4px past the row on both sides:
+ * around compact buttons it is then as tall as a one-line toolbar.
+ */
+const BAR_PLACE =
+  "col-start-1 row-start-1 -my-ds-050 min-w-0 self-end [&>[data-slot=bulk-bar]]:py-ds-050";
+
 /** One empty list for every render, so memos keyed on `filters` hold for tables without filters. */
 const NO_FILTERS: readonly DataTableFilter[] = [];
 
@@ -286,7 +294,7 @@ const defaultRowKey = (row: object): Key => (row as { id: Key }).id;
  * when the search, a filter, the page size or `queryKey` changes, and after a bulk action succeeds.
  */
 /**
- * The bulk bar replaces the toolbar while rows are selected. When the selection clears (its Clear button, or a
+ * The bulk bar covers the toolbar while rows are selected. When the selection clears (its Clear button, or a
  * bulk action that succeeded) the bar unmounts with focus inside it, which would drop focus to <body>. Focus goes
  * back to the rows instead: the grid, which React Aria lands on the row focused last; without a grid (an empty
  * list), the toolbar's first control; without a toolbar, the table's section itself.
@@ -585,7 +593,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const showBar = selected.size > 0 && bulkActions.length > 0;
   const barFocus = useBulkBarFocusReturn(showBar);
 
-  // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty raised strip.
+  // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty row.
   const above = labels === "above";
   const hasTools = showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
 
@@ -596,32 +604,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       onBlur={barFocus.onBlur}
       data-slot="data-table"
       aria-busy={isLoading || undefined}
-      className="flex min-w-0 flex-col gap-ds-150 outline-hidden"
+      className="grid min-w-0 grid-cols-1 content-start gap-ds-150 outline-hidden [&>[data-slot=toolbar]]:col-start-1 [&>[data-slot=toolbar]]:row-start-1"
     >
-      {showBar ? (
-        <BulkBar
-          aria-label={tableSelectedLabel(locale)}
-          selectedCount={selected.size}
-          onClear={() => setSelected(new Set())}
-          actions={bulkActions.map((action) => {
-            // Without its spinner the running action stays a plain button that ignores a press: a disabled one could
-            // not take the focus back from the dialog it opened.
-            const isQuiet = action.showSpinner === false && pendingAction === action.id;
-            return (
-              <Button
-                key={action.id}
-                size="small"
-                isPending={pendingAction === action.id && !isQuiet}
-                isDisabled={pendingAction !== null && !isQuiet}
-                onPress={() => void runBulk(action)}
-              >
-                {action.label}
-              </Button>
-            );
-          })}
-        />
-      ) : hasTools ? (
-        <Toolbar aria-label={tableToolsLabel(locale)} labels={labels}>
+      {hasTools && (
+        <ToolbarRow aria-label={tableToolsLabel(locale)} labels={labels} isCovered={showBar}>
           {showSearch && (
             // Full width on phones and where the rows are cards, a fixed width beside the filters above that.
             <div data-slot="data-table-search" className={cn("w-56 max-w-full max-sm:w-full", collapseBelow && SEARCH_WIDTH[collapseBelow])}>
@@ -728,8 +714,33 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               }
             />
           )}
-        </Toolbar>
-      ) : null}
+        </ToolbarRow>
+      )}
+      {showBar && (
+        <div data-slot="data-table-bulk-bar" className={BAR_PLACE}>
+          <BulkBar
+            aria-label={tableSelectedLabel(locale)}
+            selectedCount={selected.size}
+            onClear={() => setSelected(new Set())}
+            actions={bulkActions.map((action) => {
+              // Without its spinner the running action stays a plain button that ignores a press: a disabled one could
+              // not take the focus back from the dialog it opened.
+              const isQuiet = action.showSpinner === false && pendingAction === action.id;
+              return (
+                <Button
+                  key={action.id}
+                  size="small"
+                  isPending={pendingAction === action.id && !isQuiet}
+                  isDisabled={pendingAction !== null && !isQuiet}
+                  onPress={() => void runBulk(action)}
+                >
+                  {action.label}
+                </Button>
+              );
+            })}
+          />
+        </div>
+      )}
 
       {refreshFailed && (
         <Banner

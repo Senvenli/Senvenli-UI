@@ -20,6 +20,11 @@ export type ToolbarProps = {
    * the buttons fill theirs.
    */
   labels?: "inline" | "above";
+  /**
+   * `flat` (default): the controls sit on the page, the first and the last one level with the edges of the view below.
+   * `raised`: a surface of its own with a shadow, for controls that float over a map or a canvas.
+   */
+  variant?: "flat" | "raised";
 };
 
 /**
@@ -46,7 +51,15 @@ const PHONE_FIELDS =
  * `type="email"` input with a value has no readable caret and keeps ←/→ (Tab leaves it); prefer NumberField,
  * or TextField with `inputMode`, inside a toolbar.
  */
-export function Toolbar({ children, "aria-label": label, labels = "inline" }: ToolbarProps) {
+export function Toolbar({ children, "aria-label": label, labels = "inline", variant = "flat" }: ToolbarProps) {
+  return <ToolbarRow aria-label={label} labels={labels} variant={variant}>{children}</ToolbarRow>;
+}
+
+/**
+ * The toolbar itself. `isCovered` is DataTable's, not public: while its bulk bar shows, the toolbar keeps its place and
+ * its height but cannot be seen, reached or read, so the rows below do not move.
+ */
+export function ToolbarRow({ children, "aria-label": label, labels = "inline", variant = "flat", isCovered = false }: ToolbarProps & { isCovered?: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { toolbarProps } = useToolbarKeys(ref);
   return (
@@ -56,10 +69,15 @@ export function Toolbar({ children, "aria-label": label, labels = "inline" }: To
       // A search field takes the free space first, up to 28rem (before the spacer; its placeholder stays whole), and wraps to its own line on a narrow
       // toolbar; filters keep their own width.
       data-labels={labels === "above" ? "above" : undefined}
+      data-variant={variant}
+      inert={isCovered || undefined}
+      aria-hidden={isCovered || undefined}
       className={cn(
-        "flex flex-wrap gap-ds-100 rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
+        "flex min-w-0 flex-wrap gap-ds-100 [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
         // Labels above: the controls share their bottom edge; a little more room between them, as labelled fields have.
         labels === "above" ? `items-end gap-ds-150 ${PHONE_FIELDS}` : "items-center",
+        variant === "raised" && "rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised",
+        isCovered && "invisible",
       )}
       data-rac=""
       aria-label={label}
@@ -383,7 +401,7 @@ export function BulkBar({ selectedCount, actions, onClear, "aria-label": label }
       aria-label={label}
       data-slot="bulk-bar"
       className={
-        "flex flex-wrap items-center gap-ds-150 rounded-ds-large bg-ds-background-neutral-bold px-ds-150 py-ds-100 text-ds-text-inverse " +
+        "flex items-start gap-ds-150 rounded-ds-large bg-ds-background-neutral-bold px-ds-150 py-ds-100 text-ds-text-inverse " +
         // Buttons read on the dark bar: transparent with inverse text, the neutral pressed step on hover.
         "[&_[data-slot=button]]:bg-transparent [&_[data-slot=button]]:text-ds-text-inverse " +
         "[&_[data-slot=button][data-hovered]]:bg-ds-background-neutral-pressed [&_[data-slot=button][data-hovered]]:text-ds-text " +
@@ -391,16 +409,19 @@ export function BulkBar({ selectedCount, actions, onClear, "aria-label": label }
         "[&_[data-slot=button][data-focus-visible]]:inset-ring-ds-text-inverse"
       }
     >
-      <span data-slot="bulk-bar-count" aria-hidden className="text-body-strong tabular-nums">
-        {count}
-      </span>
-      {/* Mounted empty and filled after mount: a live region born with its text is usually not read, so the
-          first count (0 → 1, the bar appearing) would go unannounced. */}
-      <span data-slot="bulk-bar-announcer" role="status" className="sr-only">
-        {spoken}
-      </span>
-      {actions}
-      <span aria-hidden className="flex-1" />
+      {/* The count and the actions wrap among themselves; the clear button keeps the end of the first row. On phones
+          the buttons' own padding is most of the room between them, so two short actions fit beside the count. */}
+      <div data-slot="bulk-bar-content" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-ds-150 gap-y-ds-050 max-sm:gap-x-ds-050">
+        <span data-slot="bulk-bar-count" aria-hidden className="text-body-strong tabular-nums">
+          {count}
+        </span>
+        {/* Mounted empty and filled after mount: a live region born with its text is usually not read, so the
+            first count (0 → 1, the bar appearing) would go unannounced. */}
+        <span data-slot="bulk-bar-announcer" role="status" className="sr-only">
+          {spoken}
+        </span>
+        {actions}
+      </div>
       <Button size="small" iconOnly iconBefore="x" aria-label={clearSelectionLabel(locale)} onPress={onClear} />
     </AriaToolbar>
   );
