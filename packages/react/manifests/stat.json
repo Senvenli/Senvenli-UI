@@ -144,6 +144,18 @@
         "description": "What the figure means and how it is counted, on demand: an info button after the label opens it in a\npopover (\"About MRR\"). A sentence or two; a link to the full definition may follow."
       },
       {
+        "name": "helpIcon",
+        "type": "IconName",
+        "required": false,
+        "origin": "own",
+        "default": "\"info\"",
+        "description": "The icon on the `help` button, \"info\" by default. It may say what the figure is about; the button keeps its name (\"About MRR\").",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        }
+      },
+      {
         "name": "period",
         "type": "React.ReactNode",
         "required": false,
