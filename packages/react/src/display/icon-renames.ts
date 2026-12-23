@@ -1,4 +1,4 @@
-// Generated from lucide-react 1.34.0 and 1.92.0 by scripts/build-icon-renames.mjs; do not edit.
+// Generated from lucide-react 1.34.0 and 1.95.0 by scripts/build-icon-renames.mjs; do not edit.
 // Keys that left Lucide's `icons` in that range, with the names the icon got since, newest first.
 export const ICON_RENAMES: Readonly<Record<string, readonly string[]>> = {
   Accessibility: ["PersonWheelchairMobility"],
