@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.17 (2026-12-25)
+## 0.4.17 (2026-12-24)
 
 Changes you will see without changing your code:
 
