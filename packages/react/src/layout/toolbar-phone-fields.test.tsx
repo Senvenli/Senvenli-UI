@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Button } from "../action/index";
 import { DataTable } from "../collection/index";
 import { DesignSystemProvider } from "../provider";
 import { Toolbar } from "./index";
@@ -35,6 +36,14 @@ describe("a toolbar on a phone", () => {
       expect(trigger.parentElement).not.toBe(screen.getByRole("toolbar"));
       expect(trigger.querySelector(":scope > [data-slot=button-content] [data-slot=button-value-frame]")).not.toBeNull();
     }
+  });
+
+  it("labels above: buttons of their own share a row and fill it; an icon-only one keeps its width", () => {
+    show(<Toolbar aria-label="Tools" labels="above"><Button>Export</Button><Button iconOnly iconBefore="settings" aria-label="Columns" /></Toolbar>);
+    expect(phoneRules()).toContain("max-sm:[&>:is(button,a):not([data-icon-only])]:flex-1");
+    expect(phoneRules()).toContain("max-sm:[&>:is(button,a):not([data-icon-only])]:min-w-max");
+    const filled = screen.getByRole("toolbar").querySelectorAll(":scope > :is(button,a):not([data-icon-only])");
+    expect([...filled].map((button) => button.textContent)).toEqual(["Export"]);
   });
 
   it("inline labels keep their layout", () => {
