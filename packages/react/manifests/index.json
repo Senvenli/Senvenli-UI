@@ -1648,13 +1648,15 @@
     "title": "Page header",
     "family": "navigation",
     "status": "alpha",
-    "description": "An app page's header bar: menu button on small screens, the page title and its actions.",
+    "description": "An app page's header bar: menu button on small screens, the page title and its actions, laid out for phones too.",
     "keywords": [
       "page header",
       "title bar",
       "app shell",
       "header",
-      "back button"
+      "back button",
+      "three dots",
+      "overflow menu"
     ],
     "import": "@senvenli/react/navigation",
     "exports": [
