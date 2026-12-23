@@ -64,7 +64,8 @@ const PHONE_MENU_PAGE =
  */
 const PHONE_ONE_ROW =
   "max-sm:has-[[data-one-row]]:flex-wrap max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-start]]:basis-32 " +
-  "max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-actions]]:ms-auto";
+  "max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-actions]]:ms-auto " +
+  "max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-actions]]:min-w-0 max-sm:has-[[data-one-row]]:[&>[data-slot=page-header-actions]]:shrink";
 
 /**
  * The panel's top bar (admin apps): the menu button under 1024px, then the page's title and its
@@ -297,7 +298,7 @@ function ActionSet({ primaryAction, secondaryActions = [], actionsLabel, status,
   return (
     <>
       {status != null && (
-        <div data-slot="page-header-status" className={compact ? "max-w-[50vw] shrink-0" : "min-w-0"}>{status}</div>
+        <div data-slot="page-header-status" className={compact ? "flex min-w-0 flex-wrap items-center justify-end gap-x-ds-100 gap-y-ds-050" : "min-w-0"}>{status}</div>
       )}
       {compact && secondaryActions.length > 1 ? (
         <MoreActions actions={secondaryActions} label={actionsLabel ?? moreActionsLabel(locale)} />
