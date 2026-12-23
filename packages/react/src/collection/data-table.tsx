@@ -623,8 +623,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       ) : hasTools ? (
         <Toolbar aria-label={tableToolsLabel(locale)} labels={labels}>
           {showSearch && (
-            // Full width where the rows are cards (phones), a fixed width beside the filters above that.
-            <div data-slot="data-table-search" className={cn("w-56 max-w-full", collapseBelow && SEARCH_WIDTH[collapseBelow])}>
+            // Full width on phones and where the rows are cards, a fixed width beside the filters above that.
+            <div data-slot="data-table-search" className={cn("w-56 max-w-full max-sm:w-full", collapseBelow && SEARCH_WIDTH[collapseBelow])}>
               <SearchField
                 {...(above ? { label: searchLabel ?? tableSearchLabel(locale) } : { "aria-label": searchLabel ?? tableSearchLabel(locale) })}
                 placeholder={searchPlaceholder ?? searchLabel ?? tableSearchLabel(locale)}
