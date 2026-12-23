@@ -154,7 +154,7 @@
         "type": "React.ReactNode",
         "required": false,
         "origin": "own",
-        "description": "The footer's content, in place of `primaryAction` and `secondaryAction`: a checkbox beside the buttons, three\nactions, a link. It sits in the same footer (spacing, `footerLayout`, the notch and home-indicator insets);\nclose from it with `useDialogClose()`. As Drawer's `footer`."
+        "description": "The footer's content, in place of `primaryAction` and `secondaryAction`: a checkbox beside the buttons, three\nactions, a link. It sits in the same footer (spacing, `footerLayout`, the notch and home-indicator insets);\nclose from it with `useDialogClose()`. As Drawer's `footer`. Buttons given directly, the main one last, stack at\nfull width when they do not fit side by side."
       },
       {
         "name": "isCloseButtonHidden",
@@ -305,6 +305,7 @@
     ]
   },
   "tokens": [
+    "ds-background-neutral",
     "ds-blanket",
     "ds-border",
     "ds-border-focused",

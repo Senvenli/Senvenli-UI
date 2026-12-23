@@ -282,9 +282,9 @@ describe("existing sizes are unchanged by the full-screen variant", () => {
     "fixed inset-0 z-50 bg-ds-blanket transition-opacity duration-(--ds-duration-slow) ease-ds-enter data-[entering]:opacity-0 data-[exiting]:opacity-0 data-[exiting]:ease-ds-exit motion-reduce:transition-none grid place-items-center overflow-y-auto p-ds-300 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))] pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]";
   const MODAL =
     "flex max-h-[calc(100dvh-2*var(--ds-space-300))] w-full flex-col overflow-hidden rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden transition-[opacity,translate] duration-(--ds-duration-slow) ease-ds-enter data-[entering]:translate-y-2 data-[entering]:opacity-0 data-[exiting]:opacity-0 data-[exiting]:ease-ds-exit motion-reduce:transition-none";
-  const HEADER = "flex items-start justify-between gap-ds-200 px-ds-300 pt-ds-300";
+  const HEADER = "flex shrink-0 items-start justify-between gap-ds-200 border-b border-ds-border bg-ds-background-neutral/50 px-ds-300 py-ds-200";
   const BODY = "relative min-h-0 flex-1 overflow-y-auto px-ds-300 py-ds-200 text-body text-ds-text-subtle";
-  const FOOTER = "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-100";
+  const FOOTER = "flex shrink-0 flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border bg-ds-background-neutral/50 px-ds-300 py-ds-200 data-[stacked]:flex-col-reverse data-[stacked]:w-full data-[stacked]:items-stretch data-[stacked]:[&>*]:h-auto data-[stacked]:[&>*]:min-h-ds-control data-[stacked]:[&>*]:w-full data-[stacked]:[&>*]:py-ds-075 data-[stacked]:[&>*]:whitespace-normal max-sm:[&:not([data-stacked]):not(:has(>:not(button,a)))>*:not(:only-child):not([data-icon-only])]:flex-1 max-sm:[&:not([data-stacked]):not(:has(>:not(button,a)))>*:not(:only-child):not([data-icon-only])]:min-w-max max-sm:[&>button]:px-ds-100";
   const WIDTH = { small: "max-w-110", medium: "max-w-150", large: "max-w-200" } as const;
 
   for (const viewport of [390, 1280]) {

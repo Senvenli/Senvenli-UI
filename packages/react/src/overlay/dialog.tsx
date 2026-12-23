@@ -4,10 +4,11 @@ import * as React from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "react-aria-components";
 import { cn } from "../utils";
 import { MotionScope, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
+import { ACTION_STACK_REVERSED, ACTION_TIGHT, useActionStack } from "../action/action-stack";
 import { Button, type ButtonActionProps } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { cancelLabel as defaultCancelLabel } from "../i18n";
-import { BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, type OpenProps, OverlayContents, type OverlaySize, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
+import { BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, FOOTER_BAND, HEADER_BAND, type OpenProps, OverlayContents, type OverlaySize, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
 
 /**
  * `isDisabled`: the action cannot be pressed yet, e.g. until the form is valid.
@@ -70,7 +71,8 @@ export type DialogProps = OpenProps & DataAttributes & {
   /**
    * The footer's content, in place of `primaryAction` and `secondaryAction`: a checkbox beside the buttons, three
    * actions, a link. It sits in the same footer (spacing, `footerLayout`, the notch and home-indicator insets);
-   * close from it with `useDialogClose()`. As Drawer's `footer`.
+   * close from it with `useDialogClose()`. As Drawer's `footer`. Buttons given directly, the main one last, stack at
+   * full width when they do not fit side by side.
    */
   footer?: React.ReactNode;
   /**
@@ -232,12 +234,12 @@ function CornerClose({ onPress, slot, data }: { onPress: () => void; slot: strin
  * positioned, and without a position here they are placed against the backdrop, which then scrolls with the dialog.
  */
 const FULL_HEADER =
-  "flex shrink-0 items-start justify-between gap-ds-200 border-b border-ds-border px-ds-300 pb-ds-200 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))]";
+  `flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 pb-ds-200 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))]`;
 
 const FULL_BODY = "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-ds-300 py-ds-300 text-body text-ds-text-subtle";
 
 const FULL_FOOTER =
-  "flex shrink-0 flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border px-ds-300 pt-ds-200 pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]";
+  `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 pt-ds-200 pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]`;
 
 /** A node that renders something: the `headerLeading` test (`null`, `false`, `true`, `""` count as none). */
 const isRenderable = hasDescription;
@@ -323,7 +325,11 @@ function DialogContent({
   ) : (
     <Heading {...partData?.title} slot="title" data-slot="dialog-title" className={titleClass}>{title}</Heading>
   );
-  const headerClass = fullScreen ? FULL_HEADER : "flex items-start justify-between gap-ds-200 px-ds-300 pt-ds-300";
+  const footerRow = useActionStack();
+  const footerClass = !fullScreen
+    ? `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200`
+    : footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER;
+  const headerClass = fullScreen ? FULL_HEADER : `flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 py-ds-200`;
   return (
     <DialogCloseContext.Provider value={close}>
       <div {...partData?.header} data-slot="dialog-header" className={isTitleHidden ? `${headerClass} ${HEADER_CLOSE_END}` : headerClass}>
@@ -353,9 +359,10 @@ function DialogContent({
       {hasFooter && (
         <div
           {...partData?.footer}
+          ref={footerRow}
           data-slot="dialog-footer"
           data-layout={footerLayout === "spread" ? "spread" : undefined}
-          className={fullScreen ? (footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER) : "flex flex-wrap items-center justify-end gap-ds-100 px-ds-300 pb-ds-300 pt-ds-100"}
+          className={`${footerClass} ${ACTION_STACK_REVERSED}${hasSecondary && primaryAction ? ` ${ACTION_TIGHT}` : ""}`}
         >
           {custom ? footer : null}
           {hasSecondary && (

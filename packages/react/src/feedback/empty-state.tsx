@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { ACTION_STACK, useActionStack } from "../action/action-stack";
 import { cn } from "../utils";
 import { IconGlyph, type IconName } from "../display/icon";
 
@@ -136,6 +137,7 @@ export type EmptyStateProps = {
  * table with only headers.
  */
 export function EmptyState({ icon, title, headingLevel, description, primaryAction, secondaryAction, size = "medium", tone = "neutral", details, announce, autoFocusTitle }: EmptyStateProps) {
+  const actions = useActionStack();
   return (
     <StateFrame
       slot="empty-state"
@@ -150,7 +152,7 @@ export function EmptyState({ icon, title, headingLevel, description, primaryActi
       autoFocusTitle={autoFocusTitle}
     >
       {(primaryAction != null || secondaryAction != null) && (
-        <div data-slot="empty-state-actions" className="flex flex-wrap items-center justify-center gap-ds-100">
+        <div ref={actions} data-slot="empty-state-actions" className={`flex flex-wrap items-center justify-center gap-ds-100 max-sm:w-full ${ACTION_STACK}`}>
           {primaryAction}
           {secondaryAction}
         </div>

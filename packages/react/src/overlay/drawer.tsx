@@ -5,10 +5,11 @@ import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "r
 import { cn } from "../utils";
 import { DRAWER_FOOTER_OFFSET } from "../layers";
 import { MotionScope, useRadius, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
+import { ACTION_STACK_REVERSED, ACTION_TIGHT, useActionStack } from "../action/action-stack";
 import { Button } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { collapseSheetLabel, discardCloseLabel, expandSheetLabel, keepEditingLabel, unsavedBodyLabel, unsavedTitleLabel } from "../i18n";
-import { BLANKET, DIALOG_ELEMENT, DRAWER_WIDTH, type OpenProps, OverlayContents, type OverlaySize, hasDescription, useOverlayOpen } from "./overlay-base";
+import { BLANKET, DIALOG_ELEMENT, DRAWER_WIDTH, FOOTER_BAND, HEADER_BAND, type OpenProps, OverlayContents, type OverlaySize, hasDescription, useOverlayOpen } from "./overlay-base";
 
 export type DrawerProps = OpenProps & {
   title: React.ReactNode;
@@ -127,6 +128,12 @@ function Grip({ expanded, onExpand, onCollapse, onDismiss }: { expanded: boolean
   );
 }
 
+/** Mounted with the prompt, so its width is known when the row is measured. */
+function UnsavedActions({ children }: { children: React.ReactNode }) {
+  const ref = useActionStack();
+  return <div ref={ref} data-slot="drawer-unsaved-actions" className={`flex flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200 ${ACTION_STACK_REVERSED} ${ACTION_TIGHT}`}>{children}</div>;
+}
+
 /** "Unsaved changes": a real nested modal (focus kept inside, the drawer behind it inert, Esc = keep editing). */
 function UnsavedPrompt({ isOpen, onKeep, onDiscard }: { isOpen: boolean; onKeep: () => void; onDiscard: () => void }) {
   const { locale } = useLocale();
@@ -141,14 +148,14 @@ function UnsavedPrompt({ isOpen, onKeep, onDiscard }: { isOpen: boolean; onKeep:
       data-slot="drawer-unsaved-overlay"
       className={cn(BLANKET, "grid place-items-center p-ds-300")}
     >
-      <Modal data-slot="drawer-unsaved-modal" className="w-full max-w-90 rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden">
-        <AriaDialog role="alertdialog" data-slot="drawer-unsaved" className="flex flex-col gap-ds-150 p-ds-300 outline-hidden">
-          <Heading slot="title" data-slot="drawer-unsaved-title" className="m-0 text-heading-small">{unsavedTitleLabel(locale)}</Heading>
-          <span data-slot="drawer-unsaved-body" className="text-body text-ds-text-subtle">{unsavedBodyLabel(locale)}</span>
-          <div data-slot="drawer-unsaved-actions" className="flex flex-wrap justify-end gap-ds-100">
+      <Modal data-slot="drawer-unsaved-modal" className="w-full max-w-90 overflow-hidden rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden">
+        <AriaDialog role="alertdialog" data-slot="drawer-unsaved" className="flex flex-col outline-hidden">
+          <Heading slot="title" data-slot="drawer-unsaved-title" className={`m-0 ${HEADER_BAND} px-ds-300 py-ds-200 text-heading-small`}>{unsavedTitleLabel(locale)}</Heading>
+          <span data-slot="drawer-unsaved-body" className="px-ds-300 py-ds-200 text-body text-ds-text-subtle">{unsavedBodyLabel(locale)}</span>
+          <UnsavedActions>
             <Button variant="subtle" autoFocus onPress={onKeep} data-slot="drawer-keep-editing">{keepEditingLabel(locale)}</Button>
             <Button variant="primary" tone="danger" onPress={onDiscard} data-slot="drawer-discard">{discardCloseLabel(locale)}</Button>
-          </div>
+          </UnsavedActions>
         </AriaDialog>
       </Modal>
     </ModalOverlay>
@@ -193,12 +200,13 @@ function useFooterOffset(footer: React.RefObject<HTMLDivElement | null>, enabled
 /** The sticky footer. At the end or the bottom it sits where toasts appear, so it tells the toast region its height. */
 function DrawerFooter({ publishOffset, children }: { publishOffset: boolean; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null);
+  useActionStack(ref);
   useFooterOffset(ref, publishOffset);
   return (
     <div
       ref={ref}
       data-slot="drawer-footer"
-      className="flex flex-wrap items-center justify-end gap-ds-100 border-t border-ds-border px-ds-300 pt-ds-150 pb-[max(var(--ds-space-150),env(safe-area-inset-bottom,0px))]"
+      className={`flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 pt-ds-150 pb-[max(var(--ds-space-150),env(safe-area-inset-bottom,0px))] ${ACTION_STACK_REVERSED}`}
     >
       {children}
     </div>
@@ -264,7 +272,7 @@ function DrawerBody({
             {bottom && (
               <Grip expanded={expanded} onExpand={() => setExpanded(true)} onCollapse={() => setExpanded(false)} onDismiss={request} />
             )}
-            <div data-slot="drawer-header" className="flex items-start justify-between gap-ds-200 border-b border-ds-border px-ds-300 py-ds-200">
+            <div data-slot="drawer-header" className={`flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 py-ds-200`}>
               <div data-slot="drawer-heading" className="flex min-w-0 flex-col gap-ds-025">
                 <Heading slot="title" data-slot="drawer-title" className="m-0 text-heading-medium">{title}</Heading>
                 {describedBy && <span id={describedBy} data-slot="drawer-subtitle" className="text-body-small text-ds-text-subtle">{subtitle}</span>}

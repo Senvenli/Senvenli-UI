@@ -405,6 +405,15 @@
         }
       },
       {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "origin": "dom",
+        "schema": {
+          "type": "number"
+        }
+      },
+      {
         "name": "role",
         "type": "AriaRole",
         "required": false,
@@ -2844,15 +2853,6 @@
         "origin": "dom",
         "schema": {
           "type": "string"
-        }
-      },
-      {
-        "name": "start",
-        "type": "number",
-        "required": false,
-        "origin": "dom",
-        "schema": {
-          "type": "number"
         }
       },
       {

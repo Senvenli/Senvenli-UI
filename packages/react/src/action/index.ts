@@ -1,8 +1,10 @@
 // @senvenli/react/action:
-// Button, ButtonGroup, CloseButton, ToggleButton, ToggleGroup and Link on React
+// Button, ActionGroup, ButtonGroup, CloseButton, ToggleButton, ToggleGroup and Link on React
 // Aria Components; Fab; Pressable; ThemeSwitcher and LanguageSwitcher.
 export { Button } from "./button";
 export type { ButtonActionProps, ButtonProps } from "./button";
+export { ActionGroup } from "./action-group";
+export type { ActionGroupProps } from "./action-group";
 export { ButtonGroup } from "./button-group";
 export type { ButtonGroupProps } from "./button-group";
 export { CloseButton } from "./close-button";

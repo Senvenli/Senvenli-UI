@@ -122,6 +122,7 @@
     ]
   },
   "tokens": [
+    "ds-background-neutral",
     "ds-background-neutral-bold",
     "ds-background-neutral-pressed",
     "ds-background-neutral-subtle-hovered",

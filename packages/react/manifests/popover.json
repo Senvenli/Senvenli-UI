@@ -79,12 +79,12 @@
         "schema": {
           "type": "string",
           "enum": [
+            "start",
+            "end",
             "top",
             "bottom",
             "left",
             "right",
-            "start",
-            "end",
             "bottom left",
             "bottom right",
             "bottom start",
@@ -179,6 +179,7 @@
     ]
   },
   "tokens": [
+    "ds-background-neutral",
     "ds-background-neutral-bold",
     "ds-background-neutral-pressed",
     "ds-background-neutral-subtle-hovered",

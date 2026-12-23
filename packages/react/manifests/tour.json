@@ -102,10 +102,10 @@
               "placement": {
                 "type": "string",
                 "enum": [
-                  "top",
-                  "bottom",
                   "start",
-                  "end"
+                  "end",
+                  "top",
+                  "bottom"
                 ]
               }
             },
@@ -208,10 +208,10 @@
         "schema": {
           "type": "string",
           "enum": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ]
         }
       },
@@ -287,7 +287,9 @@
     ]
   },
   "tokens": [
+    "ds-background-neutral",
     "ds-blanket",
+    "ds-border",
     "ds-border-focused",
     "ds-easing-enter",
     "ds-easing-exit",

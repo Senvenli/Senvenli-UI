@@ -1,5 +1,24 @@
 [
   {
+    "name": "action-group",
+    "title": "Action group",
+    "family": "action",
+    "status": "alpha",
+    "description": "A row of buttons that stays side by side while it fits, and stacks at full width when it does not.",
+    "keywords": [
+      "actions",
+      "buttons",
+      "footer",
+      "stack",
+      "responsive"
+    ],
+    "import": "@senvenli/react/action",
+    "exports": [
+      "ActionGroup"
+    ],
+    "genui": false
+  },
+  {
     "name": "button-group",
     "title": "Button group",
     "family": "action",
