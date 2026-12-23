@@ -1,15 +1,20 @@
 import * as React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Button } from "./action/index";
 import { DateField } from "./date/index";
-import { NumberField, PasswordField, PhoneField, SearchField, TextArea, TextField } from "./form/index";
+import { Input, OtpField, TextArea } from "./form/index";
 import { Pagination } from "./navigation/index";
 import { Drawer, Menu } from "./overlay/index";
 import { DesignSystemProvider } from "./provider";
-import { ComboBox, MultiSelect, Select } from "./selection/index";
+import { ComboBox, Select } from "./selection/index";
 
+// jsdom has no CSS.escape; React Aria uses it when a menu or a list opens.
+beforeAll(() => {
+  globalThis.CSS ??= {} as typeof CSS;
+  CSS.escape ??= (value: string) => value.replace(/[^\w-]/g, (char) => `\\${char}`);
+});
 afterEach(cleanup);
 
 const show = (ui: React.ReactElement) => render(<DesignSystemProvider locale="en" navigate={vi.fn()}>{ui}</DesignSystemProvider>);
@@ -19,14 +24,15 @@ const ITEMS = [{ id: "a", label: "First" }, { id: "b", label: "Second" }];
 /** jsdom has no media queries: the rules below 640px are checked by name. */
 describe("fields hold 16px text on phones, so iPhone Safari does not zoom in", () => {
   it.each<[string, React.ReactElement]>([
-    ["TextField", <TextField key="a" label="Name" />],
-    ["TextField, small", <TextField key="b" label="Name" size="small" />],
-    ["TextField, code", <TextField key="c" label="Code" appearance="code" />],
+    ["Input", <Input key="a" label="Name" />],
+    ["Input, small", <Input key="b" label="Name" size="small" />],
+    ["Input, code", <Input key="c" label="Code" textStyle="code" />],
+    ["OtpField", <OtpField key="o" label="Code" />],
     ["TextArea", <TextArea key="d" label="Note" />],
-    ["NumberField", <NumberField key="e" label="Count" />],
-    ["PasswordField", <PasswordField key="f" label="Password" />],
-    ["PhoneField", <PhoneField key="g" label="Phone" />],
-    ["SearchField", <SearchField key="h" aria-label="Search" />],
+    ["Input, number", <Input key="e" type="number" label="Count" />],
+    ["Input, password", <Input key="f" type="password" label="Password" />],
+    ["Input, phone", <Input key="g" type="tel" label="Phone" />],
+    ["Input, search", <Input key="h" type="search" aria-label="Search" />],
     ["ComboBox", <ComboBox key="i" label="City" items={ITEMS} />],
   ])("%s", (_, ui) => {
     show(ui);
@@ -42,8 +48,8 @@ describe("fields hold 16px text on phones, so iPhone Safari does not zoom in", (
     expect(classes(document.querySelector(`[data-slot='${slot}']`))).toContain("max-sm:text-body-large");
   });
 
-  it("MultiSelect and a button that looks like a field match them too", () => {
-    show(<><MultiSelect label="Cities" items={ITEMS} /><Button variant="field">All</Button></>);
+  it("a multiple Select and a button that looks like a field match them too", () => {
+    show(<><Select label="Cities" selectionMode="multiple" items={ITEMS} /><Button variant="field">All</Button></>);
     expect(document.querySelector("[class*='max-sm:text-body-large'] [data-slot=multi-select-placeholder]")).not.toBeNull();
     expect(classes(screen.getByRole("button", { name: "All" }))).toContain("max-sm:text-[16px]");
   });

@@ -139,7 +139,7 @@ const OtpFieldBody = React.forwardRef<HTMLInputElement, OtpFieldProps>(function 
               onSelect={(event) => pinCaret(event.currentTarget)}
               onKeyUp={(event) => pinCaret(event.currentTarget)}
               onBlur={() => setFocused(false)}
-              className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-hidden selection:bg-transparent"
+              className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-transparent max-sm:text-body-large caret-transparent outline-hidden selection:bg-transparent"
             />
             {Array.from({ length }, (_, index) => (
               <React.Fragment key={index}>
