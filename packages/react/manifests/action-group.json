@@ -1,0 +1,96 @@
+{
+  "$schema": "https://design.senvenli.com/schema/component.full.json",
+  "kind": "component",
+  "family": "action",
+  "status": "alpha",
+  "import": "@senvenli/react/action",
+  "name": "action-group",
+  "title": "Action group",
+  "exports": [
+    "ActionGroup"
+  ],
+  "description": "A row of buttons that stays side by side while it fits, and stacks at full width when it does not.",
+  "keywords": [
+    "actions",
+    "buttons",
+    "footer",
+    "stack",
+    "responsive"
+  ],
+  "usage": {
+    "when": [
+      "Two or more separate buttons end a form, a card or a panel, on phones too."
+    ],
+    "instead": [
+      {
+        "use": "button-group",
+        "when": "The buttons act on the same thing and should touch."
+      },
+      {
+        "use": "dialog",
+        "when": "The buttons are a dialog's; its footer already does this."
+      }
+    ]
+  },
+  "a11y": {
+    "builtIn": [
+      "The focus order is the order in the code, in a row and stacked."
+    ],
+    "youProvide": [
+      "The main action last with `align=\"end\"`, first otherwise."
+    ]
+  },
+  "related": [
+    "button",
+    "button-group"
+  ],
+  "genui": {
+    "expose": false
+  },
+  "source": [
+    "src/action/action-group.tsx"
+  ],
+  "props": {
+    "ActionGroup": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": true,
+        "origin": "own",
+        "description": "Two or more Buttons. The main one is last with `align=\"end\"`, first otherwise; stacked, it is on top either way."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\"",
+        "required": false,
+        "origin": "own",
+        "default": "\"end\"",
+        "description": "Where the row sits while everything fits side by side.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "ds-size-control",
+    "ds-space-075",
+    "ds-space-100"
+  ],
+  "strings": [],
+  "quality": {
+    "tests": true,
+    "a11y": false,
+    "docs": false,
+    "visual": false,
+    "dark": false,
+    "rtl": false,
+    "mcp": true,
+    "generic": true
+  }
+}
