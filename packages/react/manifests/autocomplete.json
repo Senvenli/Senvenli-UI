@@ -74,7 +74,7 @@
         "type": "(text: string, signal: AbortSignal) => Promise<AutocompleteSuggestion[]>",
         "required": true,
         "origin": "own",
-        "description": "Suggestions for the typed text (called after `minLength` characters, debounced)."
+        "description": "Suggestions for the typed text (called after `minLength` characters, debounced). Only typing asks: a value the\nfield starts with, or one the app sets, does not."
       },
       {
         "name": "onSelectSuggestion",
