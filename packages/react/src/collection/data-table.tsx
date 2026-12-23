@@ -282,8 +282,8 @@ const defaultRowKey = (row: object): Key => (row as { id: Key }).id;
  * with sortable headers and selection, the bulk bar while rows are selected, Pagination, and loading,
  * empty and error states in the table's frame. Page, sort, filters and search are the `view`, kept by the
  * table or by the app; `useDataTableUrl` keeps it in the URL, so a reload or a shared link shows the same view. Server lists page;
- * client lists over 200 rows render only the rows in view. Selection survives paging and clears after a
- * bulk action settles.
+ * client lists over 200 rows render only the rows in view. Selection survives paging and sorting; it clears
+ * when the search, a filter, the page size or `queryKey` changes, and after a bulk action succeeds.
  */
 /**
  * The bulk bar replaces the toolbar while rows are selected. When the selection clears (its Clear button, or a
@@ -506,6 +506,19 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
 
   // Selection across pages: kept by key, whatever page shows.
   const [selected, setSelected] = React.useState<ReadonlySet<Key>>(new Set());
+  // Another search, filter, page size or `queryKey` is another list: rows picked in the last one may not be in it, and
+  // a bulk action must never reach rows the user cannot get to. Paging and sorting show the same list and keep it.
+  const listKey = JSON.stringify([
+    search.trim(),
+    Object.entries(view.filters).filter(([, values]) => values.length > 0).sort(([a], [b]) => (a < b ? -1 : 1)),
+    pageSize,
+    queryKeyText,
+  ]);
+  const [selectedIn, setSelectedIn] = React.useState(listKey);
+  if (selectedIn !== listKey) {
+    setSelectedIn(listKey);
+    setSelected(new Set());
+  }
   // The keys the table gives the rows on this page: a repeated id is suffixed there, so it is here too.
   // Every render, as TableView computes its keys: a row whose id changed in place must not
   // keep a stale key here, or its selection would be filtered out.
