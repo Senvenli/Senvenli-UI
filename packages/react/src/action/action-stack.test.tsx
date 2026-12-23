@@ -92,7 +92,7 @@ describe("the library's own action rows", () => {
     ["Drawer", "drawer-footer", <Drawer key="d" defaultOpen title="Edit" footer={three}>Body</Drawer>],
     ["CardFooter", "card-footer", <Card key="e"><CardFooter>{three}</CardFooter></Card>],
     ["FormFooter", "form-footer", <FormFooter key="f">{three}</FormFooter>],
-    ["EmptyState", "empty-state-actions", <EmptyState key="g" title="Nothing here" primaryAction={<Button>Open settings</Button>} secondaryAction={<Button>Try again</Button>} />],
+    ["EmptyState", "empty-state-actions", <EmptyState key="g" icon="inbox" title="Nothing here" primaryAction={<Button>Open settings</Button>} secondaryAction={<Button>Try again</Button>} />],
   ])("%s stacks", (_, slot, ui) => {
     show(ui);
     expect(row(slot).hasAttribute("data-stacked")).toBe(true);
