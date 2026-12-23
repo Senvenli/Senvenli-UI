@@ -20,6 +20,11 @@ export type ToolbarProps = {
    * the buttons fill theirs.
    */
   labels?: "inline" | "above";
+  /**
+   * `flat` (default): the controls sit on the page, the first and the last one level with the edges of the view below.
+   * `raised`: a surface of its own with a shadow, for controls that float over a map or a canvas.
+   */
+  variant?: "flat" | "raised";
 };
 
 /**
@@ -46,7 +51,15 @@ const PHONE_FIELDS =
  * `type="email"` input with a value has no readable caret and keeps ←/→ (Tab leaves it); prefer NumberField,
  * or TextField with `inputMode`, inside a toolbar.
  */
-export function Toolbar({ children, "aria-label": label, labels = "inline" }: ToolbarProps) {
+export function Toolbar(props: ToolbarProps) {
+  return <ToolbarRow {...props} />;
+}
+
+/**
+ * The toolbar itself. `isCovered` is DataTable's, not public: while its bulk bar shows, the toolbar keeps its place and
+ * its height but cannot be seen, reached or read, so the rows below do not move.
+ */
+export function ToolbarRow({ children, "aria-label": label, labels = "inline", variant = "flat", isCovered = false }: ToolbarProps & { isCovered?: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { toolbarProps } = useToolbarKeys(ref);
   return (
@@ -56,10 +69,15 @@ export function Toolbar({ children, "aria-label": label, labels = "inline" }: To
       // A search field takes the free space first, up to 28rem (before the spacer; its placeholder stays whole), and wraps to its own line on a narrow
       // toolbar; filters keep their own width.
       data-labels={labels === "above" ? "above" : undefined}
+      data-variant={variant}
+      inert={isCovered || undefined}
+      aria-hidden={isCovered || undefined}
       className={cn(
-        "flex flex-wrap gap-ds-100 rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
+        "flex min-w-0 flex-wrap gap-ds-100 [&>[data-slot=search-field]]:min-w-48 [&>[data-slot=search-field]]:max-w-[28rem] [&>[data-slot=search-field]]:grow-[100] [&>[data-slot=search-field]]:basis-48",
         // Labels above: the controls share their bottom edge; a little more room between them, as labelled fields have.
         labels === "above" ? `items-end gap-ds-150 ${PHONE_FIELDS}` : "items-center",
+        variant === "raised" && "rounded-ds-large bg-ds-surface-raised px-ds-150 py-ds-100 shadow-ds-raised",
+        isCovered && "invisible",
       )}
       data-rac=""
       aria-label={label}
