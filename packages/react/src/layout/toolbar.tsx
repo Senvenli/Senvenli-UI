@@ -401,7 +401,7 @@ export function BulkBar({ selectedCount, actions, onClear, "aria-label": label }
       aria-label={label}
       data-slot="bulk-bar"
       className={
-        "flex flex-wrap items-center gap-ds-150 rounded-ds-large bg-ds-background-neutral-bold px-ds-150 py-ds-100 text-ds-text-inverse " +
+        "flex items-start gap-ds-150 rounded-ds-large bg-ds-background-neutral-bold px-ds-150 py-ds-100 text-ds-text-inverse " +
         // Buttons read on the dark bar: transparent with inverse text, the neutral pressed step on hover.
         "[&_[data-slot=button]]:bg-transparent [&_[data-slot=button]]:text-ds-text-inverse " +
         "[&_[data-slot=button][data-hovered]]:bg-ds-background-neutral-pressed [&_[data-slot=button][data-hovered]]:text-ds-text " +
@@ -409,19 +409,20 @@ export function BulkBar({ selectedCount, actions, onClear, "aria-label": label }
         "[&_[data-slot=button][data-focus-visible]]:inset-ring-ds-text-inverse"
       }
     >
-      <span data-slot="bulk-bar-count" aria-hidden className="text-body-strong tabular-nums">
-        {count}
-      </span>
-      {/* Mounted empty and filled after mount: a live region born with its text is usually not read, so the
-          first count (0 → 1, the bar appearing) would go unannounced. */}
-      <span data-slot="bulk-bar-announcer" role="status" className="sr-only">
-        {spoken}
-      </span>
-      {actions}
-      {/* At the bar's end, on its own line too when the actions leave no room beside them. */}
-      <span className="ms-auto inline-flex">
-        <Button size="small" iconOnly iconBefore="x" aria-label={clearSelectionLabel(locale)} onPress={onClear} />
-      </span>
+      {/* The count and the actions wrap among themselves; the clear button keeps the end of the first row. On phones
+          the buttons' own padding is most of the room between them, so two short actions fit beside the count. */}
+      <div data-slot="bulk-bar-content" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-ds-150 gap-y-ds-050 max-sm:gap-x-ds-050">
+        <span data-slot="bulk-bar-count" aria-hidden className="text-body-strong tabular-nums">
+          {count}
+        </span>
+        {/* Mounted empty and filled after mount: a live region born with its text is usually not read, so the
+            first count (0 → 1, the bar appearing) would go unannounced. */}
+        <span data-slot="bulk-bar-announcer" role="status" className="sr-only">
+          {spoken}
+        </span>
+        {actions}
+      </div>
+      <Button size="small" iconOnly iconBefore="x" aria-label={clearSelectionLabel(locale)} onPress={onClear} />
     </AriaToolbar>
   );
 }

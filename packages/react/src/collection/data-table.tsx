@@ -277,7 +277,7 @@ const SEARCH_WIDTH = { sm: "max-sm:w-full", md: "max-md:w-full", lg: "max-lg:w-f
  * around compact buttons it is then as tall as a one-line toolbar.
  */
 const BAR_PLACE =
-  "col-start-1 row-start-1 -my-ds-050 min-w-0 self-end [&>[data-slot=bulk-bar]]:gap-y-ds-050 [&>[data-slot=bulk-bar]]:py-ds-050";
+  "col-start-1 row-start-1 -my-ds-050 min-w-0 self-end [&>[data-slot=bulk-bar]]:py-ds-050";
 
 /** One empty list for every render, so memos keyed on `filters` hold for tables without filters. */
 const NO_FILTERS: readonly DataTableFilter[] = [];
