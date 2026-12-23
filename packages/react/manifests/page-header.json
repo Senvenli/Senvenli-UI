@@ -116,7 +116,7 @@
         "type": "React.ReactNode",
         "required": false,
         "origin": "own",
-        "description": "Short text about the page's state, before the actions (\"Saved\"), or \"Could not save\" with a Retry button. It is never\ncut: in the bar on phones text wider than half the screen wraps, and what leaves the title too little room goes under\nit. Announcing a change is the app's (`role=\"status\"`)."
+        "description": "Short text about the page's state, before the actions (\"Saved\"), or \"Could not save\" with a Retry button. It is never\ncut: in the bar on phones what leaves the title too little room goes under it, and wraps only when that row is full.\nAnnouncing a change is the app's (`role=\"status\"`)."
       },
       {
         "name": "actions",
