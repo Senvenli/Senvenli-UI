@@ -11,7 +11,7 @@ import { CHECKBOX_BOX } from "../selection/styles";
  */
 export function SelectionCheckbox() {
   return (
-    <AriaCheckbox slot="selection" data-slot="selection-checkbox" className="group inline-flex cursor-pointer outline-hidden">
+    <AriaCheckbox slot="selection" data-slot="selection-checkbox" className="group relative inline-flex cursor-pointer outline-hidden">
       {({ isIndeterminate, isSelected }) => (
         <span aria-hidden="true" className={CHECKBOX_BOX}>
           {isIndeterminate ? (

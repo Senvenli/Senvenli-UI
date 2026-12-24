@@ -11,9 +11,13 @@
  * fill, `ds-text-on-brand` on a filled (selected) gold box or track.
  */
 
-/** The whole row is the hit target: indicator, label and description. */
+/**
+ * The whole row is the hit target: indicator, label and description. `relative` keeps React Aria's visually hidden
+ * input inside the row: without it the input is placed against the nearest positioned ancestor, and in a scroll area
+ * that has no position it stretches the page or overlay behind it, which then scrolls away when the input takes focus.
+ */
 export const CHOICE_ROW =
-  "group inline-flex items-start gap-ds-100 text-body text-ds-text cursor-pointer select-none outline-hidden " +
+  "group relative inline-flex items-start gap-ds-100 text-body text-ds-text cursor-pointer select-none outline-hidden " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-ds-text-disabled";
 
 export const CHOICE_TEXT = "flex min-w-0 flex-col";
@@ -68,8 +72,9 @@ export const SWITCH_THUMB =
   "group-data-[disabled]:bg-ds-surface-raised group-data-[disabled]:shadow-none group-data-[disabled]:inset-ring-1 group-data-[disabled]:inset-ring-ds-border " +
   "group-data-[disabled]:group-data-[selected]:bg-ds-surface-raised";
 
+/** `relative`: as CHOICE_ROW. */
 export const RADIO_CARD =
-  "group flex min-w-0 items-start gap-ds-150 rounded-ds-large bg-ds-surface-raised p-ds-200 text-body text-ds-text cursor-pointer select-none outline-hidden " +
+  "group relative flex min-w-0 items-start gap-ds-150 rounded-ds-large bg-ds-surface-raised p-ds-200 text-body text-ds-text cursor-pointer select-none outline-hidden " +
   // The option's own words lead; its description sits under them.
   "[&_[data-slot=choice-label]]:font-medium [&_[data-slot=choice-text]]:gap-ds-050 " +
   "inset-ring-1 inset-ring-ds-border-bold " +

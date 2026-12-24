@@ -173,7 +173,8 @@ export function DropZone({ label, typesLabel, allowsMultiple, acceptedFileTypes,
       onDrop={async (event) => handle(await filesFrom(event.items))}
       data-slot="drop-zone"
       className={cn(
-        "flex flex-col items-center justify-center gap-ds-100 rounded-ds-large border-[1.5px] border-dashed border-ds-border-bold bg-ds-surface-sunken p-ds-400 text-center outline-hidden",
+        // `relative` keeps React Aria's visually hidden button inside the zone, so its focus never scrolls what is behind.
+        "relative flex flex-col items-center justify-center gap-ds-100 rounded-ds-large border-[1.5px] border-dashed border-ds-border-bold bg-ds-surface-sunken p-ds-400 text-center outline-hidden",
         "data-[drop-target]:border-ds-border-selected data-[drop-target]:bg-ds-background-selected",
         // Keyboard focus: the 2px inner border every DS control uses.
         "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
