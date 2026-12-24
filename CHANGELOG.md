@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.4.18 (unreleased)
+## 0.4.18 (2026-12-25)
 
 Changes you will see without changing your code:
 
-- `@senvenli/react` Checkbox, Radio, Switch, DropZone and the selection checkbox of Table and GridList: each keeps its
-  visually hidden input inside itself. In a scroll area without a position, as in another library's dialog, the input
-  was placed against the overlay behind it: ticking a box low in a long form then scrolled the whole dialog out of
-  view. Senvenli's own Dialog and Drawer have not done this since 0.4.13.
+- `@senvenli/react` Checkbox, Radio, Switch, DropZone, ColorPicker and the selection checkbox of Table and GridList:
+  each keeps its visually hidden parts inside itself. In a scroll area without a position, as in another library's
+  dialog, the hidden input was placed against the overlay behind it: ticking a box low in a long form then scrolled the
+  whole dialog out of view. Senvenli's own Dialog and Drawer have not done this since 0.4.13.
 
 ## 0.4.17 (2026-12-24)
 

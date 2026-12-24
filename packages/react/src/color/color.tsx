@@ -272,7 +272,8 @@ export function ColorPicker({
       onChange={emit}
     >
       <div data-slot="color-picker" className="flex flex-wrap items-start gap-ds-400">
-        <div data-slot="color-picker-controls" className="flex w-60 flex-col gap-ds-150">
+        {/* `relative` keeps the visually hidden names and value inside, as CHOICE_ROW does for its input. */}
+        <div data-slot="color-picker-controls" className="relative flex w-60 flex-col gap-ds-150">
           <span id={labelId} data-slot="color-picker-label" className={LABEL}>{label}</span>
           <ColorArea
             data-slot="color-area"
