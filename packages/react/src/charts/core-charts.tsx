@@ -71,6 +71,12 @@ export type ChartBaseProps<T extends Row> = ChartTableProps & {
   colors?: Readonly<Partial<Record<keyof T & string, ChartColor>>>;
   /** Shared by axis, tooltip and table (Intl): "€ 48.920". */
   valueFormatter?: ChartValueFormatter;
+  /**
+   * The value axis's ticks alone, when `valueFormatter` says more than an axis should: a share beside the figure
+   * ("60 · 56%") at the bar's end, in the tooltip and in the table, and plain "60" on the axis. `valueFormatter` by
+   * default. Percent bars write their own percents on the axis and leave it out.
+   */
+  axisValueFormatter?: ChartValueFormatter;
   /** The index label on the category axis, in the tooltip and in the table ("August 2026" for "2026-08"). */
   indexFormatter?: (value: unknown) => string;
   /** The index column's header in the data table; "Period" for time charts, "Category" for BarChart. */
@@ -97,6 +103,8 @@ export type ChartBaseProps<T extends Row> = ChartTableProps & {
 const AXIS_TICK = { fill: "var(--ds-text-subtlest)", fontSize: 11, style: { fontVariantNumeric: "tabular-nums", fontSize: "11px" } } as const;
 /** A label's 11px (bar totals, reference lines), in `style` too: Recharts measures labels for wrapping the same way. */
 const LABEL_SIZE = { fontSize: 11, style: { fontSize: "11px" } } as const;
+/** The plot's height in px when the app gives none. */
+const DEFAULT_HEIGHT = 240;
 const plainNumber: ChartValueFormatter = (value) => String(value);
 
 function useShell<T extends Row>(
@@ -106,7 +114,7 @@ function useShell<T extends Row>(
   options: { comparison?: string; indexKind?: "period" | "category"; dashes?: Readonly<Record<string, string>>; annotations?: readonly ChartAnnotation[] } = {},
 ) {
   const { comparison, indexKind = "period", dashes, annotations } = options;
-  const { data, index, labels, valueFormatter = plainNumber, indexFormatter = String } = props;
+  const { data, index, labels, valueFormatter = plainNumber, axisValueFormatter = valueFormatter, indexFormatter = String } = props;
   const { locale } = useLocale();
   const series = useChartSeries();
   const animate = useChartAnimation();
@@ -163,7 +171,7 @@ function useShell<T extends Row>(
       }
     />
   );
-  return { series, animate, direction, styles, legend, columns, tooltip, label, valueFormatter, indexFormatter, locale, shown };
+  return { series, animate, direction, styles, legend, columns, tooltip, label, valueFormatter, axisValueFormatter, indexFormatter, locale, shown };
 }
 
 /**
@@ -209,7 +217,7 @@ function Shell<T extends Row>({
   onResize?: (width: number) => void;
   children: React.ReactElement;
 }) {
-  const height = props.height ?? 240;
+  const height = props.height ?? DEFAULT_HEIGHT;
   // Rows keyed by position: two rows may share a category value.
   const positions = React.useMemo(() => new Map(props.data.map((row, position) => [row, position])), [props.data]);
   return (
@@ -392,7 +400,7 @@ export function AreaChart<T extends Row>(props: AreaChartProps<T>) {
   });
   useAnnotationCheck("AreaChart", data, index, annotations);
   const values = withReferences(valuesOf(data, keys.filter((key) => !shell.series.isHidden(key))), referenceLines);
-  const axisWidth = yAxisWidth ?? valueWidth(values, shell.valueFormatter, shell.locale, allowDecimals);
+  const axisWidth = yAxisWidth ?? valueWidth(values, shell.axisValueFormatter, shell.locale, allowDecimals);
   const ticks = valueAxisTicks(values, VALUE_TICKS, allowDecimals);
   return (
     <Shell props={props} shell={shell} showLegend={keys.length > 1}>
@@ -404,11 +412,11 @@ export function AreaChart<T extends Row>(props: AreaChartProps<T>) {
           const position = state?.activeIndex == null ? NaN : Number(state.activeIndex);
           onValueChange?.(Number.isInteger(position) ? (data[position] ?? null) : null);
         }}
-        margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}
+        margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.axisValueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}
       >
         {GRID}
         <XAxis {...xAxisProps(index, shell)} />
-        <YAxis {...yAxisProps(shell, axisWidth, true, ticks, allowDecimals)} domain={[0, "auto"]} />
+        <YAxis {...yAxisProps({ ...shell, valueFormatter: shell.axisValueFormatter }, axisWidth, true, ticks, allowDecimals)} domain={[0, "auto"]} />
         {referenceLineElements(referenceLines, shell.direction.isRtl, false, ticks)}
         {annotationElements(annotations)}
         {categories
@@ -487,14 +495,14 @@ export function LineChart<T extends Row>(props: LineChartProps<T>) {
   useAnnotationCheck("LineChart", data, index, annotations);
   useOnce(categories.length > 5, "LineChart: at most five lines; filter (pick regions) instead of adding colors.");
   const values = withReferences(valuesOf(data, categories.filter((key) => !shell.series.isHidden(key))), referenceLines);
-  const axisWidth = valueWidth(values, shell.valueFormatter, shell.locale, allowDecimals);
+  const axisWidth = valueWidth(values, shell.axisValueFormatter, shell.locale, allowDecimals);
   const ticks = valueAxisTicks(values, VALUE_TICKS, allowDecimals);
   return (
     <Shell props={props} shell={shell} showLegend legendPlacement="bottom">
-      <RechartsComposedChart data={data as Row[]} accessibilityLayer margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.valueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}>
+      <RechartsComposedChart data={data as Row[]} accessibilityLayer margin={edgeMargin(data, index, shell.direction.isRtl, valueAxisOverhang(shell.axisValueFormatter, axisWidth, ticks, shell.locale), shell.indexFormatter)}>
         {GRID}
         <XAxis {...xAxisProps(index, shell)} />
-        <YAxis {...yAxisProps(shell, axisWidth, true, ticks, allowDecimals)} />
+        <YAxis {...yAxisProps({ ...shell, valueFormatter: shell.axisValueFormatter }, axisWidth, true, ticks, allowDecimals)} />
         {referenceLineElements(referenceLines, shell.direction.isRtl, false, ticks)}
         {annotationElements(annotations)}
         {categories
@@ -710,6 +718,15 @@ function walkStack(row: Row, parts: readonly string[]) {
 /** Every percent a 0–100% share axis can print: its ticks are shares rounded to whole percents. */
 const PERCENT_STEPS = Array.from({ length: 101 }, (_, step) => step / 100);
 
+/**
+ * The ticks of a share axis: even quarters, or halves where quarters would crowd (columns lower than 160px, rows with
+ * less than 200px for the bars). Recharts' own steps for [0, 1] were uneven once rounded: 0%, 35%, 70%, 100%.
+ */
+const PERCENT_QUARTERS = [0, 0.25, 0.5, 0.75, 1];
+const PERCENT_HALVES = [0, 0.5, 1];
+const QUARTERS_MIN_HEIGHT = 160;
+const QUARTERS_MIN_WIDTH = 200;
+
 export type BarChartProps<T extends Row> = ChartBaseProps<T> & {
   /** `grouped` periods side by side, `stacked` parts of a whole (negative parts stack down from zero, positive parts up), `percent` parts as shares. */
   type?: "grouped" | "stacked" | "percent";
@@ -754,7 +771,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
   // Decimal value steps unless whole ones are asked for; a share axis keeps its 0–100% steps.
   const axisDecimals = percent || props.allowDecimals !== false;
   const percentFormat = new Intl.NumberFormat(shell.locale, { style: "percent", maximumFractionDigits: 0 });
-  const formatter = percent ? (value: number) => percentFormat.format(value) : shell.valueFormatter;
+  const formatter = percent ? (value: number) => percentFormat.format(value) : shell.axisValueFormatter;
   const visible = keys.filter((key) => !shell.series.isHidden(key));
   // The stack's parts: what is shown, never the comparison (it sits beside the stack).
   const parts = visible.filter((key) => key !== comparison);
@@ -803,6 +820,11 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
   // Room for the totals at the bar end: on the right, or on the left in RTL; never under 48px, so the value
   // axis' last tick keeps the room it always had where no total is drawn (percent bars).
   const endRoom = horizontal ? Math.max(BAR_END_MIN, barLabelRoom(endTotals)) : 4;
+  // Rows are measured after mount; until then (and on the server) they have quarters.
+  const hasQuarters = horizontal
+    ? chartWidth === null || chartWidth - CHART_EDGE - endRoom - CATEGORY_AXIS >= QUARTERS_MIN_WIDTH
+    : (props.height ?? DEFAULT_HEIGHT) >= QUARTERS_MIN_HEIGHT;
+  const percentTicks = percent ? { ticks: hasQuarters ? PERCENT_QUARTERS : PERCENT_HALVES } : {};
   /*
    * A total that runs back (a negative bar, or a stack whose last part runs back) from zero or below stands
    * toward the category names. The value axis starts later by the room it needs, so it ends clear of them: per
@@ -852,6 +874,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
             <XAxis
               type="number"
               {...valueAxis}
+              {...percentTicks}
               domain={domain as [number, number]}
               orientation={undefined}
               reversed={shell.direction.reversed}
@@ -873,7 +896,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
         ) : (
           <>
             <XAxis {...categoryAxis} />
-            <YAxis {...valueAxis} domain={domain as [number, number]} />
+            <YAxis {...valueAxis} {...percentTicks} domain={domain as [number, number]} />
           </>
         )}
         {referenceLineElements(referenceLines, shell.direction.isRtl, horizontal, horizontal ? undefined : valueTicks)}
@@ -913,7 +936,7 @@ export function BarChart<T extends Row>(props: BarChartProps<T>) {
 export type ComposedSeries<T extends Row> = { key: keyof T & string; axis: "left" | "right" };
 
 // Two value axes with their own units: whole steps are not offered here, where one setting would read as both.
-export type ComposedChartProps<T extends Row> = Omit<ChartBaseProps<T>, "categories" | "valueFormatter" | "allowDecimals"> & {
+export type ComposedChartProps<T extends Row> = Omit<ChartBaseProps<T>, "categories" | "valueFormatter" | "axisValueFormatter" | "allowDecimals"> & {
   /** Volume: `ds-chart-2` bars. */
   bars: readonly ComposedSeries<T>[];
   /** Rate: `ds-chart-1` lines with ringed points. */
