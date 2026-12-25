@@ -23,6 +23,7 @@ import { FIELD_ICON, FIELD_STACK } from "../form/styles";
 import { useFieldValidation, type RequiredValidation } from "../form/validation";
 import { GREGORIAN_MONTHS, Segments, type FixedSegments, type SegmentsReport } from "./segments";
 import { requiredLabel } from "../i18n";
+import { boundsErrors, isError, timeBoundsErrors } from "./bounds";
 
 export type FieldCommon = {
   /** Always given; the label sits above the field and names its segments. */
@@ -319,15 +320,24 @@ export function DateField({
   const invalid = invalidProps(emptyError, rest.isInvalid, errorMessage);
   const { locale } = useLocale();
   const typedIn = React.useMemo(() => (fixed?.year !== undefined ? monthDayLocale(locale) : null), [fixed, locale]);
+  const month = granularity === "month";
+  // A month's value is its first day: a minimum later in its month still lets that month through, as in DatePicker.
+  const minValue = month && rest.minValue ? rest.minValue.set({ day: 1 }) : rest.minValue;
   const field = (
     <AriaDateField<CalendarDate>
       {...rest}
+      minValue={minValue}
       isInvalid={invalid.isInvalid}
       value={held}
       defaultValue={defaultValue}
       granularity="day"
       validationBehavior={timing.validationBehavior}
-      validate={timing.validate as (value: DateValue | null) => string | string[] | true | null | undefined}
+      // The field's own check first (it wins over the built-in one, as in React Aria), then the bounds in the app's locale.
+      validate={(next: DateValue | null) => {
+        const own = timing.validate?.(next as CalendarDate | null);
+        const precision = month ? "month" : fixed?.year !== undefined ? "month-day" : "day";
+        return isError(own) ? own : boundsErrors(next, { minValue, maxValue: rest.maxValue }, locale, precision, typedIn ?? locale);
+      }}
       onBlur={timing.onBlur}
       onChange={timing.onChange as (value: CalendarDate | null) => void}
       data-slot="date-field"
@@ -404,6 +414,7 @@ export function TimeField({
   label, description, errorMessage, isOptional, minuteStep, timeZone, validate, onBlur, onChange, value, defaultValue, requiredValidation, id, radius, size, variant, ...rest
 }: TimeFieldProps) {
   const zone = useZoneLabel(timeZone);
+  const { locale } = useLocale();
   const { timing, reporter, emptyError, value: held, reported } = useDateValidation<TimeValue>({ validate, value, defaultValue, isRequired: rest.isRequired, requiredValidation, onBlur, onChange });
   const invalid = invalidProps(emptyError, rest.isInvalid, errorMessage);
   return (
@@ -415,7 +426,11 @@ export function TimeField({
       defaultValue={defaultValue}
       hideTimeZone
       validationBehavior={timing.validationBehavior}
-      validate={timing.validate as (value: TimeValue | null) => string | string[] | true | null | undefined}
+      // As in DateField: the field's own check, then the bounds in the app's locale.
+      validate={(next: TimeValue | null) => {
+        const own = timing.validate?.(next);
+        return isError(own) ? own : timeBoundsErrors(next, { minValue: rest.minValue, maxValue: rest.maxValue }, locale, rest.hourCycle);
+      }}
       onBlur={timing.onBlur}
       onChange={timing.onChange as (value: TimeValue | null) => void}
       data-slot="time-field"
