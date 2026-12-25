@@ -8,6 +8,7 @@ import { MotionScope, surfaceRadiusClass, useRadius, type ComponentRadius, type 
 import { usePrefersReducedMotion } from "../feedback/motion";
 import { goToImageLabel, imagePositionLabel, nextImageLabel, previousImageLabel } from "../i18n";
 import { IconGlyph } from "./icon";
+import type { ImageViewerImage } from "./image-viewer";
 
 export type CarouselItem = {
   /** Stable key; defaults to the src. */
@@ -29,6 +30,22 @@ export type CarouselProps = {
   /** The first image shown when uncontrolled. */
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
+  /**
+   * The image renderer for `items` and the thumbnails (next/image's props are a superset), the same as ImageViewer's; a
+   * plain `<img>` by default. It is given `fill` and `sizes`: "100vw" for a photo and "72px" for a thumbnail. Pass one
+   * component, not an inline function, so the photos are not mounted again on every render.
+   */
+  image?: ImageViewerImage;
+  /**
+   * The carousel's words; the DS strings by default ("Previous image", "Next image", "Go to image 2", "Image 2 of 5").
+   * Positions count from 1, as in ImageViewer. A thumbnail is named by its photo's `alt` (or the slide's `label`).
+   */
+  labels?: {
+    previous?: string;
+    next?: string;
+    goTo?: (index: number, total: number) => string;
+    position?: (index: number, total: number) => string;
+  };
   /**
    * A strip of thumbnails under the frame; the current one outlined. The dots then only indicate. With
    * `CarouselSlide`s, shown only when every slide has a `thumbnail`.
@@ -75,12 +92,25 @@ export function CarouselSlide({ children }: CarouselSlideProps) {
 
 type Slide = { key: string; content: React.ReactNode; thumbnail?: string; label?: string };
 
+/** An injected image fills its positioned box; dragging the photo must not start a file drag, as on the plain one. */
+function InjectedImage({ image: Image, src, alt, sizes }: { image: ImageViewerImage; src: string; alt: string; sizes: string }) {
+  return (
+    <span className="relative block size-full" onDragStart={(event) => event.preventDefault()}>
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+    </span>
+  );
+}
+
 /** The pages to show, from `items` (images) or from `CarouselSlide` children. */
-function slidesOf(items: CarouselItem[] | undefined, children: React.ReactNode): Slide[] {
+function slidesOf(items: CarouselItem[] | undefined, children: React.ReactNode, image: ImageViewerImage | undefined): Slide[] {
   if (items) {
     return items.map((item) => ({
       key: item.id ?? item.src,
-      content: <img src={item.src} alt={item.alt} draggable={false} className="size-full object-cover" />,
+      content: image ? (
+        <InjectedImage image={image} src={item.src} alt={item.alt} sizes="100vw" />
+      ) : (
+        <img src={item.src} alt={item.alt} draggable={false} className="size-full object-cover" />
+      ),
       thumbnail: item.src,
       label: item.alt,
     }));
@@ -105,11 +135,13 @@ function slidesOf(items: CarouselItem[] | undefined, children: React.ReactNode):
 function CarouselBody({
   items: itemsProp, children, "aria-label": ariaLabel, index: controlled, defaultIndex = 0, onIndexChange, showThumbnails, aspectRatio = "16/9",
   isLandmark = true,
+  image,
+  labels,
   radius: ownRadius,
 }: CarouselProps) {
   const radius = useRadius(ownRadius);
   const { locale, direction } = useLocale();
-  const items = slidesOf(itemsProp, children);
+  const items = slidesOf(itemsProp, children, image);
   const reduced = usePrefersReducedMotion();
   const viewport = React.useRef<HTMLDivElement>(null);
   const strip = React.useRef<HTMLDivElement>(null);
@@ -253,7 +285,9 @@ function CarouselBody({
   const thumbnails = !!showThumbnails && items.every((item) => item.thumbnail);
   const ratio = aspectRatio === "4/3" ? "aspect-[4/3]" : "aspect-video";
   const many = items.length > 1;
-  const position = imagePositionLabel(locale, index + 1, items.length);
+  const positionLabel = labels?.position ?? ((n: number, total: number) => imagePositionLabel(locale, n, total));
+  const goToLabel = labels?.goTo ?? ((n: number) => goToImageLabel(locale, n));
+  const position = positionLabel(index + 1, items.length);
   const Root = isLandmark ? "section" : "div";
 
   return (
@@ -287,7 +321,7 @@ function CarouselBody({
                 key={item.key}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={imagePositionLabel(locale, slide + 1, items.length)}
+                aria-label={positionLabel(slide + 1, items.length)}
                 aria-hidden={slide !== index || undefined}
                 data-slot="carousel-slide"
                 data-current={slide === index || undefined}
@@ -304,7 +338,7 @@ function CarouselBody({
           <>
             <AriaButton
               data-slot="carousel-previous"
-              aria-label={previousImageLabel(locale)}
+              aria-label={labels?.previous ?? previousImageLabel(locale)}
               isDisabled={index === 0}
               onPress={() => step(index - 1)}
               className={cn(ROUND_BUTTON, "absolute start-ds-150 top-1/2 -translate-y-1/2")}
@@ -313,7 +347,7 @@ function CarouselBody({
             </AriaButton>
             <AriaButton
               data-slot="carousel-next"
-              aria-label={nextImageLabel(locale)}
+              aria-label={labels?.next ?? nextImageLabel(locale)}
               isDisabled={index === items.length - 1}
               onPress={() => step(index + 1)}
               className={cn(ROUND_BUTTON, "absolute end-ds-150 top-1/2 -translate-y-1/2")}
@@ -345,7 +379,7 @@ function CarouselBody({
                   <AriaButton
                     key={item.key}
                     data-slot="carousel-dot"
-                    aria-label={goToImageLabel(locale, dot + 1)}
+                    aria-label={goToLabel(dot + 1, items.length)}
                     aria-current={dot === index || undefined}
                     onPress={() => go(dot)}
                     className="group grid h-6 min-w-6 cursor-pointer place-items-center rounded-ds-full outline-hidden data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused"
@@ -367,7 +401,7 @@ function CarouselBody({
             <AriaButton
               key={item.key}
               data-slot="carousel-thumbnail"
-              aria-label={item.label ?? goToImageLabel(locale, thumb + 1)}
+              aria-label={item.label ?? goToLabel(thumb + 1, items.length)}
               aria-current={thumb === index || undefined}
               onPress={() => go(thumb)}
               className={cn(
@@ -380,7 +414,11 @@ function CarouselBody({
                 "data-[focus-visible]:before:inset-ring-2 data-[focus-visible]:before:inset-ring-ds-border-focused",
               )}
             >
-              <img src={item.thumbnail} alt="" draggable={false} className="size-full object-cover" />
+              {image && item.thumbnail ? (
+                <InjectedImage image={image} src={item.thumbnail} alt="" sizes="72px" />
+              ) : (
+                <img src={item.thumbnail} alt="" draggable={false} className="size-full object-cover" />
+              )}
             </AriaButton>
           ))}
         </div>
