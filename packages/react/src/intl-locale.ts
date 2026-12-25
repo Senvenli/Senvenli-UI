@@ -28,10 +28,17 @@ export function aliasSourcesOf(tag: string): string[] {
   return [...aliases].filter(([, to]) => to.toLowerCase() === lower).map(([from]) => from);
 }
 
-/** The tag to hand `Intl` (and React Aria) for a locale. */
+/**
+ * The tag to hand `Intl` (and React Aria) for a locale. A tag that is itself an alias target comes back as it is:
+ * components read the target from React Aria and resolve it again, and with "me" and "sr" both registered the target of
+ * "me" ("sr-Latn-BA-x-me") would otherwise become the one of its language, "sr".
+ */
 export function intlLocale(locale: string): string {
   const lower = locale.toLowerCase();
-  return aliases.get(lower) ?? aliases.get(lower.split(/[-_]/)[0] ?? "") ?? locale;
+  const own = aliases.get(lower);
+  if (own !== undefined) return own;
+  if (aliasSourcesOf(locale).length > 0) return locale;
+  return aliases.get(lower.split(/[-_]/)[0] ?? "") ?? locale;
 }
 
 /** The `lang` attribute for content in `locale`. */
