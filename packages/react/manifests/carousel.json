@@ -38,7 +38,7 @@
       }
     ],
     "builtIn": [
-      "The position is announced as \"Image N of M\"."
+      "The position is announced as \"Image N of M\", or in your own words with `labels.position`."
     ],
     "youProvide": [
       "Meaningful alt text for each image.",
@@ -128,6 +128,20 @@
         "type": "(index: number) => void",
         "required": false,
         "origin": "own"
+      },
+      {
+        "name": "image",
+        "type": "ImageViewerImage",
+        "required": false,
+        "origin": "own",
+        "description": "The image renderer for `items` and the thumbnails (next/image's props are a superset), the same as ImageViewer's; a\nplain `<img>` by default. It is given `fill` and `sizes`: \"100vw\" for a photo and \"72px\" for a thumbnail. Pass one\ncomponent, not an inline function, so the photos are not mounted again on every render."
+      },
+      {
+        "name": "labels",
+        "type": "{ previous?: string; next?: string; goTo?: (index: number, total: number) => string; position?: (index: number, total: number) => string; }",
+        "required": false,
+        "origin": "own",
+        "description": "The carousel's words; the DS strings by default (\"Previous image\", \"Next image\", \"Go to image 2\", \"Image 2 of 5\").\nPositions count from 1, as in ImageViewer. A thumbnail is named by its photo's `alt` (or the slide's `label`)."
       },
       {
         "name": "showThumbnails",
@@ -237,6 +251,7 @@
   },
   "tokens": [
     "ds-background-neutral-bold",
+    "ds-blanket",
     "ds-border-focused",
     "ds-border-selected",
     "ds-icon",
@@ -256,12 +271,19 @@
     "ds-space-025",
     "ds-space-100",
     "ds-space-150",
+    "ds-space-200",
+    "ds-space-250",
+    "ds-space-800",
+    "ds-surface",
     "ds-surface-hovered",
     "ds-surface-overlay",
     "ds-surface-sunken",
-    "ds-text-inverse"
+    "ds-text",
+    "ds-text-inverse",
+    "ds-text-subtle"
   ],
   "strings": [
+    "close",
     "goToImage",
     "imagePosition",
     "nextImage",
