@@ -35,11 +35,12 @@
   ],
   "a11y": {
     "builtIn": [
-      "Announced with the right urgency for its tone.",
+      "Announced with the right urgency for its tone; `live` changes it or turns it off.",
       "The close button is named \"Close\" or your `dismissLabel`."
     ],
     "youProvide": [
-      "A specific `dismissLabel` when \"Close\" alone is vague."
+      "A specific `dismissLabel` when \"Close\" alone is vague.",
+      "`live=\"off\"` for a banner that stands on every page, so each page load does not announce it again."
     ]
   },
   "related": [

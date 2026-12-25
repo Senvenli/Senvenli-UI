@@ -35,11 +35,12 @@
   ],
   "a11y": {
     "builtIn": [
-      "Announced with the right urgency for its tone.",
+      "Announced with the right urgency for its tone; `live` changes it or turns it off.",
       "The close button is named \"Close\" or your `dismissLabel`."
     ],
     "youProvide": [
-      "A specific `dismissLabel` when \"Close\" alone is vague."
+      "A specific `dismissLabel` when \"Close\" alone is vague.",
+      "`live=\"off\"` for a banner that stands on every page, so each page load does not announce it again."
     ]
   },
   "related": [
@@ -135,6 +136,21 @@
         "required": false,
         "origin": "own",
         "description": "What happened, one line."
+      },
+      {
+        "name": "live",
+        "type": "BannerLive",
+        "required": false,
+        "origin": "own",
+        "description": "How a screen reader hears it: `assertive` interrupts (role=\"alert\"), `polite` waits its turn\n(role=\"status\"), `off` says nothing on its own. `assertive` for danger and `polite` for the other tones by\ndefault. Use `off` for a condition that stands on every page (each page load would say it again), or inside a\nlive region of your own: the banner is still read in its place.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "off",
+            "assertive",
+            "polite"
+          ]
+        }
       },
       {
         "name": "aria-label",
