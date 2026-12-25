@@ -3,7 +3,7 @@
 // Components and the theme status tones, plus the resend cooldown
 // pattern; EmptyState (also for a failed load, with tone="danger").
 export { Banner } from "./banner";
-export type { BannerProps, BannerTone } from "./banner";
+export type { BannerLive, BannerProps, BannerTone } from "./banner";
 export { ProgressBar, ProgressCircle } from "./progress";
 export type { ProgressBarProps, ProgressCircleProps, ProgressCircleSize, ProgressTone } from "./progress";
 export { Meter } from "./meter";
