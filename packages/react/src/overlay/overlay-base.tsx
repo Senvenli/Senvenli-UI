@@ -186,6 +186,26 @@ function isReachableField(element: HTMLElement) {
   return true;
 }
 
+/**
+ * What counts as a field to fill in, for a Dialog's phone layout: text, number, date and time inputs, a text area, a
+ * select, a combobox, and a Select's button, the library's or any other. Not a search field, a checkbox, a switch, a
+ * radio, a slider or a file button; nor anything in a toolbar or a pagination, which act on a list.
+ */
+const FILL_IN_FIELD =
+  "input:not([type='hidden'], [type='search'], [type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image']), " +
+  "textarea, select, [role='combobox'], [role='spinbutton'], button[aria-haspopup='listbox']";
+const NOT_FILLED_IN = "[aria-hidden='true'], [inert], [data-react-aria-prevent-focus], [role='toolbar'], [role='search'], [data-slot='search-field'], nav";
+
+/** How many fields to fill in a dialog's body holds; the parts of one field (a date's day, month and year) are one. */
+export function countFields(body: HTMLElement): number {
+  const fields = new Set<Element>();
+  for (const element of body.querySelectorAll(FILL_IN_FIELD)) {
+    if (element.closest(NOT_FILLED_IN)) continue;
+    fields.add(element.closest("[data-slot='input-group'], [role='group']:has([role='spinbutton'])") ?? element);
+  }
+  return fields.size;
+}
+
 /** React Aria's FocusScope dispatches this on the element it is about to give focus back to; cancelling it stops that. */
 const RESTORE_FOCUS_EVENT = "react-aria-focus-scope-restore";
 
@@ -280,8 +300,16 @@ export function useStrandedWarning(closeHidden: boolean, body: React.RefObject<H
   }, [closeHidden]);
 }
 
-export function DialogFrame({ size, children, role, isDismissable, escapeCloses, isOpen, onClose, describedBy, rootData, radius: ownRadius }: {
+/** The whole screen of a phone, clear of the notch at the sides, sliding up as `size="fullscreen"` does there. */
+const PHONE_FRAME =
+  "max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:shadow-none " +
+  "max-sm:pl-[env(safe-area-inset-left,0px)] max-sm:pr-[env(safe-area-inset-right,0px)] " +
+  "max-sm:data-[entering]:translate-y-full max-sm:data-[entering]:opacity-100 max-sm:data-[exiting]:translate-y-full max-sm:data-[exiting]:opacity-100";
+
+export function DialogFrame({ size, children, role, isDismissable, escapeCloses, isOpen, onClose, describedBy, rootData, radius: ownRadius, fillsPhone }: {
   radius?: ComponentRadius;
+  /** Below 640px the frame fills the screen. Classes alone, so turning the phone never builds the contents again. */
+  fillsPhone?: boolean;
   size: DialogWidth; children: React.ReactNode; role?: "dialog" | "alertdialog"; isDismissable: boolean; escapeCloses: boolean;
   isOpen: boolean;
   /** The app's `data-*` attributes for the dialog element; its own `data-slot` comes after them. */
@@ -303,18 +331,20 @@ export function DialogFrame({ size, children, role, isDismissable, escapeCloses,
       isDismissable={isDismissable}
       isKeyboardDismissDisabled={!escapeCloses}
       data-slot="dialog-overlay"
-      className={cn(BLANKET, "grid place-items-center overflow-y-auto p-ds-300 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))] pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]")}
+      className={cn(BLANKET, "grid place-items-center overflow-y-auto p-ds-300 pt-[max(var(--ds-space-300),env(safe-area-inset-top,0px))] pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]", fillsPhone && "max-sm:p-0")}
     >
       <Modal
         data-slot="dialog-modal"
         // Every size names itself, as fullscreen already did: an app's test reads it, never the width class.
         data-size={size}
+        data-phone-layout={fillsPhone ? "fullscreen" : undefined}
         className={cn(
           // A default max height with the body scrolling inside, so a small screen never pushes the footer away.
           "flex max-h-[calc(100dvh-2*var(--ds-space-300))] w-full flex-col overflow-hidden rounded-ds-xlarge bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden",
           "transition-[opacity,translate] duration-(--ds-duration-slow) ease-ds-enter data-[entering]:translate-y-2 data-[entering]:opacity-0 data-[exiting]:opacity-0 data-[exiting]:ease-ds-exit motion-reduce:transition-none",
           DIALOG_WIDTH[size],
           surfaceRadiusClass(radius),
+          fillsPhone && PHONE_FRAME,
         )}
       >
         <AriaDialog {...rootData} role={role} aria-describedby={describedBy} data-slot="dialog" className={DIALOG_ELEMENT}>

@@ -8,7 +8,7 @@ import { ACTION_STACK_REVERSED, ACTION_TIGHT, useActionStack } from "../action/a
 import { Button, type ButtonActionProps } from "../action/button";
 import { CloseButton } from "../action/close-button";
 import { cancelLabel as defaultCancelLabel } from "../i18n";
-import { BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, FOOTER_BAND, HEADER_BAND, type OpenProps, OverlayContents, type OverlaySize, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
+import { BLANKET, DIALOG_ELEMENT, type DataAttributes, DialogFrame, type DialogWidth, FOOTER_BAND, HEADER_BAND, type OpenProps, OverlayContents, type OverlaySize, countFields, dataAttributes, hasDescription, useBlockedSubmit, useInitialFocus, useNarrow, useOverlayOpen, useReturnFocus, useStrandedWarning } from "./overlay-base";
 
 /**
  * `isDisabled`: the action cannot be pressed yet, e.g. until the form is valid.
@@ -142,6 +142,19 @@ export type DialogProps = OpenProps & DataAttributes & {
    * naming are the same at every size.
    */
   size?: OverlaySize | "xlarge" | "fullscreen";
+  /**
+   * How a `small` to `xlarge` dialog looks on a phone (below 640px); wider screens never change. `auto` (default) fills
+   * the screen when the dialog holds a field to fill in, with the title on top and the actions at the bottom, and stays
+   * a centered box otherwise. `fullscreen` and `centered` decide it themselves.
+   *
+   * A field to fill in is a text, number, date or time input, a text area, a Select or a ComboBox, in a form or not. A
+   * search field, a checkbox, a switch, radios, a slider, a file button and the controls of a toolbar are not. With a
+   * `danger` primary action a single field is a confirmation ("type the name to delete it") and stays a box.
+   *
+   * It is decided once, as the dialog opens, and holds until it closes, so the dialog never jumps when a field comes or
+   * goes. Give `fullscreen` to a dialog that loads its fields after it opens. Turning the phone keeps what was typed.
+   */
+  phoneLayout?: "auto" | "fullscreen" | "centered";
   /**
    * Scrim click and Esc close it (default). Off for destructive flows with typed input. A `fullscreen`
    * dialog has no scrim, so a press outside it (a toast or banner layered above) never closes it; there
@@ -280,6 +293,12 @@ type ContentOptions = Pick<DialogProps, "isCloseButtonHidden" | "initialFocusRef
 const TITLE_FOCUSABLE =
   "-mx-ds-050 px-ds-050 outline-hidden focus-visible:rounded-ds-small focus-visible:inset-ring-2 focus-visible:inset-ring-ds-border-focused";
 
+/** The parts of a dialog that fills a phone: 16px at the sides, clear of the notch and the home indicator. */
+const PHONE_HEADER = "max-sm:px-ds-200 max-sm:pt-[max(var(--ds-space-200),env(safe-area-inset-top,0px))]";
+const PHONE_BODY = "max-sm:overscroll-contain max-sm:px-ds-200";
+const PHONE_BODY_NO_FOOTER = `${PHONE_BODY} max-sm:pb-[max(var(--ds-space-300),env(safe-area-inset-bottom,0px))]`;
+const PHONE_FOOTER = "max-sm:px-ds-200 max-sm:pb-[max(var(--ds-space-200),env(safe-area-inset-bottom,0px))]";
+
 /** Closes the dialog it is called in, from a custom `footer` or the body. */
 const DialogCloseContext = React.createContext<() => void>(() => {});
 
@@ -290,13 +309,18 @@ export function useDialogClose(): () => void {
 
 function DialogContent({
   title, description, descriptionId, children, primaryAction, secondaryAction, footer, close, fullScreen, footerLayout, headerLeading, isTitleHidden,
-  isCloseButtonHidden, initialFocusRef, returnFocusRef, partData, titleRef,
-}: Pick<DialogProps, "title" | "description" | "children" | "primaryAction" | "secondaryAction" | "footer"> & FullScreenOptions & ContentOptions & { descriptionId: string; close: () => void; fullScreen?: boolean }) {
+  isCloseButtonHidden, initialFocusRef, returnFocusRef, partData, titleRef, fillsPhone, onOpened,
+}: Pick<DialogProps, "title" | "description" | "children" | "primaryAction" | "secondaryAction" | "footer"> & FullScreenOptions & ContentOptions & { descriptionId: string; close: () => void; fullScreen?: boolean; fillsPhone?: boolean; onOpened?: (body: HTMLElement) => void }) {
   const { locale } = useLocale();
   const body = React.useRef<HTMLDivElement>(null);
   const secondary = React.useRef<HTMLButtonElement>(null);
   const destructive = primaryAction?.tone === "danger";
   const closeHidden = isCloseButtonHidden === true;
+  // As it opens, before the first paint: the frame takes its phone layout from what the body holds.
+  React.useLayoutEffect(() => {
+    if (body.current) onOpened?.(body.current);
+    // Once per opening: a field that comes later must not change the layout.
+  }, []);
   useInitialFocus(body, secondary, destructive, initialFocusRef);
   useReturnFocus(returnFocusRef);
   useBlockedSubmit(primaryAction?.form, primaryAction?.isPending === true);
@@ -327,9 +351,12 @@ function DialogContent({
   );
   const footerRow = useActionStack();
   const footerClass = !fullScreen
-    ? `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200`
+    ? `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200${fillsPhone ? ` ${PHONE_FOOTER}` : ""}`
     : footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER;
-  const headerClass = fullScreen ? FULL_HEADER : `flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 py-ds-200`;
+  const headerClass = fullScreen ? FULL_HEADER : `flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 py-ds-200${fillsPhone ? ` ${PHONE_HEADER}` : ""}`;
+  const bodyClass = fullScreen
+    ? (hasFooter ? FULL_BODY : FULL_BODY_NO_FOOTER)
+    : `${hasFooter ? BODY : BODY_NO_FOOTER}${fillsPhone ? ` ${hasFooter ? PHONE_BODY : PHONE_BODY_NO_FOOTER}` : ""}`;
   return (
     <DialogCloseContext.Provider value={close}>
       <div {...partData?.header} data-slot="dialog-header" className={isTitleHidden ? `${headerClass} ${HEADER_CLOSE_END}` : headerClass}>
@@ -352,7 +379,7 @@ function DialogContent({
         {...partData?.body}
         ref={body}
         data-slot="dialog-body"
-        className={fullScreen ? (hasFooter ? FULL_BODY : FULL_BODY_NO_FOOTER) : hasFooter ? BODY : BODY_NO_FOOTER}
+        className={bodyClass}
       >
         {children}
       </div>
@@ -458,12 +485,16 @@ function useHiddenEmptyTitleWarning(isTitleHidden: boolean | undefined, title: R
  * focusable title (`titleRef`), which `initialFocusRef` can name to open on it.
  */
 function DialogBody({
-  size = "small", isDismissable = true, isOpen, defaultOpen, onOpenChange, footerLayout, headerLeading, isTitleHidden, radius, ...content
+  size = "small", isDismissable = true, isOpen, defaultOpen, onOpenChange, footerLayout, headerLeading, isTitleHidden, radius, phoneLayout = "auto", ...content
 }: DialogProps) {
   const state = useOverlayOpen({ isOpen, defaultOpen, onOpenChange });
   const descriptionId = React.useId();
   // Described only when there is a description; otherwise the dialog's DOM is unchanged.
   const describedBy = hasDescription(content.description) ? descriptionId : undefined;
+  const [holdsFields, setHoldsFields] = React.useState(false);
+  const fillsPhone = phoneLayout === "auto" ? holdsFields : phoneLayout === "fullscreen";
+  // One field under a danger action is a confirmation, not a form.
+  const readFields = (body: HTMLElement) => setHoldsFields(countFields(body) > (content.primaryAction?.tone === "danger" ? 1 : 0));
   // The app's data-* props go to the dialog element; none given, nothing is added.
   const rootData = dataAttributes(content);
   useFullScreenOnlyWarning(size, { footerLayout, headerLeading, isTitleHidden });
@@ -484,9 +515,9 @@ function DialogBody({
     );
   }
   return (
-    <DialogFrame size={size} isDismissable={isDismissable} escapeCloses={isDismissable} isOpen={state.isOpen} onClose={state.close} describedBy={describedBy} rootData={rootData} radius={radius}>
+    <DialogFrame size={size} isDismissable={isDismissable} escapeCloses={isDismissable} isOpen={state.isOpen} onClose={state.close} describedBy={describedBy} rootData={rootData} radius={radius} fillsPhone={fillsPhone}>
       {/* The full-screen options stay with `fullscreen`. */}
-      <DialogContent {...content} descriptionId={descriptionId} close={state.close} />
+      <DialogContent {...content} descriptionId={descriptionId} close={state.close} fillsPhone={fillsPhone} onOpened={readFields} />
     </DialogFrame>
   );
 }
