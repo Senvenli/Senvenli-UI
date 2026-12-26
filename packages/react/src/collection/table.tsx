@@ -104,7 +104,7 @@ export type TableProps<T> = {
   /**
    * Below this breakpoint (`sm` 640px, `md` 768px, `lg` 1024px of the viewport) the rows become cards in a list:
    * the row header is each card's title, every other column a label–value line. Selection and `onRowAction` work
-   * the same; the header's sorting is not there, so the cards keep the order the rows have.
+   * the same; the header's sorting is not there, so the cards keep the order the rows have (DataTable offers a "Sort" menu then).
    */
   collapseBelow?: "sm" | "md" | "lg";
   /** A collapsed row's own content, in place of the label–value lines (the card keeps its selection and action). */
@@ -116,7 +116,7 @@ export type TableProps<T> = {
   radius?: ComponentRadius;
 };
 
-const SORT_ICON = { ascending: "arrow-up", descending: "arrow-down" } as const;
+export const SORT_ICON = { ascending: "arrow-up", descending: "arrow-down" } as const;
 
 /**
  * `hideBelow` as CSS: `display: none` under the breakpoint (written out in full for Tailwind to find). Only
@@ -135,7 +135,7 @@ type Breakpoint = keyof typeof HIDE_BELOW;
  * re-renders at once with the real viewport and the hidden columns leave the collection. A client-only
  * render reads the viewport on its first render.
  */
-function useWideEnough(enabled: boolean) {
+export function useWideEnough(enabled: boolean) {
   // One MediaQueryList per breakpoint for the table's life, read by every snapshot and subscription.
   const lists = React.useMemo(
     () =>
