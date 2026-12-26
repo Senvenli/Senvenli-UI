@@ -54,7 +54,7 @@ type TextAreaFieldProps = Omit<AriaTextFieldProps, "className" | "style" | "chil
    */
   requiredValidation?: RequiredValidation;
   /**
-   * The least it shows, in lines of text: `10` for a long document. Without it, the design's 72px (about three
+   * The least it shows, in lines of text: `10` for a long document, `1` for a reply box that starts as one line. Without it, the design's 72px (about three
    * lines). The field still grows with its content up to `maxRows`.
    */
   minRows?: number;
@@ -180,6 +180,8 @@ const TextAreaField = React.forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
               ref={ref}
               placeholder={placeholder}
               data-slot="text-area-input"
+              // A textarea is two rows high by itself, and its content is measured against that: one line needs one row.
+              rows={minRows !== undefined && minRows < 2 ? 1 : undefined}
               className={cn(INPUT, "text-body resize-none")}
               // Before the first measure (server render): the minimum in lines (`lh`), or the design's 72px.
               style={{ minHeight: minRows !== undefined ? `${minRows}lh` : TEXTAREA_MIN_HEIGHT - FRAME_PADDING }}

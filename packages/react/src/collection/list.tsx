@@ -20,6 +20,11 @@ export type GridListItemProps = {
   leading?: React.ReactNode;
   /** The one primary line ("Ada Lovelace"); also the row's text for typeahead. */
   title: string;
+  /**
+   * The title's own direction, whatever the page's. A phone number, a code or a file name takes `ltr`, so a right-to-left
+   * page keeps its order ("+1 555 010 0199"). Left out, the text decides by its first letter.
+   */
+  titleDir?: "ltr" | "rtl" | "auto";
   /** The context the reader scans for: item, time, place ("Order 1042 · 10:00 · Berlin"). */
   description?: React.ReactNode;
   /** At the end: a Badge for status, then a subtle icon-button menu. */
@@ -34,7 +39,7 @@ const ROW =
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused";
 
 /** One row: leading visual, two lines of text, trailing status and actions. */
-export function GridListItem({ id, leading, title, description, trailing, href }: GridListItemProps) {
+export function GridListItem({ id, leading, title, titleDir, description, trailing, href }: GridListItemProps) {
   return (
     <AriaGridListItem
       id={id}
@@ -55,7 +60,7 @@ export function GridListItem({ id, leading, title, description, trailing, href }
           {selectionMode !== "none" && selectionBehavior === "toggle" && <SelectionCheckbox />}
           {leading && <span data-slot="list-item-leading" className="flex shrink-0 items-center">{leading}</span>}
           <span className="flex min-w-0 flex-1 flex-col items-start">
-            <bdi data-slot="list-item-title" className="max-w-full truncate text-body text-ds-text">{title}</bdi>
+            <bdi dir={titleDir} data-slot="list-item-title" className="max-w-full truncate text-body text-ds-text">{title}</bdi>
             {description && <bdi data-slot="list-item-description" className="max-w-full truncate text-body-small text-ds-text-subtle">{description}</bdi>}
           </span>
           {trailing && <span data-slot="list-item-trailing" className="flex shrink-0 items-center gap-ds-100">{trailing}</span>}
