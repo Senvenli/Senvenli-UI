@@ -270,6 +270,21 @@
         }
       },
       {
+        "name": "titleDir",
+        "type": "\"auto\" | \"ltr\" | \"rtl\"",
+        "required": false,
+        "origin": "own",
+        "description": "The title's own direction, whatever the page's. A phone number, a code or a file name takes `ltr`, so a right-to-left\npage keeps its order (\"+1 555 010 0199\"). Left out, the text decides by its first letter.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ltr",
+            "rtl"
+          ]
+        }
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
