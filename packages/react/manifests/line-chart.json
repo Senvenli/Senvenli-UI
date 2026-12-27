@@ -248,6 +248,13 @@
         "description": "Shared by axis, tooltip and table (Intl): \"€ 48.920\"."
       },
       {
+        "name": "axisValueFormatter",
+        "type": "ChartValueFormatter",
+        "required": false,
+        "origin": "own",
+        "description": "The value axis's ticks alone, when `valueFormatter` says more than an axis should: a share beside the figure\n(\"60 · 56%\") at the bar's end, in the tooltip and in the table, and plain \"60\" on the axis. `valueFormatter` by\ndefault. Percent bars write their own percents on the axis and leave it out."
+      },
+      {
         "name": "indexFormatter",
         "type": "(value: unknown) => string",
         "required": false,

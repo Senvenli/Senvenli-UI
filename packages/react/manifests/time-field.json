@@ -310,12 +310,19 @@
   ],
   "strings": [
     "dateIncomplete",
+    "dateMax",
+    "dateMin",
     "dateTimeIncomplete",
+    "dateUnavailable",
     "monthHasDays",
+    "monthMax",
+    "monthMin",
     "optional",
     "required",
     "thisMonthHasDays",
-    "timeIncomplete"
+    "timeIncomplete",
+    "timeMax",
+    "timeMin"
   ],
   "quality": {
     "tests": true,

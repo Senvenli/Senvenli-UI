@@ -12,16 +12,18 @@ const usd = new Intl.NumberFormat("en", { style: "currency", currency: "USD", ma
 export default function Example() {
   // Horizontal bars sort themselves by value; pass sortBy="none" when the categories have their own order.
   return (
-    <BarChart
-      layout="horizontal"
-      title="Revenue by product"
-      period="March 2026"
-      data={PRODUCTS}
-      index="product"
-      categories={["revenue"]}
-      labels={{ revenue: "Revenue" }}
-      indexLabel="Product"
-      valueFormatter={usd.format}
-    />
+    <div className="w-[40rem] max-w-full">
+      <BarChart
+        layout="horizontal"
+        title="Revenue by product"
+        period="March 2026"
+        data={PRODUCTS}
+        index="product"
+        categories={["revenue"]}
+        labels={{ revenue: "Revenue" }}
+        indexLabel="Product"
+        valueFormatter={usd.format}
+      />
+    </div>
   );
 }

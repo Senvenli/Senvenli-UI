@@ -28,10 +28,11 @@ import type { FieldSize } from "../form/styles";
 import type { RequiredValidation } from "../form/validation";
 import { FieldGroupContext } from "../form/field-group-context";
 import { FIELD_STACK, INLINE_ACTION } from "../form/styles";
-import { clearLabel, dateMaxLabel, formatDateTime, dateMinLabel, dateUnavailableLabel, hasDsStrings, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, timeLabel, todayLabel } from "../i18n";
+import { clearLabel, rangeStartLabel, rangeStartTimeLabel, rangeEndLabel, rangeEndTimeLabel, rangePresetsLabel, thisMonthLabel, timeLabel, todayLabel } from "../i18n";
 import { POPOVER } from "../selection/listbox";
 import { Calendar, CalendarInPopoverContext, RangeCalendar, type DateMarker, type FirstDayOfWeek } from "./calendar";
 import { TimeField, fixedSegments, formValue, invalidProps, useDateValidation, type DateFieldProps } from "./fields";
+import { boundsErrors, isError } from "./bounds";
 import { MonthGrid, monthRange } from "./month-grid";
 import { Segments } from "./segments";
 
@@ -124,42 +125,6 @@ type DatePickerDateTime = {
 export type DatePickerProps = DatePickerCommon & PickerLabelProps & (DatePickerDate | DatePickerDateTime);
 
 const MONTH_ONLY = fixedSegments("month");
-
-/** React Aria's bound format for a calendar date (numeric day, month, year), and a month's ("March 2026"). */
-const DAY_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" };
-const DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = { ...{ year: "numeric", month: "numeric", day: "numeric" }, hour: "numeric", minute: "2-digit", timeZone: "UTC" };
-export const MONTH_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", timeZone: "UTC" };
-
-/**
- * The bounds and unavailable-day messages React Aria shows on its own, in the provider locale.
- * React Aria words them after the browser's language (navigator.language) on purpose, to match the browser's own
- * form messages, so a Turkish app in an English browser said "Value must be 3/1/2026 or later." These are returned
- * as the field's own validation, which React Aria shows in place of its built-in text; the conditions, the order
- * (lower bound, upper bound, unavailable) and the timing are React Aria's. A month picker names the month.
- * Only locales the app registered strings for: in any other locale this returns nothing, so React
- * Aria's own text stays, as it was before.
- */
-export function boundsErrors(
-  value: DateValue | null,
-  bounds: { minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean },
-  locale: string,
-  month: boolean,
-  withTime = false,
-): string[] | null {
-  if (value == null || !hasDsStrings(locale)) return null;
-  // A bound with a time is written with it ("1.12.2026 09:00"); a date-only bound stays a date.
-  const format = (date: DateValue) =>
-    formatDateTime(locale, month ? MONTH_FORMAT : withTime && "hour" in date ? DATE_TIME_FORMAT : DAY_FORMAT, date.toDate("UTC"));
-  const errors: string[] = [];
-  if (bounds.minValue && value.compare(bounds.minValue) < 0) errors.push(dateMinLabel(locale, format(bounds.minValue), month));
-  if (bounds.maxValue && value.compare(bounds.maxValue) > 0) errors.push(dateMaxLabel(locale, format(bounds.maxValue), month));
-  if (bounds.isDateUnavailable?.(value)) errors.push(dateUnavailableLabel(locale));
-  return errors.length ? errors : null;
-}
-
-/** A validate result that is an error (React Aria's reading: a non-empty string or list). */
-export const isError = (result: string | string[] | true | null | undefined): result is string | string[] =>
-  Array.isArray(result) ? result.length > 0 : typeof result === "string" && result !== "";
 
 /**
  * Today and Clear under the calendar; the picker's own button context must not reach them. A month picker
@@ -284,7 +249,7 @@ export function DatePicker({
       // The field's own check first (it wins over the built-in one, as in React Aria), then the bounds in the app's locale.
       validate={(next) => {
         const own = ownValidate?.(next);
-        return isError(own) ? own : boundsErrors(next, { minValue, maxValue: rest.maxValue, isDateUnavailable: dayUnavailable }, locale, month, withTime);
+        return isError(own) ? own : boundsErrors(next, { minValue, maxValue: rest.maxValue, isDateUnavailable: dayUnavailable }, locale, month ? "month" : withTime ? "time" : "day");
       }}
       onBlur={timing.onBlur}
       onChange={(next) => {

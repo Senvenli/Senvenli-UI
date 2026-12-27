@@ -45,8 +45,18 @@ export const TAG_ITEM =
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-ds-text-disabled";
 
 export const TAG_REMOVE_BUTTON =
-  "grid size-4 shrink-0 cursor-pointer place-items-center rounded-[max(var(--ds-radius-xsmall),calc(var(--ds-radius-control-small,var(--ds-radius-small))-4px))] text-ds-icon-subtle outline-hidden " +
+  "relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-[max(var(--ds-radius-xsmall),calc(var(--ds-radius-control-small,var(--ds-radius-small))-4px))] text-ds-icon-subtle outline-hidden " +
   "data-[hovered]:bg-ds-background-neutral-pressed data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused";
+
+/**
+ * The remove button's hit area under a coarse pointer: 44 x 30px around its 16px, drawn nowhere and moving nothing. As
+ * tall as a tag and the 6px gap to the next row allow, so two stacked tags never share a tap; to the side it ends
+ * midway to the next tag and grows over its own label, which does nothing when pressed. In a list whose tags are also
+ * selectable the label is pressed to select, so there it keeps off it.
+ */
+export const TAG_REMOVE_TOUCH =
+  "hidden pointer-coarse:block absolute inset-0 contain-layout before:absolute before:-inset-y-[7px] before:-end-[7px] before:-start-[21px] " +
+  "in-data-[selection-mode]:before:-start-[7px]";
 
 function TagRow({ item }: { item: TagItem }) {
   const { locale } = useLocale();
@@ -67,6 +77,7 @@ function TagRow({ item }: { item: TagItem }) {
               data-slot="tag-remove"
               className={TAG_REMOVE_BUTTON}
             >
+              <span aria-hidden="true" data-slot="tag-remove-touch-target" className={TAG_REMOVE_TOUCH} />
               <IconGlyph name="x" size="small" data-slot="tag-remove-icon" />
             </Button>
           )}

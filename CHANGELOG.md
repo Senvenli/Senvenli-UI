@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.4.19 (2026-12-27)
+
+Changes you will see without changing your code:
+
+- `@senvenli/react` ImageCropper in a Dialog without actions of its own: its buttons stand in the dialog's footer.
+  Pass `secondaryAction={null}` to leave out the Dialog's default button. With actions of its own, and outside a
+  Dialog, nothing changes.
+- `@senvenli/react` BarChart with `type="percent"`: the axis has even steps, 0, 25, 50, 75 and 100%, or 0, 50 and 100%
+  where there is little room. It could show 0, 35, 70 and 100%.
+- `@senvenli/react` TagGroup and ThemeSwitcher on touch screens: the remove button of a tag and the three theme buttons
+  are easier to hit. Their touch area is larger and invisible; nothing grows or moves.
+
+New:
+
+- `@senvenli/react` StatGroup: `variant="flat"` puts the figures on the page itself, without a surface, a shadow or
+  lines; two stand side by side on a phone.
+- `@senvenli/react` BarList: `minRows` keeps the room of that many rows while the list loads, with fewer rows and when
+  it is empty, so nothing below it moves. "Show all" counts as one row.
+- `@senvenli/react` AreaChart, LineChart and BarChart: `axisValueFormatter` words the value axis apart from
+  `valueFormatter`, for example "60" on the axis and "60 · 50%" at the bar and in the tooltip.
+- `@senvenli/react` Banner: `live` sets how a screen reader announces it, `"assertive"`, `"polite"` or `"off"`. Left out,
+  the tone decides as before. Use `"off"` for a banner that stands on every page. A floating banner does not take it.
+- `@senvenli/react` Carousel: `image` takes your app's own image component, as ImageViewer does, and `labels` words the
+  previous and next buttons, "go to" and the position.
+- `@senvenli/react` GridListItem: `titleDir` sets the title's own direction. A phone number or a code takes `"ltr"` and
+  keeps its order on a right-to-left page.
+
+Fixed:
+
+- `@senvenli/react` Tabs in a narrow row: the selected tab scrolls into view also when the app draws its tabs anew at
+  that moment.
+- `@senvenli/react` TextArea: `minRows={1}` starts as one line. It was two lines high.
+- `@senvenli/react` DateField and TimeField: a value outside `minValue` or `maxValue` is explained in the app's language,
+  as DatePicker does. If you register your own language, add the new strings `timeMin` and `timeMax`, each with
+  `{time}`; without them React Aria's text stays.
+- `@senvenli/react` DateField with `granularity="month"`: a minimum later in a month, such as 15 March, lets that whole
+  month through. March was refused.
+- `@senvenli/react` locale aliases: with both `me` and `sr` registered, a Montenegrin DataTable sorted Č, Š and Ž as C,
+  S and Z, and dates could come out in Cyrillic.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change of their own; released at the same version.
+
 ## 0.4.18 (2026-12-25)
 
 Changes you will see without changing your code:

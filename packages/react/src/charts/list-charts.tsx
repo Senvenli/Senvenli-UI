@@ -125,6 +125,11 @@ export type BarListProps = FrameProps & {
   valueFormatter?: ChartValueFormatter;
   /** The rows shown before "Show all": five by default, ten at most. */
   limit?: number;
+  /**
+   * The least height, in rows: the list keeps the room of that many while it loads, with fewer rows and when it is
+   * empty, so nothing below it moves. The "Show all" button takes one row. More rows still make the list taller.
+   */
+  minRows?: number;
   /** Makes every row a button (filter by it, open it). With `selectedIds`, each row says whether it is pressed. */
   onRowPress?: (datum: BarListDatum) => void;
   /** The ids (or names) of the selected rows, held by the app; they stay in view behind "Show all". */
@@ -135,6 +140,8 @@ export type BarListProps = FrameProps & {
 
 const BAR_ROW = 28;
 const BAR_GAP = 6;
+/** The height of a number of rows with the gaps between them. */
+const barRowsHeight = (rows: number) => rows * BAR_ROW + Math.max(0, rows - 1) * BAR_GAP;
 
 /**
  * Named items ranked with a proportional bar behind each label: reads like a list, compares like a
@@ -142,7 +149,7 @@ const BAR_GAP = 6;
  * top item; the name in `ds-text` (a link when it has `href`), the value at the end in medium tabular
  * figures. Sorted largest first; the rest behind "Show all".
  */
-export function BarList({ title, "aria-label": ariaLabel, period, data, valueFormatter = plain, limit = 5, isLoading, emptyState, onRowPress, selectedIds, secondaryLabel, ...table }: BarListProps) {
+export function BarList({ title, "aria-label": ariaLabel, period, data, valueFormatter = plain, limit = 5, minRows, isLoading, emptyState, onRowPress, selectedIds, secondaryLabel, ...table }: BarListProps) {
   const { locale } = useLocale();
   const keyOf = (item: BarListDatum) => item.id ?? item.name;
   const selected = new Set(selectedIds ?? []);
@@ -156,7 +163,8 @@ export function BarList({ title, "aria-label": ariaLabel, period, data, valueFor
   const shown = expanded ? rows : [...rows.slice(0, cap), ...rows.slice(cap).filter((item) => selected.has(keyOf(item)))];
   const canExpand = rows.length > cap;
   const lines = shown.length + (canExpand ? 1 : 0);
-  const height = Math.max(BAR_ROW, lines * BAR_ROW + Math.max(0, lines - 1) * BAR_GAP);
+  const least = minRows !== undefined && Number.isFinite(minRows) ? Math.max(1, Math.floor(minRows)) : 1;
+  const height = barRowsHeight(Math.max(least, lines));
   const hasSecondary = rows.some((item) => item.secondaryValue != null);
   const columns: TableColumn<BarListDatum>[] = [
     { key: "name", header: title ?? ariaLabel ?? "", isRowHeader: true },
