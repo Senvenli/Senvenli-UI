@@ -12,7 +12,7 @@ afterEach(cleanup);
 function Nested({ onOuter, onInner, onOuterReset }: { onOuter: () => void; onInner: () => void; onOuterReset?: () => void }) {
   return (
     <DesignSystemProvider>
-      <Form aria-label="Order" onSubmit={(event) => { event.preventDefault(); onOuter(); }} onReset={onOuterReset}>
+      <Form id="order" aria-label="Order" onSubmit={(event) => { event.preventDefault(); onOuter(); }} onReset={onOuterReset}>
         <Input label="Reference" isRequired />
         {createPortal(
           <Form aria-label="Customer" onSubmit={(event) => { event.preventDefault(); onInner(); }}>
@@ -33,6 +33,12 @@ describe("a Form in a dialog opened from a Form", () => {
     expect(inner).toHaveBeenCalledTimes(1);
     expect(outer).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox", { name: /Reference/ }).getAttribute("aria-invalid")).not.toBe("true");
+  });
+
+  it("takes nothing over from the outer form", () => {
+    render(<Nested onOuter={vi.fn()} onInner={vi.fn()} />);
+    expect(screen.getByRole("form", { name: "Order" }).id).toBe("order");
+    expect(screen.getByRole("form", { name: "Customer" }).id).not.toBe("order");
   });
 
   it("resets alone", () => {
