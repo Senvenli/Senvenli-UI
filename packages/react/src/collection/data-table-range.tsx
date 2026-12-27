@@ -80,6 +80,11 @@ function toText(value: CalendarDate | CalendarDateTime | null, granularity: "day
   return value.toString().slice(0, LENGTH[granularity]);
 }
 
+/** A range filter's value in words, for its tag. */
+export function dateRangeText(value: string, granularity: "day" | "hour", locale: string): string {
+  return summary(parseDateRangeFilter(value), granularity, locale);
+}
+
 /** "12 Nov 14:00 – 15 Nov", "12 Nov –", "– 15 Nov"; the year only when it is not this year's. */
 function summary(range: DataTableDateRange, granularity: "day" | "hour", locale: string): string {
   const thisYear = new Date().getFullYear();
@@ -119,13 +124,15 @@ export type DateRangeFilterControlProps = {
   /** The view's value (`start~end`), or none. */
   value: string | undefined;
   onChange: (value: string | undefined) => void;
+  /** The trigger's size: `small` in the toolbar, `medium` in the phone's filter panel. */
+  size?: "small" | "medium";
 };
 
 /**
  * The toolbar trigger and popover of a DataTable `type: "dateRange"` filter: quick ranges, then a start and an end
  * picker. A change applies at once when both sides are complete or empty and the end is not before the start.
  */
-export function DateRangeFilterControl({ label, labelAbove = false, granularity, presets, value, onChange }: DateRangeFilterControlProps) {
+export function DateRangeFilterControl({ label, labelAbove = false, granularity, presets, value, onChange, size = "small" }: DateRangeFilterControlProps) {
   const { locale } = useLocale();
   const committed = parseDateRangeFilter(value);
   const [draft, setDraft] = React.useState<DataTableDateRange>(committed);
@@ -215,7 +222,7 @@ export function DateRangeFilterControl({ label, labelAbove = false, granularity,
       title={label}
       trigger={
         labelAbove ? (
-          <Button size="small" variant="field" iconAfter="calendar">
+          <Button size={size} variant="field" iconAfter="calendar">
             {/* On a phone a long range is cut; the popover shows both ends in full. */}
             <ValueFrame className="max-w-56 sm:max-w-none" texts={texts}>
               {active ? summary(committed, granularity, locale) : tableFilterAllLabel(locale)}

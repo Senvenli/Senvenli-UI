@@ -39,7 +39,7 @@
     ],
     "builtIn": [
       "Unsaved changes ask before closing in a real nested modal.",
-      "The bottom sheet has a grip to expand or close."
+      "A bottom sheet that snaps has a grip to expand or close; one as tall as its content (sheetHeight content) has none."
     ],
     "youProvide": [
       "A title."

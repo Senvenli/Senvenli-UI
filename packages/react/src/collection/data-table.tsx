@@ -7,7 +7,6 @@ import { useLocale, type Key, type Selection, type SortDescriptor } from "react-
 import { surfaceRadiusClass, useRadius, type ComponentRadius } from "../defaults";
 import { cn } from "../utils";
 import { Button } from "../action/button";
-import { ValueFrame } from "../action/value-frame";
 import { EmptyState } from "../feedback/empty-state";
 import { Banner } from "../feedback/banner";
 import { SearchField } from "../form/search-field";
@@ -22,20 +21,19 @@ import {
   tableNoResultsLabel,
   tableRefreshFailedHintLabel,
   tableRefreshFailedLabel,
-  tableFilterAllLabel,
   tableSearchLabel,
   tableSelectedLabel,
   tableToolsLabel,
-  selectedCountLabel,
 } from "../i18n";
 import { Pagination } from "../navigation/pagination";
 import { BulkBar, ToolbarRow, ToolbarSpacer } from "../layout/toolbar";
 import { Menu } from "../overlay/floating";
-import { Field } from "../form/field";
+import { useNarrow } from "../overlay/overlay-base";
 import { matchesQuery } from "../selection/match";
+import { ActiveFilters, FilterControls, FilterPanelButton, SortMenu } from "./data-table-filters";
 import type { DataTableView } from "./data-table-url";
-import { DateRangeFilterControl, inDateRange, isDateRangeFilterValue, parseDateRangeFilter, type DataTableDateRangePreset } from "./data-table-range";
-import { TableView, uniqueRowKeys, type TableColumn } from "./table";
+import { inDateRange, isDateRangeFilterValue, parseDateRangeFilter, type DataTableDateRangePreset } from "./data-table-range";
+import { TableView, uniqueRowKeys, type TableColumn, useWideEnough } from "./table";
 
 export type DataTableColumn<T> = TableColumn<T> & {
   /** Offered in the column picker ("Columns"); the row header column never hides. */
@@ -136,6 +134,11 @@ type DataTableBase<T> = {
    * one key, so selecting it on one page selects it on both.
    */
   rowKey?: (row: T) => Key;
+  /**
+   * The toolbar's filters. On a phone (below 640px) three or more go behind one "Filters" button with the number
+   * chosen: it opens a panel from the bottom, where nothing reloads until "Show results", and the chosen ones show above
+   * the rows as tags that can be removed. One or two stay in the toolbar.
+   */
   filters?: readonly DataTableFilter[];
   bulkActions?: readonly DataTableBulkAction[];
   defaultSort?: SortDescriptor;
@@ -208,7 +211,7 @@ type DataTableBase<T> = {
   density?: Density;
   /**
    * Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value
-   * lines); search, filters, selection, bulk actions and paging stay. Not for virtualized lists.
+   * lines), and a "Sort" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.
    */
   collapseBelow?: "sm" | "md" | "lg";
   /** A collapsed row's own content, in place of the label–value lines. */
@@ -262,9 +265,6 @@ function cellValue<T>(row: T, column: DataTableColumn<T>) {
   return column.value ? column.value(row) : ((row as Record<string, unknown>)[column.key] as string | number | null | undefined);
 }
 
-/** A single-choice filter's "All" item: no filter. Not an option id an app would use. */
-const FILTER_ALL = "\u0000all";
-
 /** Whether an app slot renders anything: `{cond && <X />}` passes false, null or undefined when it is off. */
 const hasContent = (node: React.ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
 
@@ -278,6 +278,9 @@ const SEARCH_WIDTH = { sm: "max-sm:w-full", md: "max-md:w-full", lg: "max-lg:w-f
  */
 const BAR_PLACE =
   "col-start-1 row-start-1 -my-ds-050 min-w-0 self-end [&>[data-slot=bulk-bar]]:py-ds-050";
+
+/** From this many filters on, a phone puts them behind one button. */
+const PANEL_FROM = 3;
 
 /** One empty list for every render, so memos keyed on `filters` hold for tables without filters. */
 const NO_FILTERS: readonly DataTableFilter[] = [];
@@ -564,6 +567,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     setSearchInput("");
     setView({ search: "", filters: {} });
   };
+  // Phones: three or more filters go behind one button. An open panel stays when the phone is turned, so nothing chosen
+  // in it is lost.
+  const narrow = useNarrow();
+  const [panelOpen, setPanelOpen] = React.useState(false);
+  const collapses = filters.length >= PANEL_FROM && (narrow || panelOpen);
+  const filterButton = React.useRef<HTMLButtonElement>(null);
   const status = isServer ? server.status : "ready";
   const isLoading = isServer ? status === "loading" : Boolean((props as { isLoading?: boolean }).isLoading);
   // A refetch that failed while rows were showing keeps them, under a banner, instead of the full error state.
@@ -595,7 +604,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
 
   // No search, no filters, no app controls and no column picker: no toolbar, rather than an empty row.
   const above = labels === "above";
-  const hasTools = showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
+  // Cards have no headers to sort by: the toolbar offers the sortable columns instead.
+  const wide = useWideEnough(Boolean(collapseBelow));
+  const isCards = Boolean(collapseBelow) && !virtual && !wide.split(" ").includes(collapseBelow!);
+  const sortable = isCards ? shownColumns.filter((column) => column.isSortable && !column.isActions) : [];
+  const hasTools = sortable.length > 0 || showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
 
   return (
     <section
@@ -622,78 +635,19 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               />
             </div>
           )}
-          {filters.map((filter) => {
-            const values = view.filters[filter.key] ?? [];
-            if (filter.type === "dateRange") {
-              return (
-                <DateRangeFilterControl
-                  key={filter.key}
-                  label={filter.label}
-                  labelAbove={above}
-                  granularity={filter.granularity ?? "day"}
-                  presets={filter.presets}
-                  value={values[0]}
-                  onChange={(next) => setView({ filters: { ...view.filters, [filter.key]: next ? [next] : [] } })}
-                />
-              );
-            }
-            if (filter.selectionMode === "single") {
-              const current = filter.options.find((option) => option.id === values[0]);
-              const menu = (
-                <Menu
-                  key={filter.key}
-                  aria-label={filter.label}
-                  placement="bottom start"
-                  selectionMode="single"
-                  selectedKeys={[current ? current.id : FILTER_ALL]}
-                  onSelectionChange={(keys) => {
-                    const key = keys === "all" ? FILTER_ALL : String([...keys][0] ?? FILTER_ALL);
-                    setView({ filters: { ...view.filters, [filter.key]: key === FILTER_ALL ? [] : [key] } });
-                  }}
-                  items={[{ id: FILTER_ALL, label: tableFilterAllLabel(locale) }, ...filter.options.map((option) => ({ id: option.id, label: option.label }))]}
-                  trigger={
-                    above ? (
-                      <Button size="small" variant="field" iconAfter="chevron-down">
-                        <ValueFrame className={FILTER_VALUE_MAX} texts={[tableFilterAllLabel(locale), ...filter.options.map((option) => option.label)]}>
-                          {current ? current.label : tableFilterAllLabel(locale)}
-                        </ValueFrame>
-                      </Button>
-                    ) : (
-                      <Button size="small" variant={current ? "default" : "subtle"} iconBefore="filter">
-                        {current ? `${filter.label} · ${current.label}` : filter.label}
-                      </Button>
-                    )
-                  }
-                />
-              );
-              return above ? <Field key={filter.key} label={filter.label}>{menu}</Field> : menu;
-            }
-            const menu = (
-              <Menu
-                key={filter.key}
-                aria-label={filter.label}
-                placement="bottom start"
-                selectionMode="multiple"
-                selectedKeys={values}
-                onSelectionChange={(keys) => setView({ filters: { ...view.filters, [filter.key]: keys === "all" ? filter.options.map((option) => option.id) : [...keys].map(String) } })}
-                items={filter.options.map((option) => ({ id: option.id, label: option.label }))}
-                trigger={
-                  above ? (
-                    <Button size="small" variant="field" iconAfter="chevron-down">
-                      <ValueFrame className={FILTER_VALUE_MAX} texts={multiValueTexts(filter, locale)}>
-                        {multiValueLabel(filter, values, locale)}
-                      </ValueFrame>
-                    </Button>
-                  ) : (
-                    <Button size="small" variant={values.length ? "default" : "subtle"} iconBefore="filter">
-                      {values.length ? `${filter.label} · ${values.length}` : filter.label}
-                    </Button>
-                  )
-                }
-              />
-            );
-            return above ? <Field key={filter.key} label={filter.label}>{menu}</Field> : menu;
-          })}
+          {collapses ? (
+            <FilterPanelButton
+              ref={filterButton}
+              filters={filters}
+              values={view.filters}
+              isOpen={panelOpen}
+              onOpenChange={setPanelOpen}
+              onApply={(next) => setView({ filters: { ...viewRef.current.filters, ...next } })}
+            />
+          ) : (
+            <FilterControls filters={filters} values={view.filters} labelAbove={above} onChange={(key, next) => setView({ filters: { ...view.filters, [key]: next } })} />
+          )}
+          {sortable.length > 0 && <SortMenu columns={sortable} sort={view.sort} onChange={(sort) => setView({ sort })} />}
           {toolbarStart}
           <ToolbarSpacer />
           {toolbarEnd}
@@ -740,6 +694,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             })}
           />
         </div>
+      )}
+
+      {collapses && (
+        <ActiveFilters
+          filters={filters}
+          values={view.filters}
+          onChange={(next, isEmpty) => {
+            // The last tag takes its row with it: focus goes to the button that brings filters back.
+            if (isEmpty) filterButton.current?.focus();
+            setView({ filters: { ...view.filters, ...next } });
+          }}
+        />
       )}
 
       {refreshFailed && (
@@ -807,23 +773,4 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       )}
     </section>
   );
-}
-
-/** The widest a filter's value gets with its label above: the button still fits a 320px phone. */
-const FILTER_VALUE_MAX = "max-w-56";
-
-/** Every text `multiValueLabel` can give: "All", each option, and each count from 2 up to all of them. */
-function multiValueTexts(filter: DataTableOptionsFilter, locale: string): string[] {
-  return [
-    tableFilterAllLabel(locale),
-    ...filter.options.map((option) => option.label),
-    ...filter.options.slice(1).map((_, index) => selectedCountLabel(locale, index + 2)),
-  ];
-}
-
-/** A multi-select filter's value with its label above: none "All", one its option's label, more "3 selected". */
-function multiValueLabel(filter: DataTableOptionsFilter, values: readonly string[], locale: string): string {
-  if (values.length === 0) return tableFilterAllLabel(locale);
-  if (values.length === 1) return filter.options.find((option) => option.id === values[0])?.label ?? selectedCountLabel(locale, 1);
-  return selectedCountLabel(locale, values.length);
 }

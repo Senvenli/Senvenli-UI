@@ -59,6 +59,9 @@
   "guidance": [
     {
       "rule": "Filter bars where every control must show a label: labels=\"above\". The search box and each filter draw their label above, a filter button shows only its value at the width of its longest option (up to 14rem, then an ellipsis), so the bar never shifts, and Columns and app actions sit level with the controls; give toolbarStart and toolbarEnd controls a label to match. The default (inline) keeps buttons that name themselves (\"Status · Open\")."
+    },
+    {
+      "rule": "On a phone three or more filters go behind one \"Filters\" button by themselves: a panel from the bottom applies them on \"Show results\", and the chosen ones show above the rows as tags. Put the filters people use most first."
     }
   ],
   "source": [
@@ -100,7 +103,8 @@
         "name": "filters",
         "type": "readonly DataTableFilter[]",
         "required": false,
-        "origin": "own"
+        "origin": "own",
+        "description": "The toolbar's filters. On a phone (below 640px) three or more go behind one \"Filters\" button with the number\nchosen: it opens a panel from the bottom, where nothing reloads until \"Show results\", and the chosen ones show above\nthe rows as tags that can be removed. One or two stay in the toolbar."
       },
       {
         "name": "bulkActions",
@@ -300,7 +304,7 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
         "origin": "own",
-        "description": "Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value\nlines); search, filters, selection, bulk actions and paging stay. Not for virtualized lists.",
+        "description": "Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value\nlines), and a \"Sort\" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.",
         "schema": {
           "type": "string",
           "enum": [
@@ -433,13 +437,18 @@
   ],
   "strings": [
     "clear",
+    "clearAll",
     "clearSelection",
     "close",
+    "collapseSheet",
     "dateIncomplete",
     "dateMax",
     "dateMin",
     "dateTimeIncomplete",
     "dateUnavailable",
+    "discardClose",
+    "expandSheet",
+    "keepEditing",
     "loading",
     "monthHasDays",
     "monthMax",
@@ -465,14 +474,17 @@
     "rangeStartTime",
     "rangeTooLong",
     "rangeTooShort",
+    "removeItem",
     "required",
     "retry",
     "selectedCount",
     "selection",
+    "tableActiveFilters",
     "tableClearFilters",
     "tableColumns",
     "tableEmpty",
     "tableFilterAll",
+    "tableFilters",
     "tableLoadFailed",
     "tableLoadFailedHint",
     "tableNoResults",
@@ -480,6 +492,11 @@
     "tableRefreshFailedHint",
     "tableSearch",
     "tableSelected",
+    "tableShowResults",
+    "tableSort",
+    "tableSortAscending",
+    "tableSortDescending",
+    "tableSortedBy",
     "tableTools",
     "thisMonth",
     "thisMonthHasDays",
@@ -487,7 +504,9 @@
     "timeIncomplete",
     "timeMax",
     "timeMin",
-    "today"
+    "today",
+    "unsavedBody",
+    "unsavedTitle"
   ],
   "quality": {
     "tests": true,
