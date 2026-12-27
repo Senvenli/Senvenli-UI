@@ -43,6 +43,12 @@
     },
     {
       "rule": "Use fullscreen for long tasks like a signup, xlarge for two- or three-column forms."
+    },
+    {
+      "rule": "On a phone a dialog with a field to fill in takes the whole screen by itself. Text, number and date inputs, text areas, selects and comboboxes count; search fields, checkboxes, switches and radios don't, nor does a single field under a danger action."
+    },
+    {
+      "rule": "Give phoneLayout fullscreen to a dialog that loads its fields after it opens: the layout is decided once, on opening."
     }
   ],
   "a11y": {
