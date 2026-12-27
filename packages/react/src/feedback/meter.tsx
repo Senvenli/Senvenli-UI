@@ -87,7 +87,10 @@ export function Meter({ label, value, maxValue, segments = 10, thresholds, badEn
         <>
           <div data-slot="meter-head" className="flex items-baseline justify-between gap-ds-200">
             <Label data-slot="meter-label" className={LABEL}>{label}</Label>
-            <span data-slot="meter-value" className={cn("text-body-small tabular-nums", VALUE_TEXT[state])}>{valueText}</span>
+            <span data-slot="meter-value" className={cn("text-body-small tabular-nums", VALUE_TEXT[state])}>
+              {/* Isolated, so "38 / 50" keeps its order on a right-to-left page. */}
+              <bdi>{valueText}</bdi>
+            </span>
           </div>
           <div data-slot="meter-track" className="grid h-2 w-full gap-[2px]" style={{ gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` }}>
             {Array.from({ length: segments }, (_, index) => (

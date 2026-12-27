@@ -8,5 +8,9 @@ const STEPS = [
 ];
 
 export default function Example() {
-  return <FunnelChart title="Trial to paid" period="Q1 2026" steps={STEPS} showStepConversion={false} showTotalConversion={false} />;
+  return (
+    <div className="w-[36rem] max-w-full">
+      <FunnelChart title="Trial to paid" period="Q1 2026" steps={STEPS} showStepConversion={false} showTotalConversion={false} />
+    </div>
+  );
 }

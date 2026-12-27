@@ -85,8 +85,11 @@ export function Shell<T extends object>({
   rows,
   onRowAction,
   table,
+  frameRef,
   children,
 }: FrameProps & {
+  /** The chart's outer element, there also while it loads: what a chart measures its width on. */
+  frameRef?: React.Ref<HTMLElement>;
   /** The chart's data-table options (`tableView`, `isTableOpen`…), passed through to ChartFrame. */
   table?: ChartTableProps;
   total?: React.ReactNode;
@@ -101,7 +104,7 @@ export function Shell<T extends object>({
   const { locale } = useLocale();
   const positions = React.useMemo(() => new Map(rows.map((row, position) => [row, position])), [rows]);
   return (
-    <section data-slot="chart" aria-label={title ?? ariaLabel} className="flex min-w-0 flex-col gap-ds-200">
+    <section ref={frameRef} data-slot="chart" aria-label={title ?? ariaLabel} className="flex min-w-0 flex-col gap-ds-200">
       {(title || period || total != null) && <ChartHeader title={title} period={period} total={total} />}
       <ChartFrame
         height={height}
@@ -493,7 +496,7 @@ function fitTrend<T>(rows: readonly T[], px: (row: T) => number, py: (row: T) =>
  * the keyboard's way in. Axes carry their units.
  */
 export function ScatterChart<T extends Row>(props: ScatterChartProps<T>) {
-  const { title, "aria-label": ariaLabel, period, data, name, x, y, size, category, xLabel, yLabel, valueFormatters, trendLine, onPointPress, isLoading, emptyState, height = 260 } = props;
+  const { title, "aria-label": ariaLabel, period, data, name, x, y, size, category, xLabel, yLabel, valueFormatters, trendLine, onPointPress, isLoading, emptyState, height = 260, tableView, isTableOpen, defaultTableOpen, onTableOpenChange } = props;
   const { locale } = useLocale();
   const animate = useChartAnimation();
   const direction = useChartDirection();
@@ -536,7 +539,8 @@ export function ScatterChart<T extends Row>(props: ScatterChartProps<T>) {
     ...(category ? [{ key: category.key, header: category.label, render: (row: T) => (row[category.key] === category.value ? category.label : category.otherLabel) }] : []),
   ];
   return (
-    <Shell table={props}
+    <Shell
+      table={{ tableView, isTableOpen, defaultTableOpen, onTableOpenChange }}
       title={title}
       aria-label={ariaLabel}
       period={period}
