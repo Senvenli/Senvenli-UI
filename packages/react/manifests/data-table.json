@@ -485,6 +485,8 @@
     "thisMonthHasDays",
     "time",
     "timeIncomplete",
+    "timeMax",
+    "timeMin",
     "today"
   ],
   "quality": {
