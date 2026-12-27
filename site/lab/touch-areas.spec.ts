@@ -18,7 +18,9 @@ const probe = ({ offsets, selector }: Probe) => {
   });
 };
 // Just inside 44 x 30px around a tag's cross (29px to the label's side), and 30 x 44px around a theme button.
-const INSIDE = hits({ tag: [[14, 0], [-28, 0], [0, 14], [0, -14]], theme: [[14.5, 0], [-14.5, 0], [0, 21], [0, -21]] });
+const INSIDE = hits({ tag: [[14, 0], [-28, 0], [0, 14], [0, -14]], theme: [[14, 0], [-14, 0], [0, 21], [0, -21]] });
+// Just outside the buttons themselves. A box holds its left edge and not its right one, hence 15 and 14.
+const AROUND = hits({ tag: [[9, 0], [-28, 0], [0, 14], [0, -14]], theme: [[14, 0], [-15, 0], [0, 21], [0, -21]] });
 
 test.describe("touch", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -37,5 +39,5 @@ test.describe("touch", () => {
 test("with a mouse there is no area around them", async ({ page }) => {
   await page.goto("/?fixture=touch-areas&locale=en");
   await page.locator("body[data-lab-ready]").waitFor({ state: "attached" });
-  expect((await page.evaluate(probe, INSIDE)).some(Boolean)).toBe(false);
+  expect((await page.evaluate(probe, AROUND)).some(Boolean)).toBe(false);
 });
