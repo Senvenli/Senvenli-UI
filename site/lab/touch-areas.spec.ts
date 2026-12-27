@@ -18,7 +18,7 @@ const probe = ({ offsets, selector }: Probe) => {
   });
 };
 // Just inside 44 x 30px around a tag's cross (29px to the label's side), and 30 x 44px around a theme button.
-const INSIDE = hits({ tag: [[14, 0], [-28, 0], [0, 14], [0, -14]], theme: [[14, 0], [-14, 0], [0, 21], [0, -21]] });
+const INSIDE = hits({ tag: [[14, 0], [-28, 0], [0, 14], [0, -14]], theme: [[14.5, 0], [-14.5, 0], [0, 21], [0, -21]] });
 
 test.describe("touch", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
