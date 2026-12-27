@@ -21,6 +21,8 @@ Fixed:
 
 - `@senvenli/react` Menu and ContextMenu: choosing an item in a submenu runs `onAction`; it did nothing. `disabledKeys`
   reaches submenus too.
+- `@senvenli/react` PageHeader with `back`: the arrow and the title's first line share one middle; the title stood 4px
+  higher. The bar keeps its height.
 - `@senvenli/react` Meter, ProgressBar and ProgressCircle: "38 / 50" keeps its order on a right-to-left page.
 - `@senvenli/react` Form: a form in a dialog opened from another form no longer submits or resets that one, and takes over
   none of its props (`id`, `onSubmit`, `action`).
