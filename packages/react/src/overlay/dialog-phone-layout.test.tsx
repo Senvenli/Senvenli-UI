@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DatePicker } from "../date/index";
-import { Form, Input, SearchField, TextArea } from "../form/index";
+import { Form, Input, TextArea } from "../form/index";
 import { DesignSystemProvider } from "../provider";
 import { Checkbox, Radio, RadioGroup, Select, Switch } from "../selection/index";
 import { AlertDialog, Dialog, type DialogProps } from "./index";
@@ -39,7 +39,7 @@ describe("Dialog phoneLayout auto", () => {
 
   it.each<[string, React.ReactNode]>([
     ["text", <p>Nothing to fill in.</p>],
-    ["a search field", <SearchField aria-label="Search" />],
+    ["a search field", <Input type="search" aria-label="Search" />],
     ["a plain search input", <input type="search" aria-label="Search" />],
     ["a checkbox", <Checkbox>Send a copy</Checkbox>],
     ["a switch", <Switch>Active</Switch>],
