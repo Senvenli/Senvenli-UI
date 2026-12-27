@@ -645,11 +645,31 @@ export type FunnelChartProps = FrameProps & {
   showTotalConversion?: boolean;
 };
 
+/** Below this width of its own (px) a funnel puts each step's name above its bar, which then has the full width. */
+const FUNNEL_STACK_BELOW = 400;
+
+/** Whether an element is narrower than `below`, measured on the element, not the window. */
+function useNarrower(below: number) {
+  const ref = React.useRef<HTMLElement>(null);
+  const [narrower, setNarrower] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const update = () => setNarrower(node.clientWidth > 0 && node.clientWidth < below);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [below]);
+  return [ref, narrower] as const;
+}
+
 /**
  * How many items reach each ordered step and where they drop off (search to payment). Bars from a
  * shared inline-start edge, width relative to the first step, `ds-chart-1` fading 12% per step; the step
  * name before the bar, the count after it and the conversion from the previous step in
- * `ds-text-subtlest`. The subtitle states the total conversion. Every figure is text.
+ * `ds-text-subtlest`. The subtitle states the total conversion. Every figure is text. Below 400px of its own width
+ * each name stands above its bar.
  */
 export function FunnelChart({ title, "aria-label": ariaLabel, period, steps, scale = "first", valueFormatter = plain, showStepConversion = true, showTotalConversion = true, isLoading, emptyState, ...table }: FunnelChartProps) {
   const { locale } = useLocale();
@@ -677,10 +697,13 @@ export function FunnelChart({ title, "aria-label": ariaLabel, period, steps, sca
   const groupIdBase = React.useId();
   // Groups add a 16px name and an 8px gap each, and every divider after the first group 29px (margin, line, padding).
   const groupCount = grouped ? groupsOf(valid).length : 0;
-  const height = Math.max(28, valid.length * 28 + Math.max(0, valid.length - 1) * 8) + (grouped ? groupCount * 24 + (groupCount - 1) * 29 : 0);
+  const [frame, stacked] = useNarrower(FUNNEL_STACK_BELOW);
+  // A step is its 28px bar; stacked, a 16px name, a 4px gap and a 20px bar.
+  const stepHeight = stacked ? 40 : 28;
+  const height = Math.max(stepHeight, valid.length * stepHeight + Math.max(0, valid.length - 1) * 8) + (grouped ? groupCount * 24 + (groupCount - 1) * 29 : 0);
   return (
-    <Shell table={table} title={title} aria-label={ariaLabel} period={subtitle} isLoading={isLoading} emptyState={emptyState} isEmpty={valid.length === 0 || head <= 0} height={height} columns={columns} rows={rows}>
-      <ol data-slot="funnel" className="m-0 grid list-none grid-cols-[minmax(0,max-content)_minmax(0,1fr)] items-center gap-x-ds-150 gap-y-ds-100 p-0">
+    <Shell frameRef={frame} table={table} title={title} aria-label={ariaLabel} period={subtitle} isLoading={isLoading} emptyState={emptyState} isEmpty={valid.length === 0 || head <= 0} height={height} columns={columns} rows={rows}>
+      <ol data-slot="funnel" data-stacked={stacked || undefined} className="m-0 grid list-none grid-cols-[minmax(0,max-content)_minmax(0,1fr)] items-center gap-x-ds-150 gap-y-ds-100 p-0">
         {grouped
           ? groupsOf(rows).map((group, groupIndex) => (
               // A named list per group, on the same columns as the steps (subgrid), so the bars stay aligned.
@@ -702,13 +725,13 @@ export function FunnelChart({ title, "aria-label": ariaLabel, period, steps, sca
 
   function renderStep(step: (typeof rows)[number], index: number) {
     return (
-          <li key={index} data-slot="funnel-step" className="col-span-2 grid grid-cols-subgrid items-center">
-            <bdi data-slot="funnel-name" className="max-w-40 truncate text-end text-body-small text-ds-text-subtle">{step.name}</bdi>
-            <span className="flex min-w-0 items-center gap-ds-100">
+          <li key={index} data-slot="funnel-step" className={cn("col-span-2 grid grid-cols-subgrid items-center", stacked && "gap-y-ds-050")}>
+            <bdi data-slot="funnel-name" className={cn("truncate text-body-small text-ds-text-subtle", stacked ? "col-span-2 text-start" : "max-w-40 text-end")}>{step.name}</bdi>
+            <span className={cn("flex min-w-0 items-center gap-ds-100", stacked && "col-span-2")}>
               <span
                 aria-hidden
                 data-slot="funnel-bar"
-                className="h-7 shrink-0 rounded-[3px]"
+                className={cn("shrink-0 rounded-[3px]", stacked ? "h-5" : "h-7")}
                 style={{
                   // Room after the longest bar for its count and conversion.
                   // A step larger than the first (warned) stays within the track.
