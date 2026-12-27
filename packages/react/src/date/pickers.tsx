@@ -130,7 +130,12 @@ const MONTH_ONLY = fixedSegments("month");
  * Today and Clear under the calendar; the picker's own button context must not reach them. A month picker
  * says "This month" and picks this month's first day, and cannot pick it when it is outside the bounds.
  */
-export function PickerActions({ timeZone, month }: { timeZone?: string; month?: { minValue?: CalendarDate; maxValue?: CalendarDate } }) {
+export function PickerActions({ timeZone, month, day }: {
+  timeZone?: string;
+  month?: { minValue?: CalendarDate; maxValue?: CalendarDate };
+  /** What the calendar allows, so "Today" is off when today is not; `withTime` when the value has a time. */
+  day?: { minValue?: DateValue | null; maxValue?: DateValue | null; isDateUnavailable?: (date: CalendarDate) => boolean; withTime?: boolean };
+}) {
   const state = React.useContext(DatePickerStateContext);
   const { locale } = useLocale();
   if (!state) return null;
@@ -154,10 +159,22 @@ export function PickerActions({ timeZone, month }: { timeZone?: string; month?: 
       </ButtonContext.Provider>
     );
   }
+  const today = todayIn(timeZone ?? getLocalTimeZone());
+  const refused = Boolean(
+    (day?.minValue && today.compare(toCalendarDate(day.minValue)) < 0) ||
+    (day?.maxValue && today.compare(toCalendarDate(day.maxValue)) > 0) ||
+    day?.isDateUnavailable?.(today),
+  );
+  const pickToday = () => {
+    // With a time, as a day picked in the calendar: React Aria joins it to the time, and the popover stays for that.
+    if (day?.withTime) return state.setDateValue(today);
+    state.setValue(today);
+    state.close();
+  };
   return (
     <ButtonContext.Provider value={null}>
       <div data-slot="date-picker-actions" className="flex items-center justify-between gap-ds-100">
-        <Button variant="link" size="small" onPress={() => { state.setValue(todayIn(timeZone ?? getLocalTimeZone())); state.close(); }}>
+        <Button variant="link" size="small" isDisabled={refused} onPress={pickToday}>
           {todayLabel(locale)}
         </Button>
         <Button variant="subtle" size="small" onPress={() => { state.setValue(null); state.close(); }}>
@@ -291,7 +308,7 @@ export function DatePicker({
                     />
                   </CalendarInPopoverContext.Provider>
                   {withTime && <PickerTime timeZone={timeZone} minuteStep={minuteStep} hourCycle={hourCycle} />}
-                  <PickerActions timeZone={timeZone} />
+                  <PickerActions timeZone={timeZone} day={{ minValue: rest.minValue, maxValue: rest.maxValue, isDateUnavailable, withTime }} />
                 </>
               )}
             </FieldGroupContext.Provider>
