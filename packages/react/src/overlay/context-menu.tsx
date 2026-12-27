@@ -4,7 +4,7 @@ import * as React from "react";
 import { Menu as AriaMenu, Popover as AriaPopover, type Key } from "react-aria-components";
 import { cn } from "../utils";
 import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius } from "../defaults";
-import { MenuBody, MenuRadiusContext, SCROLL, SURFACE, type MenuEntry } from "./floating";
+import { MenuActionsContext, MenuBody, MenuRadiusContext, SCROLL, SURFACE, type MenuEntry } from "./floating";
 
 export type ContextMenuProps = {
   /**
@@ -15,7 +15,9 @@ export type ContextMenuProps = {
   children: React.ReactNode;
   /** The menu as data; leave it out when composing with a `ContextMenuTrigger`. */
   items?: readonly MenuEntry[];
+  /** Runs with the id of the chosen item, also for an item in a submenu. */
   onAction?: (id: Key) => void;
+  /** Items that cannot be chosen, in submenus too. */
   disabledKeys?: Iterable<Key>;
   /** Names the menu ("Actions for ORD-482"). */
   "aria-label": string;
@@ -68,6 +70,10 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
     setPoint(null);
     returnTo.current?.focus();
   };
+  const act = (id: Key) => {
+    onAction?.(id);
+    close();
+  };
   const cancelPress = () => window.clearTimeout(timer.current);
   return (
     <>
@@ -99,6 +105,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
       </span>
       {point && <span ref={anchor} aria-hidden data-slot="context-menu-anchor" style={{ position: "fixed", left: point.x, top: point.y, width: 0, height: 0 }} />}
       <MenuRadiusContext.Provider value={radius}>
+      <MenuActionsContext.Provider value={{ onAction: act, disabledKeys }}>
       <AriaPopover
         {...motion}
         triggerRef={anchor}
@@ -112,10 +119,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
         <AriaMenu
           aria-label={ariaLabel}
           autoFocus="first"
-          onAction={(id) => {
-            onAction?.(id);
-            close();
-          }}
+          onAction={act}
           onClose={close}
           disabledKeys={disabledKeys}
           data-slot="context-menu"
@@ -124,6 +128,7 @@ export function ContextMenu({ children, items, onAction, disabledKeys, "aria-lab
           {menu}
         </AriaMenu>
       </AriaPopover>
+      </MenuActionsContext.Provider>
       </MenuRadiusContext.Provider>
     </>
   );
