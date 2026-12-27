@@ -147,7 +147,7 @@
         "type": "DialogSecondaryAction",
         "required": false,
         "origin": "own",
-        "description": "\"Cancel\" by default, closing the dialog; pass a label or a handler to change it. `isDisabled`\nblocks it, e.g. while the primary action runs; `iconBefore` / `iconAfter` add a\ndecorative icon. `null` leaves it out: a\nfull-screen dialog whose steps carry their own buttons, or a locked completion view, has no secondary action,\nand with no `primaryAction` either it has no footer at all (the body then takes the bottom padding, and on\n`fullscreen` reaches down to the home indicator). With `null` and a `danger` primary there is no safe button\nto focus first, so focus goes to the body's first field (as for any other dialog), or to the dialog itself\nwhen the body has none. `data-*` keys reach the button."
+        "description": "\"Cancel\" by default, closing the dialog; pass a label or a handler to change it. `isDisabled`\nblocks it, e.g. while the primary action runs; `iconBefore` / `iconAfter` add a\ndecorative icon. `null` leaves it out: a\nfull-screen dialog whose steps carry their own buttons, or a locked completion view, has no secondary action,\nand with no `primaryAction` either it has no footer at all (the body then takes the bottom padding, and on\n`fullscreen` reaches down to the home indicator). With `null` and a `danger` primary there is no safe button\nto focus first, so focus goes to the body's first field (as for any other dialog), or to the dialog itself\nwhen the body has none. `data-*` keys reach the button. An ImageCropper in such a dialog puts its own buttons in\nthe footer."
       },
       {
         "name": "footer",

@@ -215,7 +215,7 @@ const THIS_MONTH: Strings = {
   en: "This month",
 };
 /**
- * A date picker's bounds and an unavailable day, in the provider locale: React Aria words these after
+ * A date field's or picker's bounds and an unavailable day, in the provider locale: React Aria words these after
  * the browser's language instead. "{date}" is the bound, formatted by the caller. Where React Aria has the locale,
  * the wording is its own, so only the language changes.
  */
@@ -228,6 +228,13 @@ const DATE_MAX: Strings = {
 /** The same with a month; English uses the date sentences. Apps register per-locale month wording if they need it. */
 const MONTH_MIN: Strings = { ...DATE_MIN };
 const MONTH_MAX: Strings = { ...DATE_MAX };
+/** The same with a time of day, in sentences of its own: many languages cannot put "09:00" where a date stands. */
+const TIME_MIN: Strings = {
+  en: "Value must be {time} or later.",
+};
+const TIME_MAX: Strings = {
+  en: "Value must be {time} or earlier.",
+};
 const DATE_UNAVAILABLE: Strings = {
   en: "Selected date unavailable.",
 };
@@ -863,6 +870,11 @@ export const nextYearLabel = (locale: string) => pick(NEXT_YEAR, locale);
 export const thisMonthLabel = (locale: string) => pick(THIS_MONTH, locale);
 export const dateMinLabel = (locale: string, date: string, isMonth = false) => pick(isMonth ? MONTH_MIN : DATE_MIN, locale).replace("{date}", date);
 export const dateMaxLabel = (locale: string, date: string, isMonth = false) => pick(isMonth ? MONTH_MAX : DATE_MAX, locale).replace("{date}", date);
+/** Null when the locale has no time sentence of its own: never the English one in another language's app. */
+const timeBoundLabel = (strings: Strings, locale: string, time: string): string | null =>
+  hasDsStrings(locale) ? (strings[tableKey(locale)]?.replace("{time}", time) ?? null) : null;
+export const timeMinLabel = (locale: string, time: string) => timeBoundLabel(TIME_MIN, locale, time);
+export const timeMaxLabel = (locale: string, time: string) => timeBoundLabel(TIME_MAX, locale, time);
 export const dateUnavailableLabel = (locale: string) => pick(DATE_UNAVAILABLE, locale);
 export const rangeStartLabel = (locale: string) => pick(RANGE_START, locale);
 export const rangeEndLabel = (locale: string) => pick(RANGE_END, locale);
@@ -1057,6 +1069,6 @@ export const DS_STRINGS = {
   close: CLOSE, newTab: NEW_TAB, optional: OPTIONAL, clear: CLEAR, showPassword: SHOW_PASSWORD,
   hidePassword: HIDE_PASSWORD, overLimit: OVER_LIMIT,
   previousYear: PREVIOUS_YEAR, nextYear: NEXT_YEAR, thisMonth: THIS_MONTH,
-  dateMin: DATE_MIN, dateMax: DATE_MAX, monthMin: MONTH_MIN, monthMax: MONTH_MAX, dateUnavailable: DATE_UNAVAILABLE,
+  dateMin: DATE_MIN, dateMax: DATE_MAX, monthMin: MONTH_MIN, monthMax: MONTH_MAX, timeMin: TIME_MIN, timeMax: TIME_MAX, dateUnavailable: DATE_UNAVAILABLE,
 };
 export const DS_STRENGTH = STRENGTH;

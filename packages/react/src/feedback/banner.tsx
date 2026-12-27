@@ -11,6 +11,9 @@ import { IconGlyph, type IconName } from "../display/icon";
 import { FLOATING_BANNER_OFFSET, LAYER } from "../layers";
 
 export type BannerTone = Exclude<Tone, "neutral" | "brand">;
+export type BannerLive = "assertive" | "polite" | "off";
+
+const LIVE_ROLE = { assertive: "alert", polite: "status", off: undefined } as const satisfies Record<BannerLive, string | undefined>;
 
 const TONE: Record<BannerTone, { frame: string; icon: IconName; iconColor: "information" | "success" | "warning" | "danger" }> = {
   information: { frame: "bg-ds-background-information inset-ring-ds-border-information", icon: "info", iconColor: "information" },
@@ -43,6 +46,13 @@ export type BannerProps = BannerCommon &
         /** What happened, one line. */
         title: React.ReactNode;
         "aria-label"?: never;
+        /**
+         * How a screen reader hears it: `assertive` interrupts (role="alert"), `polite` waits its turn
+         * (role="status"), `off` says nothing on its own. `assertive` for danger and `polite` for the other tones by
+         * default. Use `off` for a condition that stands on every page (each page load would say it again), or inside a
+         * live region of your own: the banner is still read in its place.
+         */
+        live?: BannerLive;
         avoid?: never;
         icon?: never;
       }
@@ -55,6 +65,8 @@ export type BannerProps = BannerCommon &
         /** Names the region ("Cookie notice"). */
         "aria-label": string;
         title?: React.ReactNode;
+        /** A floating banner is a named region, never announced on its own. */
+        live?: never;
         /** A sticky bottom bar to sit above: its element (measured from its top edge) or a CSS length with a unit ("72px"). */
         avoid?: React.RefObject<HTMLElement | null> | string;
         /** Replaces the tone icon ("cookie"); `null` shows none (narrow phone layouts). */
@@ -230,12 +242,12 @@ export function Banner(props: BannerProps) {
   // Resolved before the branch: the floating banner portals out of the provider's subtree only after mount.
   const radius = useRadius(props.radius);
   if (props.placement === "floating") return <FloatingBanner {...props} radius={radius} />;
-  const { tone = "information", title, children, actions, onDismiss, dismissLabel } = props;
+  const { tone = "information", title, children, actions, onDismiss, dismissLabel, live = tone === "danger" ? "assertive" : "polite" } = props;
   const look = TONE[tone];
   return (
     <div
-      // Errors interrupt (alert); everything else waits its turn (status).
-      role={tone === "danger" ? "alert" : "status"}
+      // By default errors interrupt (alert) and everything else waits its turn (status).
+      role={LIVE_ROLE[live]}
       data-slot="banner"
       data-tone={tone}
       className={cn("flex items-start gap-ds-150 rounded-ds-large p-ds-200 text-body text-ds-text inset-ring-1", look.frame, surfaceRadiusClass(radius))}

@@ -22,7 +22,8 @@ import { FIELD_ICON, FIELD_STACK } from "../form/styles";
 import { formatDateTime, selectPlaceholder } from "../i18n";
 import { formValue, useDateValidation, type FieldCommon } from "./fields";
 import { MonthGrid } from "./month-grid";
-import { MONTH_FORMAT, PICKER_POPOVER, PickerActions, boundsErrors, isError } from "./pickers";
+import { MONTH_FORMAT, boundsErrors, isError } from "./bounds";
+import { PICKER_POPOVER, PickerActions } from "./pickers";
 
 export type MonthPickerProps = Omit<FieldCommon, "id"> & {
   /**
@@ -146,7 +147,7 @@ export function MonthPicker({
         validationBehavior={timing.validationBehavior}
         validate={(next) => {
           const own = ownValidate?.(next);
-          return isError(own) ? own : boundsErrors(next && next.set({ day: 1 }), { minValue, maxValue: max }, locale, true);
+          return isError(own) ? own : boundsErrors(next && next.set({ day: 1 }), { minValue, maxValue: max }, locale, "month");
         }}
         onBlur={timing.onBlur}
         onChange={timing.onChange as (value: DateValue | null) => void}

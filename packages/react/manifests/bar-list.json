@@ -201,6 +201,16 @@
         }
       },
       {
+        "name": "minRows",
+        "type": "number",
+        "required": false,
+        "origin": "own",
+        "description": "The least height, in rows: the list keeps the room of that many while it loads, with fewer rows and when it is\nempty, so nothing below it moves. The \"Show all\" button takes one row. More rows still make the list taller.",
+        "schema": {
+          "type": "number"
+        }
+      },
+      {
         "name": "onRowPress",
         "type": "(datum: BarListDatum) => void",
         "required": false,
