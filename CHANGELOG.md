@@ -22,7 +22,8 @@ Fixed:
 - `@senvenli/react` Menu and ContextMenu: choosing an item in a submenu runs `onAction`; it did nothing. `disabledKeys`
   reaches submenus too.
 - `@senvenli/react` Meter, ProgressBar and ProgressCircle: "38 / 50" keeps its order on a right-to-left page.
-- `@senvenli/react` Form: a form in a dialog opened from another form no longer submits or resets that one.
+- `@senvenli/react` Form: a form in a dialog opened from another form no longer submits or resets that one, and takes over
+  none of its props (`id`, `onSubmit`, `action`).
 - `@senvenli/react` DatePicker with `granularity="hour"`: "Today" keeps the time; it broke the page. In every DatePicker
   "Today" is off when today is out of bounds or unavailable.
 - `@senvenli/react` ScatterChart with an `emptyState` of its own shows its data.
