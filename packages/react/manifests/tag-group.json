@@ -161,6 +161,17 @@
         "description": "Makes tags removable (active filters); called with the keys removed."
       },
       {
+        "name": "clearAllFrom",
+        "type": "number",
+        "required": false,
+        "origin": "own",
+        "default": "3",
+        "description": "From how many removable tags on \"Clear all\" is offered; 3 by default.",
+        "schema": {
+          "type": "number"
+        }
+      },
+      {
         "name": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "required": false,
