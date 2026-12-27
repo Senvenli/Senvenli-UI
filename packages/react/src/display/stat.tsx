@@ -108,7 +108,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
       {period != null || help != null ? (
         <span data-slot="stat-head" className="flex min-w-0 items-start gap-ds-050">
           {/* Label and period flow as text: in a narrow tile the period moves whole to the next line. */}
-          <span className="min-w-0 flex-1">
+          <span className={cn("min-w-0 flex-1", flat && "text-body-small")}>
             {labelText}
             {period != null && (
               <span data-slot="stat-period" className="whitespace-nowrap text-body-small text-ds-text-subtlest">
@@ -119,7 +119,8 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
           </span>
           {help != null && (
             // Above a pressable tile's overlay, so it opens its popover instead of pressing the tile.
-            <span className="relative z-[1] -my-ds-050 flex shrink-0 pointer-events-auto">
+            // Flat, the head is one line of label high, so a figure with help stands level with one without.
+            <span className={cn("relative z-[1] flex shrink-0 pointer-events-auto", flat ? "-my-ds-100" : "-my-ds-050")}>
               <Popover
                 placement="bottom end"
                 aria-label={`${aboutLabel(locale)} ${typeof label === "string" ? label : ""}`.trim()}

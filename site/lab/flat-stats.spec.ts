@@ -12,12 +12,15 @@ for (const name of ["plain", "pressable"]) {
           const box = e.getBoundingClientRect();
           return Math.round(getComputedStyle(e).direction === "rtl" ? innerWidth - box.right : box.left);
         };
-        const values = page.locator("[data-slot='stat-label']");
+        const values = page.locator("[data-slot='stat-value']");
         const starts = await values.evaluateAll((all) => all.map((e) => {
           const box = e.getBoundingClientRect();
           return Math.round(getComputedStyle(e).direction === "rtl" ? innerWidth - box.right : box.left);
         }));
         expect(new Set(starts).size).toBe(columns);
+        // The first figure has a period and a help button: it still stands level with the one beside it.
+        const tops = await values.evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(tops[1]).toBe(tops[0]);
         expect(starts[0]).toBe(await page.getByTestId("above").evaluate(edge));
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
       });
