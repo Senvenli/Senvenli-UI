@@ -52,10 +52,16 @@ export type StatProps = {
 const SelectableContext = React.createContext(false);
 /** `compact` inside a dense StatGroup: tiles share one surface, divided by lines. */
 const DensityContext = React.createContext<"default" | "compact">("default");
+/** `flat` inside a flat StatGroup: figures on the page itself, without a surface, a shadow or lines. */
+const VariantContext = React.createContext<"raised" | "flat">("raised");
 
 const TILE = "flex min-w-0 flex-col gap-ds-050 rounded-ds-large bg-ds-surface-raised p-ds-200 text-ds-text shadow-ds-raised";
 /** A compact tile: no card of its own; lines on its end and bottom edges divide it from the next (the group clips the outer ones). */
 const TILE_COMPACT = "flex min-w-0 flex-col gap-ds-025 border-e border-b border-ds-border bg-ds-surface-raised px-ds-200 py-ds-150 text-ds-text";
+/** A flat tile: the figure alone, level with the edges of what is above and below it. */
+const TILE_FLAT = "flex min-w-0 flex-col text-ds-text";
+/** A flat tile that is pressed: 8px around it for the hover, selected and focus looks, taken back so the figure stays in line. */
+const TILE_FLAT_PRESSABLE = "-m-ds-100 rounded-ds-medium p-ds-100";
 
 function Sparkline({ values }: { values: number[] }) {
   if (values.length < 2) return null;
@@ -81,7 +87,11 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
   const id = React.useId();
   const selectable = React.useContext(SelectableContext);
   const compact = React.useContext(DensityContext) === "compact";
-  const tile = compact ? TILE_COMPACT : TILE;
+  const flat = React.useContext(VariantContext) === "flat";
+  const pressable = selectable || href !== undefined;
+  const tile = flat
+    ? cn(TILE_FLAT, compact ? "gap-ds-025" : "gap-ds-050", pressable && TILE_FLAT_PRESSABLE)
+    : compact ? TILE_COMPACT : TILE;
   const warned = React.useRef(false);
   React.useEffect(() => {
     if (warned.current || !selectable) return;
@@ -98,7 +108,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
       {period != null || help != null ? (
         <span data-slot="stat-head" className="flex min-w-0 items-start gap-ds-050">
           {/* Label and period flow as text: in a narrow tile the period moves whole to the next line. */}
-          <span className="min-w-0 flex-1">
+          <span className={cn("min-w-0 flex-1", flat && "text-body-small")}>
             {labelText}
             {period != null && (
               <span data-slot="stat-period" className="whitespace-nowrap text-body-small text-ds-text-subtlest">
@@ -109,7 +119,8 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
           </span>
           {help != null && (
             // Above a pressable tile's overlay, so it opens its popover instead of pressing the tile.
-            <span className="relative z-[1] -my-ds-050 flex shrink-0 pointer-events-auto">
+            // Flat, the head is one line of label high, so a figure with help stands level with one without.
+            <span className={cn("relative z-[1] flex shrink-0 pointer-events-auto", flat ? "-my-ds-100" : "-my-ds-050")}>
               <Popover
                 placement="bottom end"
                 aria-label={`${aboutLabel(locale)} ${typeof label === "string" ? label : ""}`.trim()}
@@ -171,7 +182,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
         className={cn(
           tile,
           "relative transition-shadow duration-(--ds-duration-instant) ease-ds-standard [&>*:not([data-slot=stat-press])]:pointer-events-none",
-          compact ? "has-[[data-slot=stat-press][data-hovered]]:bg-ds-surface-hovered" : "has-[[data-slot=stat-press][data-hovered]]:shadow-ds-overlay",
+          flat ? "has-[[data-slot=stat-press][data-hovered]]:bg-ds-background-neutral-subtle-hovered" : compact ? "has-[[data-slot=stat-press][data-hovered]]:bg-ds-surface-hovered" : "has-[[data-slot=stat-press][data-hovered]]:shadow-ds-overlay",
           "has-[[data-slot=stat-press][data-selected]]:bg-ds-background-selected has-[[data-slot=stat-press][data-selected]]:inset-ring-2 has-[[data-slot=stat-press][data-selected]]:inset-ring-ds-border-selected",
         )}
       >
@@ -194,7 +205,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
         className={cn(
           tile,
           "cursor-pointer text-start outline-hidden transition-shadow duration-(--ds-duration-instant) ease-ds-standard",
-          compact ? "data-[hovered]:bg-ds-surface-hovered" : "data-[hovered]:shadow-ds-overlay data-[pressed]:shadow-ds-raised",
+          flat ? "data-[hovered]:bg-ds-background-neutral-subtle-hovered" : compact ? "data-[hovered]:bg-ds-surface-hovered" : "data-[hovered]:shadow-ds-overlay data-[pressed]:shadow-ds-raised",
           // Selected is never colour alone: a ring as well as the selected fill.
           "data-[selected]:bg-ds-background-selected data-[selected]:inset-ring-2 data-[selected]:inset-ring-ds-border-selected",
           "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
@@ -215,7 +226,7 @@ export function Stat({ label, value, delta, comparison, trend, href, id: key, he
         className={cn(
           tile,
           "cursor-pointer no-underline outline-hidden transition-shadow duration-(--ds-duration-instant) ease-ds-standard",
-          compact ? "data-[hovered]:bg-ds-surface-hovered" : "data-[hovered]:shadow-ds-overlay data-[pressed]:shadow-ds-raised",
+          flat ? "data-[hovered]:bg-ds-background-neutral-subtle-hovered" : compact ? "data-[hovered]:bg-ds-surface-hovered" : "data-[hovered]:shadow-ds-overlay data-[pressed]:shadow-ds-raised",
           "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused",
         )}
       >
@@ -249,6 +260,12 @@ export type StatGroupProps = {
    * lines, with a smaller figure, for a row of secondary figures.
    */
   density?: "default" | "compact";
+  /**
+   * `raised` (default): the figures sit on a surface with a shadow. `flat`: they stand on the page itself, without a
+   * surface, a shadow or lines, their edges level with what is above and below; two fit side by side on a phone. For a
+   * calm page, or inside a card, which is already a surface. Works with both densities, `selectionMode` and links.
+   */
+  variant?: "raised" | "flat";
 };
 
 const GROUP = "grid grid-cols-[repeat(auto-fill,minmax(max(170px,calc((100%_-_3_*_var(--ds-space-200))_/_4)),1fr))] gap-ds-200";
@@ -264,6 +281,10 @@ const GROUP = "grid grid-cols-[repeat(auto-fill,minmax(max(170px,calc((100%_-_3_
 const GROUP_COMPACT = "-me-px -mb-px grid grid-cols-[repeat(auto-fit,minmax(max(140px,calc(100%_/_6)),1fr))]";
 const COMPACT_SURFACE = "overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised";
 
+/** Flat: no padding holds the figures apart, so the gap is wider; the least width is smaller, so a phone shows two in a row. */
+const GROUP_FLAT = "grid grid-cols-[repeat(auto-fill,minmax(max(130px,calc((100%_-_3_*_var(--ds-space-300))_/_4)),1fr))] gap-ds-300";
+const GROUP_FLAT_COMPACT = "grid grid-cols-[repeat(auto-fill,minmax(max(110px,calc((100%_-_5_*_var(--ds-space-300))_/_6)),1fr))] gap-ds-300";
+
 export function StatGroup({
   children,
   "aria-label": ariaLabel,
@@ -271,12 +292,14 @@ export function StatGroup({
   selectionMode,
   label,
   density = "default",
+  variant = "raised",
   ...selection
 }: StatGroupProps) {
   const labelId = React.useId();
   const labelledBy = labelledByProp ?? (label != null ? labelId : undefined);
   const compact = density === "compact";
-  const className = compact ? GROUP_COMPACT : GROUP;
+  const flat = variant === "flat";
+  const className = flat ? (compact ? GROUP_FLAT_COMPACT : GROUP_FLAT) : compact ? GROUP_COMPACT : GROUP;
   const group = selectionMode ? (
     <AriaToggleButtonGroup
       {...selection}
@@ -285,6 +308,7 @@ export function StatGroup({
       aria-labelledby={labelledBy}
       data-slot="stat-group"
       data-density={compact ? "compact" : undefined}
+      data-variant={flat ? "flat" : undefined}
       className={className}
     >
       <SelectableContext.Provider value={true}>{children}</SelectableContext.Provider>
@@ -296,12 +320,17 @@ export function StatGroup({
       aria-labelledby={labelledBy}
       data-slot="stat-group"
       data-density={compact ? "compact" : undefined}
+      data-variant={flat ? "flat" : undefined}
       className={className}
     >
       {children}
     </div>
   );
-  const body = compact ? (
+  const body = flat ? (
+    <VariantContext.Provider value="flat">
+      <DensityContext.Provider value={density}>{group}</DensityContext.Provider>
+    </VariantContext.Provider>
+  ) : compact ? (
     <DensityContext.Provider value="compact">
       <div data-slot="stat-group-surface" className={COMPACT_SURFACE}>{group}</div>
     </DensityContext.Provider>

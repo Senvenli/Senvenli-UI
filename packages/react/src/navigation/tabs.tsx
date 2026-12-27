@@ -204,6 +204,17 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
     else if (inner.right + roomRight > outer.right) row.scrollLeft += inner.right - outer.right + roomRight;
     measure();
   }, [horizontal, measure]);
+  // The planned reveal and the row's last width live outside the effect below: it runs again whenever the tabs are new
+  // elements (an app that maps them inline draws them new every time), and that must not lose a reveal under way.
+  const frame = React.useRef(0);
+  const width = React.useRef<number | null>(null);
+  // After the frame's commits settle: a row whose tabs are re-created in the same frame would clamp an earlier scroll
+  // back to 0.
+  const revealSoon = React.useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(reveal);
+  }, [reveal]);
+  React.useEffect(() => () => cancelAnimationFrame(frame.current), [revealSoon]);
   React.useEffect(() => {
     const row = list.current;
     if (!row || !horizontal) return;
@@ -211,48 +222,37 @@ export function TabList({ children, "aria-label": label, "aria-labelledby": labe
     row.addEventListener("scroll", measure, { passive: true });
     // The row's own width changing (its first real layout, a rotated phone, a resized panel) brings the selected tab
     // back into view; a tab growing (a count appearing) only re-measures the edges.
-    let width = row.clientWidth;
-    let frame = 0;
+    width.current ??= row.clientWidth;
     const observer =
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(() => {
-            if (row.clientWidth !== width) {
-              width = row.clientWidth;
-              // After the frame's commits settle: a row whose tabs are re-created in the same frame would clamp an
-              // earlier scroll back to 0.
-              cancelAnimationFrame(frame);
-              frame = requestAnimationFrame(reveal);
+            if (row.clientWidth !== width.current) {
+              width.current = row.clientWidth;
+              revealSoon();
             } else measure();
           });
     observer?.observe(row);
     for (const tab of Array.from(row.children)) observer?.observe(tab);
-    const replaced =
-      typeof MutationObserver === "undefined"
-        ? null
-        : new MutationObserver(() => {
-            const tab = row.querySelector<HTMLElement>("[data-selected]");
-            if (!tab || tab === revealed.current) return;
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(reveal);
-          });
+    const catchUp = () => {
+      const tab = row.querySelector<HTMLElement>("[data-selected]");
+      if (tab && tab !== revealed.current) revealSoon();
+    };
+    const replaced = typeof MutationObserver === "undefined" ? null : new MutationObserver(catchUp);
     replaced?.observe(row, { childList: true });
+    // A selected tab re-created just before this effect ran again was seen by no observer.
+    if (revealed.current) catchUp();
     // A web font arriving after the first reveal widens the tabs while the row keeps its width: the selected tab can
     // end up past the row's edge, so it is brought into view again once the fonts have loaded.
     const fonts = typeof document === "undefined" ? undefined : document.fonts;
-    const refont = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(reveal);
-    };
-    fonts?.addEventListener?.("loadingdone", refont);
+    fonts?.addEventListener?.("loadingdone", revealSoon);
     return () => {
-      fonts?.removeEventListener?.("loadingdone", refont);
+      fonts?.removeEventListener?.("loadingdone", revealSoon);
       row.removeEventListener("scroll", measure);
       observer?.disconnect();
       replaced?.disconnect();
-      cancelAnimationFrame(frame);
     };
-  }, [horizontal, measure, reveal, children]);
+  }, [horizontal, measure, revealSoon, children]);
   React.useEffect(reveal, [selected, reveal]);
   const fade = horizontal && (edges.start || edges.end);
   return (

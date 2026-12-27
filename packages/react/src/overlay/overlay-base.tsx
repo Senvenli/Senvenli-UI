@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, DialogTrigger as AriaDialogTrigger, Modal, ModalOverlay, OverlayTriggerStateContext, type DialogTriggerProps } from "react-aria-components";
 import { cn } from "../utils";
+import { DialogFooterSlotContext } from "./dialog-footer-slot";
 import { surfaceRadiusClass, useMotionAttribute, useRadius, type ComponentRadius } from "../defaults";
 
 /**
@@ -62,11 +63,13 @@ function TriggerBridge({ children }: { children: React.ReactNode }) {
 /** True inside an open overlay's contents, where React Aria's trigger context is that overlay's own. */
 const InsideOverlayContext = React.createContext(false);
 
-/** Overlay contents: a nested overlay must not see the outer one's trigger. */
+/** Overlay contents: a nested overlay must not see the outer one's trigger, nor put its buttons in the outer footer. */
 export function OverlayContents({ children }: { children: React.ReactNode }) {
   return (
     <InsideOverlayContext.Provider value>
-      <OwnTriggerContext.Provider value={null}>{children}</OwnTriggerContext.Provider>
+      <OwnTriggerContext.Provider value={null}>
+        <DialogFooterSlotContext.Provider value={null}>{children}</DialogFooterSlotContext.Provider>
+      </OwnTriggerContext.Provider>
     </InsideOverlayContext.Provider>
   );
 }

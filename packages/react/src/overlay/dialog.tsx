@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay, useLocale } from "react-aria-components";
 import { cn } from "../utils";
+import { DialogFooterSlotContext } from "./dialog-footer-slot";
 import { MotionScope, type ComponentRadius, type WithMotion, useMotionAttribute } from "../defaults";
 import { ACTION_STACK_REVERSED, ACTION_TIGHT, useActionStack } from "../action/action-stack";
 import { Button, type ButtonActionProps } from "../action/button";
@@ -65,7 +66,8 @@ export type DialogProps = OpenProps & DataAttributes & {
    * and with no `primaryAction` either it has no footer at all (the body then takes the bottom padding, and on
    * `fullscreen` reaches down to the home indicator). With `null` and a `danger` primary there is no safe button
    * to focus first, so focus goes to the body's first field (as for any other dialog), or to the dialog itself
-   * when the body has none. `data-*` keys reach the button.
+   * when the body has none. `data-*` keys reach the button. An ImageCropper in such a dialog puts its own buttons in
+   * the footer.
    */
   secondaryAction?: DialogSecondaryAction | null;
   /**
@@ -329,7 +331,16 @@ function DialogContent({
   const hasStart = isRenderable(headerLeading);
   const custom = footer !== undefined && footer !== null && footer !== false;
   const hasSecondary = !custom && secondaryAction !== null;
-  const hasFooter = custom || hasSecondary || (!custom && primaryAction != null);
+  const ownFooter = custom || hasSecondary || (!custom && primaryAction != null);
+  // Without actions of its own, the dialog lends its footer to content that brings its own buttons.
+  const [slotOwner, setSlotOwner] = React.useState<string | null>(null);
+  const [slotNode, setSlotNode] = React.useState<HTMLElement | null>(null);
+  const footerSlot = React.useMemo(
+    () => ({ isFree: !ownFooter, owner: slotOwner, setOwner: setSlotOwner, node: slotNode }),
+    [ownFooter, slotOwner, slotNode],
+  );
+  const lent = !ownFooter && slotOwner !== null;
+  const hasFooter = ownFooter || lent;
   const overridden = custom && (primaryAction != null || secondaryAction != null);
   React.useEffect(() => {
     if (process.env.NODE_ENV !== "production" && overridden) {
@@ -350,6 +361,11 @@ function DialogContent({
     <Heading {...partData?.title} slot="title" data-slot="dialog-title" className={titleClass}>{title}</Heading>
   );
   const footerRow = useActionStack();
+  // Stable, so the slot is filled once per footer element.
+  const footerRef = React.useCallback((node: HTMLDivElement | null) => {
+    footerRow.current = node;
+    setSlotNode(node);
+  }, [footerRow]);
   const footerClass = !fullScreen
     ? `flex shrink-0 flex-wrap items-center justify-end gap-ds-100 ${FOOTER_BAND} px-ds-300 py-ds-200${fillsPhone ? ` ${PHONE_FOOTER}` : ""}`
     : footerLayout === "spread" ? `${FULL_FOOTER} ${FOOTER_SPREAD}` : FULL_FOOTER;
@@ -381,15 +397,15 @@ function DialogContent({
         data-slot="dialog-body"
         className={bodyClass}
       >
-        {children}
+        <DialogFooterSlotContext.Provider value={footerSlot}>{children}</DialogFooterSlotContext.Provider>
       </div>
       {hasFooter && (
         <div
           {...partData?.footer}
-          ref={footerRow}
+          ref={lent ? footerRef : footerRow}
           data-slot="dialog-footer"
           data-layout={footerLayout === "spread" ? "spread" : undefined}
-          className={`${footerClass} ${ACTION_STACK_REVERSED}${hasSecondary && primaryAction ? ` ${ACTION_TIGHT}` : ""}`}
+          className={`${footerClass} ${ACTION_STACK_REVERSED}${(hasSecondary && primaryAction) || lent ? ` ${ACTION_TIGHT}` : ""}`}
         >
           {custom ? footer : null}
           {hasSecondary && (

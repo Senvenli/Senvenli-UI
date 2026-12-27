@@ -38,7 +38,7 @@
       }
     ],
     "builtIn": [
-      "The position is announced as \"Image N of M\"."
+      "The position is announced as \"Image N of M\", or in your own words with `labels.position`."
     ],
     "youProvide": [
       "Meaningful alt text for each image.",

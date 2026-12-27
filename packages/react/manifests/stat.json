@@ -252,11 +252,27 @@
             "compact"
           ]
         }
+      },
+      {
+        "name": "variant",
+        "type": "\"raised\" | \"flat\"",
+        "required": false,
+        "origin": "own",
+        "default": "\"raised\"",
+        "description": "`raised` (default): the figures sit on a surface with a shadow. `flat`: they stand on the page itself, without a\nsurface, a shadow or lines, their edges level with what is above and below; two fit side by side on a phone. For a\ncalm page, or inside a card, which is already a surface. Works with both densities, `selectionMode` and links.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "raised",
+            "flat"
+          ]
+        }
       }
     ]
   },
   "tokens": [
     "ds-background-brand-subtle",
+    "ds-background-neutral-subtle-hovered",
     "ds-background-selected",
     "ds-border",
     "ds-border-focused",
@@ -271,6 +287,7 @@
     "ds-icon-success",
     "ds-icon-warning",
     "ds-radius-large",
+    "ds-radius-medium",
     "ds-shadow-overlay",
     "ds-shadow-raised",
     "ds-size-icon",
@@ -282,6 +299,7 @@
     "ds-space-100",
     "ds-space-150",
     "ds-space-200",
+    "ds-space-300",
     "ds-surface-hovered",
     "ds-surface-raised",
     "ds-text",

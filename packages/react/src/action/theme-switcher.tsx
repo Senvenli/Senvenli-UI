@@ -212,9 +212,15 @@ export type ThemeSwitcherProps = {
 
 /** An option inside the 2px-padded track: its corner is the track's minus that padding, so the two stay concentric. */
 const SEGMENT =
-  "grid size-7 cursor-pointer place-items-center rounded-[max(0px,calc(var(--ds-radius-control-medium,var(--ds-radius-medium))-2px))] text-ds-icon-subtle outline-hidden " +
+  "relative grid size-7 cursor-pointer place-items-center rounded-[max(0px,calc(var(--ds-radius-control-medium,var(--ds-radius-medium))-2px))] text-ds-icon-subtle outline-hidden " +
   "data-[hovered]:text-ds-icon data-[selected]:bg-ds-background-segment-selected data-[selected]:text-ds-icon data-[selected]:shadow-ds-raised " +
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused";
+
+/**
+ * A segment's hit area under a coarse pointer: 30 x 44px around its 28px, invisible. The three sit 2px apart, so to the
+ * side each reaches the middle of that gap and no further.
+ */
+const SEGMENT_TOUCH = "hidden pointer-coarse:block absolute inset-0 contain-layout before:absolute before:-inset-y-2 before:-inset-x-px";
 
 const ROW =
   "flex h-ds-control w-full cursor-pointer items-center gap-ds-150 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-150 text-start text-body text-ds-text outline-hidden " +
@@ -399,6 +405,7 @@ export function ThemeSwitcher({ value, onChange, labels: given, storageKey, vari
               data-slot="theme-switcher-option"
               className={SEGMENT}
             >
+              <span aria-hidden="true" data-slot="theme-switcher-touch-target" className={SEGMENT_TOUCH} />
               <IconGlyph name={icon} />
             </AriaToggleButton>
             {/* React Aria's Tooltip styled per the Tooltip README; swap to the DS Tooltip when F2 exports it. */}

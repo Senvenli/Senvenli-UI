@@ -1072,7 +1072,7 @@
         "type": "number",
         "required": false,
         "origin": "own",
-        "description": "The least it shows, in lines of text: `10` for a long document. Without it, the design's 72px (about three\nlines). The field still grows with its content up to `maxRows`.",
+        "description": "The least it shows, in lines of text: `10` for a long document, `1` for a reply box that starts as one line. Without it, the design's 72px (about three\nlines). The field still grows with its content up to `maxRows`.",
         "schema": {
           "type": "number"
         }
