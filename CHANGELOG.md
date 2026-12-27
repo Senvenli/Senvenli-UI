@@ -4,9 +4,9 @@
 
 Changes you will see without changing your code:
 
-- `@senvenli/react` ImageCropper in a Dialog without actions of its own: its buttons stand in the dialog's footer. A
-  Dialog shows a Close button when it gets no `secondaryAction`; `secondaryAction={null}` leaves it out and frees the
-  footer. With actions of its own, and outside a Dialog, nothing changes.
+- `@senvenli/react` ImageCropper in a Dialog without actions of its own: its buttons stand in the dialog's footer.
+  Pass `secondaryAction={null}` to leave out the Dialog's default button. With actions of its own, and outside a
+  Dialog, nothing changes.
 - `@senvenli/react` BarChart with `type="percent"`: the axis has even steps, 0, 25, 50, 75 and 100%, or 0, 50 and 100%
   where there is little room. It could show 0, 35, 70 and 100%.
 - `@senvenli/react` TagGroup and ThemeSwitcher on touch screens: the remove button of a tag and the three theme buttons
