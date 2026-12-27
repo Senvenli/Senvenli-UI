@@ -7,7 +7,7 @@ import { defineConfig } from "@playwright/test";
  */
 export default defineConfig({
   testDir: ".",
-  testMatch: ["visual.spec.ts", "overlay-scroll.spec.ts", "hidden-inputs.spec.ts"],
+  testMatch: "*.spec.ts",
   snapshotPathTemplate: "{testDir}/baselines/{arg}{ext}",
   fullyParallel: true,
   workers: process.env.CI ? 4 : undefined,
