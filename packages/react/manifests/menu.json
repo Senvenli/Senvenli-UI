@@ -106,13 +106,15 @@
         "name": "onAction",
         "type": "(id: Key) => void",
         "required": false,
-        "origin": "own"
+        "origin": "own",
+        "description": "Runs with the id of the chosen item, also for an item in a submenu."
       },
       {
         "name": "disabledKeys",
         "type": "Iterable<Key>",
         "required": false,
-        "origin": "own"
+        "origin": "own",
+        "description": "Items that cannot be chosen, in submenus too."
       },
       {
         "name": "placement",
