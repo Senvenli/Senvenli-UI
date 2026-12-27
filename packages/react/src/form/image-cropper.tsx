@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Slider as AriaSlider, SliderThumb, SliderTrack, useLocale } from "react-aria-components";
 
 import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
@@ -37,6 +38,7 @@ import {
   intlLocale,
 } from "../i18n";
 import { SegmentedControl } from "../navigation/tabs";
+import { useDialogFooterSlot } from "../overlay/dialog-footer-slot";
 import { SLIDER_FILL, SLIDER_RAIL, SLIDER_THUMB, SLIDER_TRACK } from "../selection/styles";
 import { IconGlyph } from "../display/icon";
 import {
@@ -201,7 +203,11 @@ export function ImageCropper({
   const [center, setCenter] = React.useState<{ x: number; y: number } | null>(null);
   const [status, setStatus] = React.useState("");
   const [saving, setSaving] = React.useState(false);
-  const actions = useActionStack();
+  const ownRow = React.useRef<HTMLDivElement>(null);
+  // In a Dialog without actions of its own the buttons stand in its footer.
+  const dialogFooter = useDialogFooterSlot();
+  const footerRow = React.useMemo(() => ({ current: (dialogFooter ?? null) as HTMLDivElement | null }), [dialogFooter]);
+  useActionStack(dialogFooter === undefined ? ownRow : footerRow);
   const [stageRef, stageWidth, stageElement] = useWidth();
   const helpId = React.useId();
 
@@ -537,12 +543,22 @@ export function ImageCropper({
         </p>
       )}
 
-      <div ref={actions} data-slot="image-cropper-actions" className={`flex flex-wrap justify-end gap-ds-100 ${ACTION_STACK_REVERSED}`}>
-        {onCancel && <Button onPress={onCancel}>{cancelLabel(locale)}</Button>}
-        <Button variant="primary" isPending={saving} isDisabled={!loaded} onPress={() => void save()}>
-          {cropSaveLabel(locale)}
-        </Button>
-      </div>
+      {dialogFooter === undefined ? (
+        <div ref={ownRow} data-slot="image-cropper-actions" className={`flex flex-wrap justify-end gap-ds-100 ${ACTION_STACK_REVERSED}`}>
+          {onCancel && <Button onPress={onCancel}>{cancelLabel(locale)}</Button>}
+          <Button variant="primary" isPending={saving} isDisabled={!loaded} onPress={() => void save()}>
+            {cropSaveLabel(locale)}
+          </Button>
+        </div>
+      ) : dialogFooter && createPortal(
+        <>
+          {onCancel && <Button variant="subtle" data-slot="dialog-secondary" onPress={onCancel}>{cancelLabel(locale)}</Button>}
+          <Button variant="primary" data-slot="dialog-primary" isPending={saving} isDisabled={!loaded} onPress={() => void save()}>
+            {cropSaveLabel(locale)}
+          </Button>
+        </>,
+        dialogFooter,
+      )}
     </div>
   );
 }
