@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DesignSystemProvider } from "../provider";
-import { Form, TextField } from "./index";
+import { Form, Input } from "./index";
 
 afterEach(cleanup);
 
@@ -13,10 +13,10 @@ function Nested({ onOuter, onInner, onOuterReset }: { onOuter: () => void; onInn
   return (
     <DesignSystemProvider>
       <Form aria-label="Order" onSubmit={(event) => { event.preventDefault(); onOuter(); }} onReset={onOuterReset}>
-        <TextField label="Reference" isRequired />
+        <Input label="Reference" isRequired />
         {createPortal(
           <Form aria-label="Customer" onSubmit={(event) => { event.preventDefault(); onInner(); }}>
-            <TextField label="Name" />
+            <Input label="Name" />
           </Form>,
           document.body,
         )}

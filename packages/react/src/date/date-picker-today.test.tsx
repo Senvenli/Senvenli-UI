@@ -29,13 +29,18 @@ describe("DatePicker: Today", () => {
     expect(screen.queryByRole("dialog")).toBeTruthy();
   });
 
-  it("with a time and no value yet: nothing breaks, and closing gives today with a time", () => {
+  it("with a time and no value yet: chooses today in the calendar, and the time completes the value", () => {
     const onChange = vi.fn();
     show(<DatePicker label="Meeting" granularity="hour" onChange={onChange} />);
     const dialog = openPicker();
     fireEvent.click(todayButton(dialog));
-    fireEvent.keyDown(dialog, { key: "Escape" });
-    fireEvent.keyUp(dialog, { key: "Escape" });
+    expect(dialog.querySelectorAll("[role='gridcell'][aria-selected='true']")).toHaveLength(1);
+    expect(onChange).not.toHaveBeenCalled();
+    for (const part of ["hour", "minute"]) {
+      const segment = dialog.querySelector(`[data-slot='date-picker-time'] [data-type='${part}']`)!;
+      fireEvent.focus(segment);
+      fireEvent.keyDown(segment, { key: "ArrowUp" });
+    }
     const value = onChange.mock.calls.at(-1)![0] as CalendarDateTime;
     expect("hour" in value).toBe(true);
     expect(toCalendarDate(value).compare(now())).toBe(0);

@@ -62,7 +62,7 @@ describe("FunnelChart in a narrow place", () => {
 describe("ScatterChart with its own empty state", () => {
   const scatter = (data: { name: string; x: number; y: number }[]) => (
     <DesignSystemProvider>
-      <ScatterChart title="Orders" data={data} name="name" x="x" y="y" xLabel="Size" yLabel="Price" emptyState={<EmptyState size="small" title="Nothing yet" />} />
+      <ScatterChart title="Orders" data={data} name="name" x="x" y="y" xLabel="Size" yLabel="Price" emptyState={<EmptyState size="small" icon="chart-column" title="Nothing yet" />} />
     </DesignSystemProvider>
   );
   it("shows the plot when there is data, and the state only without", () => {
