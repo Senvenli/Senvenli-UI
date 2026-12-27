@@ -273,7 +273,9 @@ export type MenuProps = {
    * destructive item last yourself; with `items` the menu moves it there).
    */
   children?: React.ReactNode;
+  /** Runs with the id of the chosen item, also for an item in a submenu. */
   onAction?: (id: Key) => void;
+  /** Items that cannot be chosen, in submenus too. */
   disabledKeys?: Iterable<Key>;
   /** "bottom end" by default: under the trigger, aligned to its inline end, as row menus sit. */
   placement?: Placement;
@@ -295,6 +297,12 @@ export type MenuProps = {
 
 /** A menu's radius, for its submenus (they open in their own popover, outside the menu's element). */
 export const MenuRadiusContext = React.createContext<ComponentRadius | undefined>(undefined);
+
+/**
+ * What a menu hands on to its submenus. A submenu is a React Aria menu of its own, which runs only its own `onAction`
+ * and knows only its own `disabledKeys`.
+ */
+export const MenuActionsContext = React.createContext<{ onAction?: (id: Key) => void; disabledKeys?: Iterable<Key> }>({});
 
 const ITEM =
   "group flex min-h-8 max-sm:min-h-11 cursor-default items-center gap-ds-100 rounded-[max(var(--ds-radius-small),calc(var(--ds-surface-radius,var(--ds-radius-large))-var(--ds-space-050)))] px-ds-100 text-body outline-hidden select-none " +
@@ -352,6 +360,7 @@ function useNarrow() {
 function Submenu({ children }: { children: React.ReactNode }) {
   const narrow = useNarrow();
   const radius = React.useContext(MenuRadiusContext);
+  const { onAction, disabledKeys } = React.useContext(MenuActionsContext);
   return (
     <AriaPopover
       {...useMotionAttribute()}
@@ -361,7 +370,7 @@ function Submenu({ children }: { children: React.ReactNode }) {
       crossOffset={narrow ? 0 : -4}
       className={cn(SURFACE, "min-w-48 max-w-[min(22.5rem,calc(100vw-1.5rem))]", surfaceRadiusClass(radius))}
     >
-      <AriaMenu data-slot="menu-list" className={cn(SCROLL, "p-ds-050 outline-hidden")}>
+      <AriaMenu data-slot="menu-list" onAction={onAction} disabledKeys={disabledKeys} className={cn(SCROLL, "p-ds-050 outline-hidden")}>
         {children}
       </AriaMenu>
     </AriaPopover>
@@ -532,8 +541,10 @@ function MenuRoot({
   onSelectionChange, isOpen, onOpenChange, "aria-label": ariaLabel, radius: ownRadius,
 }: MenuProps) {
   const radius = useRadius(ownRadius);
+  const actions = React.useMemo(() => ({ onAction, disabledKeys }), [onAction, disabledKeys]);
   return (
     <MenuRadiusContext.Provider value={radius}>
+    <MenuActionsContext.Provider value={actions}>
     <MenuTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
       {trigger}
       <AriaPopover {...useMotionAttribute()} data-slot="menu-popover" placement={placement} offset={4} className={cn(SURFACE, "min-w-60 max-w-90", surfaceRadiusClass(radius))}>
@@ -552,6 +563,7 @@ function MenuRoot({
         </AriaMenu>
       </AriaPopover>
     </MenuTrigger>
+    </MenuActionsContext.Provider>
     </MenuRadiusContext.Provider>
   );
 }
