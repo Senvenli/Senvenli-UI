@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { Form as AriaForm, type FormProps as AriaFormProps } from "react-aria-components";
+import { Form as AriaForm, FormContext, type FormProps as AriaFormProps } from "react-aria-components";
 
 import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
 import { FormSubmittedContext } from "./validation";
@@ -39,6 +39,8 @@ export function Form({ children, width = "narrow", validationBehavior = "aria", 
   const [state, setState] = React.useState({ submitted: false, resetCount: 0, inForm: true });
   return (
     <FormSubmittedContext.Provider value={state}>
+    {/* React Aria hands a form's own props (onSubmit, id, class) to every form inside it: one in a dialog starts afresh. */}
+    <FormContext.Provider value={null}>
     <AriaForm
       {...rest}
       validationBehavior={validationBehavior}
@@ -67,6 +69,7 @@ export function Form({ children, width = "narrow", validationBehavior = "aria", 
     >
       {children}
     </AriaForm>
+    </FormContext.Provider>
     </FormSubmittedContext.Provider>
   );
 }
