@@ -10,5 +10,9 @@ const STEPS = [
 const count = new Intl.NumberFormat("en");
 
 export default function Example() {
-  return <FunnelChart title="Checkout funnel" period="March 2026" steps={STEPS} valueFormatter={count.format} />;
+  return (
+    <div className="w-[36rem] max-w-full">
+      <FunnelChart title="Checkout funnel" period="March 2026" steps={STEPS} valueFormatter={count.format} />
+    </div>
+  );
 }

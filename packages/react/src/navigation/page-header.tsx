@@ -38,6 +38,13 @@ export type PageHeaderBarProps = {
   onMenuPress: () => void;
 };
 
+/** A box as tall as the title's first line, its button centred on it: the button may be taller, the row stays the title's. */
+const FIRST_LINE = "text-heading-medium sm:h-[1lh] sm:items-center";
+/** The same for the menu button, on a page with `back` only. */
+const MENU_FIRST_LINE =
+  "sm:group-has-[[data-slot=page-header-back-row]]/start:text-heading-medium sm:group-has-[[data-slot=page-header-back-row]]/start:h-[1lh] " +
+  "sm:group-has-[[data-slot=page-header-back-row]]/start:items-center";
+
 /** The title below 640px: beside a back arrow it and the line under it are one line each, with the arrow centred. */
 const PHONE_TITLE =
   "max-sm:[&_[data-slot=page-header-back-row]]:items-center max-sm:[&_[data-slot=page-header-back-row]_[data-slot=heading]]:truncate " +
@@ -83,7 +90,7 @@ export function PageHeaderBar({ menuLabel, onMenuPress }: PageHeaderBarProps) {
       className={`flex shrink-0 flex-col gap-ds-100 border-b border-ds-border bg-ds-surface px-ds-200 py-ds-100 sm:min-h-16 sm:flex-row sm:items-center sm:justify-between sm:gap-ds-150 sm:px-ds-400 has-[[data-one-row]]:flex-row has-[[data-one-row]]:items-center ${PHONE_ONE_ROW} ${PHONE_MENU_PAGE}`}
     >
       <div data-slot="page-header-start" className="group/start flex min-w-0 flex-1 items-center gap-ds-150 sm:has-[[data-slot=page-header-back-row]]:items-start">
-        <span data-slot="page-header-menu" className="flex max-sm:group-has-[[data-slot=page-header-back-row]]/start:hidden lg:hidden">
+        <span data-slot="page-header-menu" className={`flex max-sm:group-has-[[data-slot=page-header-back-row]]/start:hidden lg:hidden ${MENU_FIRST_LINE}`}>
           <Button variant="subtle" iconOnly iconBefore="menu" aria-label={menuLabel} onPress={onMenuPress} />
         </span>
         <div ref={slots?.setTitleNode} data-slot="page-header-title" className={`min-w-0 flex-1 ${PHONE_TITLE}`} />
@@ -210,21 +217,23 @@ function TitleBlock({ title, description, phoneDescription, breadcrumbs, back }:
   );
   // Breadcrumbs win: both would be two links to the same parent.
   if (!back || hasBreadcrumbs) return text;
-  // The arrow sits on the title's first line; the description lines up under the title, not under the arrow.
+  // The arrow and the title's first line share one middle; the description lines up under the title, not under the arrow.
   // arrow-left is a directional icon, so it mirrors in a right-to-left page on its own.
   return (
     <div data-slot="page-header-back-row" className="flex min-w-0 items-start gap-ds-100">
-      <Tooltip content={back.label}>
-        <Button
-          href={back.href}
-          variant="subtle"
-          size="small"
-          iconOnly
-          iconBefore="arrow-left"
-          aria-label={back.label}
-          onPress={back.onPress}
-        />
-      </Tooltip>
+      <span className={`flex shrink-0 ${FIRST_LINE}`}>
+        <Tooltip content={back.label}>
+          <Button
+            href={back.href}
+            variant="subtle"
+            size="small"
+            iconOnly
+            iconBefore="arrow-left"
+            aria-label={back.label}
+            onPress={back.onPress}
+          />
+        </Tooltip>
+      </span>
       {text}
     </div>
   );
@@ -360,7 +369,7 @@ export function PageHeader(props: PageHeaderProps) {
   // PageHeaderBar; without one the header shows nowhere, as with the old slots.
   if (slots) return null;
   return (
-    <div data-slot="page-header-inline" className="mb-ds-300 flex flex-col gap-ds-150 sm:flex-row sm:items-center sm:justify-between">
+    <div data-slot="page-header-inline" className="mb-ds-300 flex flex-col gap-ds-150 sm:flex-row sm:items-center sm:justify-between sm:has-[[data-slot=page-header-back-row]]:min-h-ds-control-compact">
       {text}
       {(actions != null || hasSet) && (
         <div data-slot="page-header-inline-actions" className="flex shrink-0 flex-wrap items-center gap-ds-100">

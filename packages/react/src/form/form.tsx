@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { Form as AriaForm, type FormProps as AriaFormProps } from "react-aria-components";
+import { Form as AriaForm, FormContext, type FormProps as AriaFormProps } from "react-aria-components";
 
 import { ACTION_STACK_REVERSED, useActionStack } from "../action/action-stack";
 import { FormSubmittedContext } from "./validation";
@@ -39,11 +39,15 @@ export function Form({ children, width = "narrow", validationBehavior = "aria", 
   const [state, setState] = React.useState({ submitted: false, resetCount: 0, inForm: true });
   return (
     <FormSubmittedContext.Provider value={state}>
+    {/* React Aria hands a form's own props (onSubmit, id, class) to every form inside it: one in a dialog starts afresh. */}
+    <FormContext.Provider value={null}>
     <AriaForm
       {...rest}
       validationBehavior={validationBehavior}
       data-slot="form"
       onReset={(event) => {
+        // React events bubble through portals: a form in a dialog opened from this one is not this form's.
+        if (event.target !== event.currentTarget) return;
         setState((current) => ({ ...current, submitted: false, resetCount: current.resetCount + 1 }));
         onReset?.(event);
       }}
@@ -51,6 +55,7 @@ export function Form({ children, width = "narrow", validationBehavior = "aria", 
       // Sections sit further apart (48px) than a section's own parts, so each heading reads as the start of a group.
       className={cn("flex w-full flex-col gap-ds-300 [&>[data-slot=form-section]+[data-slot=form-section]]:mt-ds-300", width === "narrow" && "max-w-[560px]", width === "wide" && "max-w-[800px]")}
       onSubmit={(event) => {
+        if (event.target !== event.currentTarget) return;
         // Every field shows its errors from the first submit on; render that before looking for them.
         flushSync(() => setState((current) => ({ ...current, submitted: true })));
         const invalid = event.currentTarget.querySelectorAll<HTMLElement>(INVALID);
@@ -64,6 +69,7 @@ export function Form({ children, width = "narrow", validationBehavior = "aria", 
     >
       {children}
     </AriaForm>
+    </FormContext.Provider>
     </FormSubmittedContext.Provider>
   );
 }

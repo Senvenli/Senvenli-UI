@@ -31,6 +31,12 @@ export type DrawerProps = OpenProps & {
    * height; `top` drops down from above.
    */
   position?: DrawerPosition;
+  /**
+   * How tall a `bottom` sheet is. `snap` (default) opens at half height, with a grip that takes it to full height and
+   * back. `content` is as tall as what it holds, without a grip; when that does not fit the screen it takes the full
+   * height and its body scrolls. The other positions ignore it.
+   */
+  sheetHeight?: "snap" | "content";
   /** Closing (button, Esc, scrim, useDrawerClose) asks first: "Unsaved changes". */
   hasUnsavedChanges?: boolean;
   /**
@@ -223,7 +229,7 @@ function DrawerFooter({ publishOffset, children }: { publishOffset: boolean; chi
  */
 function DrawerBody({
   size = "small", position = "end", isOpen, defaultOpen, onOpenChange, hasUnsavedChanges,
-  title, description: subtitle, headerActions, children, footer, radius: ownRadius,
+  title, description: subtitle, headerActions, children, footer, radius: ownRadius, sheetHeight = "snap",
 }: DrawerProps) {
   const radius = useRadius(ownRadius);
   const state = useOverlayOpen({ isOpen, defaultOpen, onOpenChange });
@@ -231,6 +237,7 @@ function DrawerBody({
   // Described only when there is a subtitle, as Dialog's description; otherwise the drawer's DOM is unchanged.
   const describedBy = hasDescription(subtitle) ? subtitleId : undefined;
   const bottom = position === "bottom";
+  const snaps = bottom && sheetHeight === "snap";
   const [expanded, setExpanded] = React.useState(false);
   // A sheet opens at half height every time. Reset as it opens, not as it closes, so the closing slide does
   // not also animate the height down.
@@ -261,7 +268,8 @@ function DrawerBody({
           "fixed flex flex-col overflow-hidden bg-ds-surface-overlay text-ds-text shadow-ds-overlay outline-hidden",
           "transition-[translate,height] duration-(--ds-duration-slow) ease-ds-enter data-[exiting]:ease-ds-exit motion-reduce:transition-none",
           DRAWER_POSITION[position],
-          bottom && (expanded ? "h-[calc(100dvh-env(safe-area-inset-top,0px)-var(--ds-space-200))]" : "h-[50dvh]"),
+          snaps && (expanded ? "h-[calc(100dvh-env(safe-area-inset-top,0px)-var(--ds-space-200))]" : "h-[50dvh]"),
+          bottom && !snaps && "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-var(--ds-space-200))]",
           (position === "start" || position === "end") && DRAWER_WIDTH[size],
           radius && DRAWER_RADIUS[position][radius],
         )}
@@ -269,7 +277,7 @@ function DrawerBody({
         <AriaDialog aria-describedby={describedBy} data-slot="drawer-dialog" className={DIALOG_ELEMENT}>
           <OverlayContents>
           <DrawerCloseContext.Provider value={close}>
-            {bottom && (
+            {snaps && (
               <Grip expanded={expanded} onExpand={() => setExpanded(true)} onCollapse={() => setExpanded(false)} onDismiss={request} />
             )}
             <div data-slot="drawer-header" className={`flex shrink-0 items-start justify-between gap-ds-200 ${HEADER_BAND} px-ds-300 py-ds-200`}>

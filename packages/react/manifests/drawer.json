@@ -39,7 +39,7 @@
     ],
     "builtIn": [
       "Unsaved changes ask before closing in a real nested modal.",
-      "The bottom sheet has a grip to expand or close."
+      "A bottom sheet that snaps has a grip to expand or close; one as tall as its content (sheetHeight content) has none."
     ],
     "youProvide": [
       "A title."
@@ -139,6 +139,20 @@
             "end",
             "top",
             "bottom"
+          ]
+        }
+      },
+      {
+        "name": "sheetHeight",
+        "type": "\"content\" | \"snap\"",
+        "required": false,
+        "origin": "own",
+        "description": "How tall a `bottom` sheet is. `snap` (default) opens at half height, with a grip that takes it to full height and\nback. `content` is as tall as what it holds, without a grip; when that does not fit the screen it takes the full\nheight and its body scrolls. The other positions ignore it.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "content",
+            "snap"
           ]
         }
       },

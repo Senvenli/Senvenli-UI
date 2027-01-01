@@ -92,6 +92,8 @@ export type TagGroupProps = {
   items: readonly TagItem[];
   /** Makes tags removable (active filters); called with the keys removed. */
   onRemove?: (keys: Key[]) => void;
+  /** From how many removable tags on "Clear all" is offered; 3 by default. */
+  clearAllFrom?: number;
   /** Makes tags selectable (features, filters). */
   selectionMode?: "single" | "multiple";
   selectedKeys?: readonly Key[];
@@ -120,11 +122,11 @@ const TAG_RADIUS: Record<ComponentRadius, string> = {
  * of three or more offer "Clear all".
  */
 export function TagGroup({
-  label, items, onRemove, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, description, errorMessage, emptyState, radius: radiusProp,
+  label, items, onRemove, clearAllFrom = 3, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, description, errorMessage, emptyState, radius: radiusProp,
 }: TagGroupProps) {
   const { locale } = useLocale();
   const radius = useRadius(radiusProp);
-  // Only tags that can go count towards "Clear all" (three or more).
+  // Only tags that can go count towards "Clear all" (three or more, or `clearAllFrom`).
   const removable = items.filter((item) => !item.isDisabled).map((item) => item.id);
   const toKeys = (selection: Selection) => (selection === "all" ? items.map((item) => item.id) : [...selection]);
   return (
@@ -148,7 +150,7 @@ export function TagGroup({
         >
           {(item) => <TagRow item={item} />}
         </TagList>
-        {onRemove && removable.length >= 3 && (
+        {onRemove && removable.length >= clearAllFrom && (
           <Button
             data-slot="tag-group-clear"
             onPress={() => onRemove(removable)}

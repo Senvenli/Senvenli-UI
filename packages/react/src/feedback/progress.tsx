@@ -91,7 +91,8 @@ function ProgressBarBody({
                   tone === "danger" ? "text-ds-text-danger" : tone === "success" ? "text-ds-text-success" : "text-ds-text-subtlest",
                 )}
               >
-                {valueLabel ?? valueText}
+                {/* Isolated, so "142 / 220" keeps its order on a right-to-left page. */}
+                <bdi>{valueLabel ?? valueText}</bdi>
               </span>
             )}
           </div>
@@ -171,7 +172,7 @@ export function ProgressCircle({
         {/* The value sits in the ring from 48px up; below it moves to adjacent text. */}
         {size !== "small" && !isIndeterminate && (
           <span aria-hidden="true" data-slot="progress-circle-value" className={cn("absolute tabular-nums text-ds-text", spec.text)}>
-            {valueLabel ?? valueText}
+            <bdi>{valueLabel ?? valueText}</bdi>
           </span>
         )}
       </span>

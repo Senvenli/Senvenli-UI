@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.4.20 (2027-01-01)
+
+Changes you will see without changing your code:
+
+- `@senvenli/react` Dialog on a phone (below 640px): it fills the screen as soon as it holds a field to fill in, with its
+  header and footer in place. A search field, a checkbox or the field to type a name to confirm keeps it small. It never
+  changes size while it is open. `phoneLayout="fullscreen"` or `"centered"` sets it yourself, for example when the fields
+  load later.
+- `@senvenli/react` DataTable on a phone: three or more filters stand behind a "Filters" button, which opens a panel from
+  the bottom. What you choose there, and "Clear", applies with "Show results"; the button counts the filters applied.
+- `@senvenli/react` DataTable on a phone: where the rows become cards, a "Sort" menu offers the sortable columns.
+- `@senvenli/react` FunnelChart below 400px of its own width: each step's name stands above its bar, which then has the
+  full width.
+
+If you register your own language, add the new strings `tableFilters`, `tableActiveFilters`, `tableShowResults`,
+`tableSort`, `tableSortedBy`, `tableSortAscending` and `tableSortDescending`.
+
+Fixed:
+
+- `@senvenli/react` Menu and ContextMenu: choosing an item in a submenu runs `onAction`; it did nothing. `disabledKeys`
+  reaches submenus too.
+- `@senvenli/react` PageHeader with `back`: the arrow and the title's first line share one middle; the title stood 4px
+  higher. The bar keeps its height.
+- `@senvenli/react` Meter, ProgressBar and ProgressCircle: "38 / 50" keeps its order on a right-to-left page.
+- `@senvenli/react` Form: a form in a dialog opened from another form no longer submits or resets that one, and takes over
+  none of its props (`id`, `onSubmit`, `action`).
+- `@senvenli/react` DatePicker with `granularity="hour"`: "Today" keeps the time; it broke the page. In every DatePicker
+  "Today" is off when today is out of bounds or unavailable.
+- `@senvenli/react` ScatterChart with an `emptyState` of its own shows its data.
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change of their own; released at the same version.
+
 ## 0.4.19 (2026-12-27)
 
 Changes you will see without changing your code:

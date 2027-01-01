@@ -43,6 +43,12 @@
     },
     {
       "rule": "Use fullscreen for long tasks like a signup, xlarge for two- or three-column forms."
+    },
+    {
+      "rule": "On a phone a dialog with a field to fill in takes the whole screen by itself. Text, number and date inputs, text areas, selects and comboboxes count; search fields, checkboxes, switches and radios don't, nor does a single field under a danger action."
+    },
+    {
+      "rule": "Give phoneLayout fullscreen to a dialog that loads its fields after it opens: the layout is decided once, on opening."
     }
   ],
   "a11y": {
@@ -208,6 +214,21 @@
             "large",
             "fullscreen",
             "xlarge"
+          ]
+        }
+      },
+      {
+        "name": "phoneLayout",
+        "type": "\"auto\" | \"fullscreen\" | \"centered\"",
+        "required": false,
+        "origin": "own",
+        "description": "How a `small` to `xlarge` dialog looks on a phone (below 640px); wider screens never change. `auto` (default) fills\nthe screen when the dialog holds a field to fill in, with the title on top and the actions at the bottom, and stays\na centered box otherwise. `fullscreen` and `centered` decide it themselves.\n\nA field to fill in is a text, number, date or time input, a text area, a Select or a ComboBox, in a form or not. A\nsearch field, a checkbox, a switch, radios, a slider, a file button and the controls of a toolbar are not. With a\n`danger` primary action a single field is a confirmation (\"type the name to delete it\") and stays a box.\n\nIt is decided once, as the dialog opens, and holds until it closes, so the dialog never jumps when a field comes or\ngoes. Give `fullscreen` to a dialog that loads its fields after it opens. Turning the phone keeps what was typed.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "fullscreen",
+            "centered"
           ]
         }
       },
