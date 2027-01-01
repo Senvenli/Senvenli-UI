@@ -58,6 +58,14 @@ export type TableColumn<T> = {
    */
   isActions?: boolean;
   /**
+   * Where the column goes on a card below `collapseBelow`, for a short card without a label on every line:
+   * `end` beside the title (an amount, a time), `status` at the start of the line under it (a badge), `meta` in
+   * that same line after the status, joined by dots (a date, a plan), `text` on a full line of its own (a message, an error).
+   * Left out, the column is a label–value line. Screen readers hear the `header` before the value in every place,
+   * and a value of `null` or "" leaves nothing behind. Ignored on the row header, on `isActions` and with `renderCollapsedRow`.
+   */
+  cardPlace?: "end" | "status" | "meta" | "text";
+  /**
    * Hides the column, header and cells, on viewports narrower than this breakpoint (Tailwind's `sm` 640px,
    * `md` 768px, `lg` 1024px, `xl` 1280px): for secondary columns that crowd a narrow screen. The column
    * leaves the table there, so neither the arrow keys nor screen readers reach it. Ignored on the row
@@ -103,7 +111,7 @@ export type TableProps<T> = {
   isLoading?: boolean;
   /**
    * Below this breakpoint (`sm` 640px, `md` 768px, `lg` 1024px of the viewport) the rows become cards in a list:
-   * the row header is each card's title, every other column a label–value line. Selection and `onRowAction` work
+   * the row header is each card's title, every other column a label–value line, or where its `cardPlace` puts it. Selection and `onRowAction` work
    * the same; the header's sorting is not there, so the cards keep the order the rows have (DataTable offers a "Sort" menu then).
    */
   collapseBelow?: "sm" | "md" | "lg";

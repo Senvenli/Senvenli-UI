@@ -211,7 +211,7 @@ type DataTableBase<T> = {
   density?: Density;
   /**
    * Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value
-   * lines), and a "Sort" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.
+   * lines, or where their `cardPlace` puts them), and a "Sort" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.
    */
   collapseBelow?: "sm" | "md" | "lg";
   /** A collapsed row's own content, in place of the label–value lines. */
