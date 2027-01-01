@@ -33,13 +33,18 @@ export type GridListItemProps = {
   href?: string;
 };
 
+/** `variant="flat"`: whether the rows act, which keeps their hover and selection ground off the text. */
+const FlatContext = React.createContext<"raised" | "flat" | "flat-acting">("raised");
+
 const ROW =
-  "group/row relative flex min-h-14 items-center gap-ds-150 border-b border-ds-border px-ds-200 py-ds-100 text-body text-ds-text outline-hidden last:border-b-0 " +
+  "group/row relative flex min-h-14 items-center gap-ds-150 border-b border-ds-border py-ds-100 text-body text-ds-text outline-hidden last:border-b-0 " +
   "data-[hovered]:bg-ds-surface-hovered data-[selected]:bg-ds-background-selected " +
   "data-[focus-visible]:inset-ring-2 data-[focus-visible]:inset-ring-ds-border-focused";
 
 /** One row: leading visual, two lines of text, trailing status and actions. */
 export function GridListItem({ id, leading, title, titleDir, description, trailing, href }: GridListItemProps) {
+  const variant = React.useContext(FlatContext);
+  const inset = variant === "raised" ? "px-ds-200" : variant === "flat-acting" || href ? "px-ds-100" : "px-0";
   return (
     <AriaGridListItem
       id={id}
@@ -47,7 +52,7 @@ export function GridListItem({ id, leading, title, titleDir, description, traili
       textValue={title}
       data-slot="list-item"
       // React Aria reports hover only on rows that act (open, link or select): those take the pointer.
-      className={({ isHovered }) => cn(ROW, isHovered && "cursor-pointer")}
+      className={({ isHovered }) => cn(ROW, inset, isHovered && "cursor-pointer")}
     >
       {({ selectionMode, selectionBehavior }) => (
         <>
@@ -72,11 +77,15 @@ export function GridListItem({ id, leading, title, titleDir, description, traili
 
 /** A titled group of rows ("Today"): a small header on `ds-surface-sunken`. */
 export function GridListSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const variant = React.useContext(FlatContext);
   return (
     <AriaGridListSection data-slot="list-section" aria-label={title}>
       <AriaGridListHeader
         data-slot="list-section-header"
-        className="border-b border-ds-border bg-ds-surface-sunken px-ds-200 py-ds-075 text-body-small font-medium text-ds-text-subtle"
+        className={cn(
+          "border-b border-ds-border py-ds-075 text-body-small font-medium text-ds-text-subtle",
+          variant === "raised" ? "bg-ds-surface-sunken px-ds-200" : variant === "flat-acting" ? "px-ds-100" : "px-0",
+        )}
       >
         {title}
       </AriaGridListHeader>
@@ -115,8 +124,13 @@ export type StackListProps<T = never> = {
   /** Shown when there are no rows: an `EmptyState` or a sentence. */
   emptyState?: React.ReactNode;
   /**
+   * `raised` (default) is a box of its own; `flat` has no box, only the rules between its rows, for a list that stands
+   * right on the page or inside a Card or a Dialog.
+   */
+  variant?: "raised" | "flat";
+  /**
    * The list's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.
-   * The provider's default otherwise.
+   * The provider's default otherwise. A `flat` list has no corners.
    */
   radius?: ComponentRadius;
 };
@@ -140,6 +154,7 @@ export function StackList<T = never>({
   onSelectionChange,
   onAction,
   emptyState,
+  variant = "raised",
   radius: ownRadius,
 }: StackListProps<T>) {
   const radius = useRadius(ownRadius);
@@ -157,7 +172,10 @@ export function StackList<T = never>({
       : renderItem && items
         ? items.map(row)
         : children;
+  const isFlat = variant === "flat";
+  const acts = selectionMode !== "none" || Boolean(onAction);
   return (
+    <FlatContext.Provider value={isFlat ? (acts ? "flat-acting" : "flat") : "raised"}>
     <AriaGridList
       aria-label={label}
       selectionMode={selectionMode}
@@ -168,9 +186,11 @@ export function StackList<T = never>({
       onAction={onAction}
       renderEmptyState={emptyState != null && emptyState !== false ? () => <div className="px-ds-300 py-ds-500 text-center text-body text-ds-text-subtle">{emptyState}</div> : undefined}
       data-slot="list"
-      className={cn("flex flex-col overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised outline-hidden", surfaceRadiusClass(radius))}
+      data-variant={isFlat ? "flat" : undefined}
+      className={cn("flex flex-col outline-hidden", !isFlat && cn("overflow-hidden rounded-ds-large bg-ds-surface-raised shadow-ds-raised", surfaceRadiusClass(radius)))}
     >
       {content}
     </AriaGridList>
+    </FlatContext.Provider>
   );
 }
