@@ -13,4 +13,5 @@ export {
   contentLang,
   formatDateTime,
   regionNames,
+  type LocalWords,
 } from "./intl-locale";

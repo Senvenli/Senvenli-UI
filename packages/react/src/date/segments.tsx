@@ -334,14 +334,14 @@ function Segment({ segment, fixed, hidden, minuteStep, onReport, id, formValue, 
   }
   if (hidden.size && state && index >= 0 && !visibleIndexes(state.segments, hidden).has(index)) return watcher;
   const dateTimeBreak = segment.type === "literal" && state !== null && isDateTimeBreak(state.segments, index);
-  // The app's own words (`registerLocalWords`) in what Intl wrote: the separators, AM and PM, and the value a screen
-  // reader hears ("2 – February"). Without a hook the segment renders exactly as before.
+  // The app's own words (`registerLocalWords`) in what Intl wrote, part by part: the figures, the separators, AM and PM,
+  // and the value a screen reader hears ("2 – February"). A placeholder is not Intl's. Without a hook the segment renders exactly as before.
   const hooked = hasLocalWords();
-  const text = hooked && (segment.type === "literal" || (segment.type === "dayPeriod" && !segment.isPlaceholder)) ? localWords(locale, segment.text) : segment.text;
+  const text = hooked && !segment.isPlaceholder ? localWords(locale, segment.text, segment.type) : segment.text;
   const own = (props: React.ComponentProps<"span">) => {
     const named = targetId !== undefined ? withId(props, targetId) : props;
     const spoken = named["aria-valuetext"];
-    return hooked && spoken && !segment.isPlaceholder ? { ...named, "aria-valuetext": localWords(locale, spoken) } : named;
+    return hooked && spoken && !segment.isPlaceholder ? { ...named, "aria-valuetext": localWords(locale, spoken, segment.type) } : named;
   };
   const element = (
     <DateSegment
