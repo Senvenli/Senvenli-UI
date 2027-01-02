@@ -7,7 +7,14 @@
  */
 
 const aliases = new Map<string, string>();
-let wordsHook: ((tag: string, text: string) => string) | null = null;
+/**
+ * An app's own words for text `Intl` wrote in `tag`. A date or time field hands over its parts one by one and names each
+ * in `part` ("day", "month", "minute", "literal", …), so "02" can lose its zero as a day and keep it as minutes. Every
+ * other text comes whole, without a `part`.
+ */
+export type LocalWords = (tag: string, text: string, part?: Intl.DateTimeFormatPartTypes) => string;
+
+let wordsHook: LocalWords | null = null;
 
 /** Map product locales to the tag handed to `Intl` and React Aria. */
 export function registerLocaleAliases(map: Record<string, string>): void {
@@ -15,7 +22,7 @@ export function registerLocaleAliases(map: Record<string, string>): void {
 }
 
 /** Post-process text `Intl` wrote (currency names, relative times) for locales that need their own words. */
-export function registerLocalWords(hook: ((tag: string, text: string) => string) | null): void {
+export function registerLocalWords(hook: LocalWords | null): void {
   wordsHook = hook;
 }
 
@@ -78,8 +85,9 @@ export function hasLocalWords(): boolean {
 }
 
 /** Text `Intl` wrote in `tag`, after the app's registered word hook (if any). */
-export function localWords(tag: string, text: string): string {
-  return wordsHook ? wordsHook(tag, text) : text;
+export function localWords(tag: string, text: string, part?: Intl.DateTimeFormatPartTypes): string {
+  if (!wordsHook) return text;
+  return part ? wordsHook(tag, text, part) : wordsHook(tag, text);
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();

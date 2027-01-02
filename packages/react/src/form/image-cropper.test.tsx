@@ -154,7 +154,7 @@ describe("ImageCropper", () => {
   it("a small source is never enlarged: the warning says what is saved", async () => {
     size = { width: 1280, height: 720 };
     inLocale(<ImageCropper src="small.jpg" label="Cover photo" minOutputSize={1920} onCrop={vi.fn()} />);
-    await screen.findByText("The image is 1280 px wide; it is saved at 1280 × 720 px without enlarging.");
+    await screen.findByText("The image is 1280 px wide and is saved at 1280 × 720 px without enlarging.");
     cleanup();
     // A large source zoomed in is not "too small": the warning is about the source, not the zoom.
     size = { width: 1600, height: 900 };

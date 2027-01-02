@@ -109,7 +109,7 @@ describe("Sparkline", () => {
   it("is an image named by a text summary of the values, with the last point marked", () => {
     inLocale(<Sparkline data={[31, 42, 48, 37]} width={120} />);
     const image = screen.getByRole("img");
-    expect(image.getAttribute("aria-label")).toBe("First 31, last 37; low 31, high 48");
+    expect(image.getAttribute("aria-label")).toBe("First 31, last 37. Low 31, high 48");
     expect(document.querySelectorAll("[data-slot='sparkline-last']")).toHaveLength(1);
     expect(document.querySelector(".recharts-area-curve")!.getAttribute("stroke-width")).toBe("1.5");
   });
