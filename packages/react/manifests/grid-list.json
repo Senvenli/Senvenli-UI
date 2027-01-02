@@ -191,11 +191,25 @@
         "description": "Shown when there are no rows: an `EmptyState` or a sentence."
       },
       {
+        "name": "variant",
+        "type": "\"raised\" | \"flat\"",
+        "required": false,
+        "origin": "own",
+        "description": "`raised` (default) is a box of its own; `flat` has no box, only the rules between its rows, for a list that stands\nright on the page or inside a Card or a Dialog.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "raised",
+            "flat"
+          ]
+        }
+      },
+      {
         "name": "radius",
         "type": "ComponentRadius",
         "required": false,
         "origin": "own",
-        "description": "The list's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.\nThe provider's default otherwise.",
+        "description": "The list's corners: `none`, `small`, `medium`, `large` (the design) or `full`, which stops at the largest surface corner.\nThe provider's default otherwise. A `flat` list has no corners.",
         "schema": {
           "type": "string",
           "enum": [

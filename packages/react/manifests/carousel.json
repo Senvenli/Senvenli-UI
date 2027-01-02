@@ -250,7 +250,13 @@
     ]
   },
   "tokens": [
+    "ds-background-brand-subtle",
+    "ds-background-danger",
+    "ds-background-information",
+    "ds-background-neutral",
     "ds-background-neutral-bold",
+    "ds-background-success",
+    "ds-background-warning",
     "ds-blanket",
     "ds-border-focused",
     "ds-border-selected",

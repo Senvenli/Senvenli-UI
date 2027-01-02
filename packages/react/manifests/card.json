@@ -351,6 +351,12 @@
     ]
   },
   "tokens": [
+    "ds-background-brand-subtle",
+    "ds-background-danger",
+    "ds-background-information",
+    "ds-background-neutral",
+    "ds-background-success",
+    "ds-background-warning",
     "ds-border",
     "ds-border-focused",
     "ds-border-selected",
@@ -362,7 +368,9 @@
     "ds-icon-subtle",
     "ds-icon-success",
     "ds-icon-warning",
+    "ds-radius-full",
     "ds-radius-large",
+    "ds-radius-medium",
     "ds-shadow-overlay",
     "ds-shadow-raised",
     "ds-size-icon",
