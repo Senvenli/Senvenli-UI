@@ -304,7 +304,7 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
         "origin": "own",
-        "description": "Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value\nlines), and a \"Sort\" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.",
+        "description": "Below this viewport breakpoint the rows become cards (row header as title, other shown columns as label–value\nlines, or where their `cardPlace` puts them), and a \"Sort\" menu in the toolbar takes the place of the sortable headers; search, filters, selection, bulk actions and paging stay. Not for virtualized lists.",
         "schema": {
           "type": "string",
           "enum": [

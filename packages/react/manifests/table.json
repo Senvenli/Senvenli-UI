@@ -112,6 +112,15 @@
               "isActions": {
                 "type": "boolean"
               },
+              "cardPlace": {
+                "type": "string",
+                "enum": [
+                  "end",
+                  "text",
+                  "status",
+                  "meta"
+                ]
+              },
               "hideBelow": {
                 "type": "string",
                 "enum": [
@@ -211,6 +220,15 @@
               },
               "isActions": {
                 "type": "boolean"
+              },
+              "cardPlace": {
+                "type": "string",
+                "enum": [
+                  "end",
+                  "text",
+                  "status",
+                  "meta"
+                ]
               },
               "hideBelow": {
                 "type": "string",
@@ -353,7 +371,7 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
         "origin": "own",
-        "description": "Below this breakpoint (`sm` 640px, `md` 768px, `lg` 1024px of the viewport) the rows become cards in a list:\nthe row header is each card's title, every other column a label–value line. Selection and `onRowAction` work\nthe same; the header's sorting is not there, so the cards keep the order the rows have (DataTable offers a \"Sort\" menu then).",
+        "description": "Below this breakpoint (`sm` 640px, `md` 768px, `lg` 1024px of the viewport) the rows become cards in a list:\nthe row header is each card's title, every other column a label–value line, or where its `cardPlace` puts it. Selection and `onRowAction` work\nthe same; the header's sorting is not there, so the cards keep the order the rows have (DataTable offers a \"Sort\" menu then).",
         "schema": {
           "type": "string",
           "enum": [
