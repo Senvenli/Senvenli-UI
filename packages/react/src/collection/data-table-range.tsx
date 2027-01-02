@@ -7,7 +7,7 @@ import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 import { Button } from "../action/button";
 import { ValueFrame } from "../action/value-frame";
 import { DatePicker } from "../date/public";
-import { clearLabel, intlLocale, rangeEndLabel, rangePresetsLabel, rangeStartLabel, tableFilterAllLabel } from "../i18n";
+import { clearLabel, formatDateTime, rangeEndLabel, rangePresetsLabel, rangeStartLabel, tableFilterAllLabel } from "../i18n";
 import { Field } from "../form/field";
 import { Popover } from "../overlay/floating";
 
@@ -91,12 +91,13 @@ function summary(range: DataTableDateRange, granularity: "day" | "hour", locale:
   const format = (text: string) => {
     const value = toValue(text, text.length >= 16 ? "hour" : "day")!;
     const date = new Date(value.year, value.month - 1, value.day, "hour" in value ? value.hour : 0, "minute" in value ? value.minute : 0);
-    return new Intl.DateTimeFormat(intlLocale(locale), {
+    // The package's own formatter, so the app's words (`registerLocalWords`) reach the filter too.
+    return formatDateTime(locale, {
       day: "numeric",
       month: "short",
       ...(value.year !== thisYear ? { year: "numeric" } : {}),
       ...(granularity === "hour" && text.length >= 16 ? { hour: "2-digit", minute: "2-digit" } : {}),
-    }).format(date);
+    }, date);
   };
   const start = range.start ? format(range.start) : "";
   const end = range.end ? format(range.end) : "";

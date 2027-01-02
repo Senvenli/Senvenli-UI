@@ -607,7 +607,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   // Cards have no headers to sort by: the toolbar offers the sortable columns instead.
   const wide = useWideEnough(Boolean(collapseBelow));
   const isCards = Boolean(collapseBelow) && !virtual && !wide.split(" ").includes(collapseBelow!);
-  const sortable = isCards ? shownColumns.filter((column) => column.isSortable && !column.isActions) : [];
+  // Nothing to sort in an empty list. The first load has no rows either, but its rows are on the way.
+  const isFirstLoad = isLoading && (isServer ? !server.result : true);
+  const canSort = pageRows.length > 0 || isFirstLoad;
+  const sortable = isCards && canSort ? shownColumns.filter((column) => column.isSortable && !column.isActions) : [];
   const hasTools = sortable.length > 0 || showSearch || filters.length > 0 || hasContent(toolbarStart) || hasContent(toolbarEnd) || hideable.length > 0;
 
   return (

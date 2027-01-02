@@ -199,7 +199,7 @@ export function SortMenu({ columns, sort, onChange }: {
       }}
       items={choices.map(({ id, label, icon }) => ({ id, label, icon }))}
       trigger={
-        <Button size="small" variant="subtle" iconBefore={current ? SORT_ICON[sort.direction] : undefined} data-slot="data-table-sort">
+        <Button size="small" iconBefore={current ? SORT_ICON[sort.direction] : "arrow-up-down"} data-slot="data-table-sort">
           {tableSortLabel(locale, current?.header)}
         </Button>
       }
