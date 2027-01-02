@@ -135,7 +135,7 @@ const TILE_GROUND: Record<IconColor, string> = {
   inherit: "bg-ds-background-neutral",
   default: "bg-ds-background-neutral",
   subtle: "bg-ds-background-neutral",
-  brand: "bg-ds-background-brand",
+  brand: "bg-ds-background-brand-subtle",
   danger: "bg-ds-background-danger",
   warning: "bg-ds-background-warning",
   success: "bg-ds-background-success",
