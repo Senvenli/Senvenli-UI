@@ -96,6 +96,20 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "live",
+        "type": "\"assertive\" | \"polite\"",
+        "required": false,
+        "origin": "own",
+        "description": "Reads the text aloud when it changes: `polite` waits for a pause (\"3 results\", \"Saved\"), `assertive` interrupts, for\nan error that cannot wait. Keep it on the page from the start and change only its text; empty, it is silent.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "assertive",
+            "polite"
+          ]
+        }
       }
     ]
   },

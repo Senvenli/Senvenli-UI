@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.21 (2027-01-02)
+
+Changes you will see without changing your code:
+
+- `@senvenli/react` DataTable on a phone: the "Sort" button looks like a button and has an icon. It is not shown over an
+  empty list.
+- `@senvenli/react` Four English texts are shorter sentences without a semicolon: the Sparkline summary, two DataTable
+  loading errors and the ImageCropper's size warning. If a test of yours quotes one of them, change it there.
+
+New:
+
+- `@senvenli/react` Table and DataTable: `cardPlace` on a column puts its value in a place of its own when the rows become
+  cards. `"end"` stands beside the name, `"status"` and `"meta"` share the line under it, `"text"` takes a full line. A
+  long name wraps on such a card. Columns without it keep their label and value.
+- `@senvenli/react` DescriptionList: `align="end"` puts the values against the far edge, and `isTotal` on an item sets the
+  sum apart.
+- `@senvenli/react` Icon: `tile="square"` or `"circle"` gives it a tinted ground.
+- `@senvenli/react` VisuallyHidden: `live="polite"` or `"assertive"` reads a change aloud.
+- `@senvenli/react` Text: `maxLines`, from 2 to 5.
+- `@senvenli/react` GridList rows: `variant="flat"` leaves only the rules between the rows.
+
+If you use `registerLocalWords`: your function now also gets the calendar's weekday headings, the dates of a DataTable
+range filter and the parts of a date field. For those parts it gets the type as a third argument (`"day"`, `"month"`,
+`"minute"`, `"literal"`), so "02" can lose its zero as a day and keep it as minutes. The type is exported as `LocalWords`.
+
+- `@senvenli/tokens`, `@senvenli/cli`, `@senvenli/mcp`: no change of their own; released at the same version.
+
 ## 0.4.20 (2027-01-01)
 
 Changes you will see without changing your code:

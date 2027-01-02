@@ -227,9 +227,11 @@
   },
   "tokens": [
     "ds-background-brand-subtle",
+    "ds-background-danger",
     "ds-background-information",
     "ds-background-neutral",
     "ds-background-success",
+    "ds-background-warning",
     "ds-icon",
     "ds-icon-brand",
     "ds-icon-danger",

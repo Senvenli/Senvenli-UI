@@ -166,7 +166,12 @@
     ]
   },
   "tokens": [
+    "ds-background-brand-subtle",
+    "ds-background-danger",
+    "ds-background-information",
     "ds-background-neutral",
+    "ds-background-success",
+    "ds-background-warning",
     "ds-icon",
     "ds-icon-brand",
     "ds-icon-danger",
@@ -174,6 +179,7 @@
     "ds-icon-subtle",
     "ds-icon-success",
     "ds-icon-warning",
+    "ds-radius-full",
     "ds-radius-medium",
     "ds-size-icon",
     "ds-size-icon-large",

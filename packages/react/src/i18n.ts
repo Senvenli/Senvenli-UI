@@ -501,7 +501,7 @@ const CHART_CATEGORY: Strings = {
   en: "Category",
 };
 const SPARKLINE_SUMMARY: Strings = {
-  en: "First {first}, last {last}; low {min}, high {max}",
+  en: "First {first}, last {last}. Low {min}, high {max}",
 };
 const GAUGE_TARGET: Strings = {
   en: "Target {target}",
@@ -610,13 +610,13 @@ const TABLE_LOAD_FAILED: Strings = {
   en: "The list could not be loaded",
 };
 const TABLE_LOAD_FAILED_HINT: Strings = {
-  en: "Check your connection and try again; your search and filters are kept.",
+  en: "Check your connection and try again. Your search and filters are kept.",
 };
 const TABLE_REFRESH_FAILED: Strings = {
   en: "The list could not be refreshed",
 };
 const TABLE_REFRESH_FAILED_HINT: Strings = {
-  en: "These are the last results that loaded. Try again; your search and filters are kept.",
+  en: "These are the last results that loaded. Try again. Your search and filters are kept.",
 };
 const ABOUT: Strings = {
   en: "About",
@@ -688,7 +688,7 @@ const CROP_KEEPS_ALPHA: Strings = {
   en: "transparent area kept",
 };
 const CROP_SMALL: Strings = {
-  en: "The image is {width} px wide; it is saved at {size} without enlarging.",
+  en: "The image is {width} px wide and is saved at {size} without enlarging.",
 };
 /** A crop over the surface's byte limit even at the lowest quality allowed; {size} is formatted by the caller. */
 const CROP_TOO_LARGE: Strings = {

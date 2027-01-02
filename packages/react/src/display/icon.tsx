@@ -81,6 +81,12 @@ export type IconProps = {
    * a "swipe left" hint).
    */
   isDirectional?: boolean;
+  /**
+   * Stands the icon on a tinted ground in its `color`: a `square` with the theme's corners, or a `circle`. For the start
+   * of a row, a card or a step. The ground is 32, 40 or 48px by `size`, and the icon in it 16, 20 or 24px; `inherit`,
+   * `default` and `subtle` give a neutral ground. Not for a button: that is an icon-only Button.
+   */
+  tile?: "square" | "circle";
 };
 
 /**
@@ -105,7 +111,7 @@ export const MIRROR_IN_RTL = "rtl:-scale-x-100 [&:dir(ltr)]:scale-x-100";
 /** The DS-internal form: also takes classes and a stroke (12px marks use 3). Not exported from the package. */
 export function IconGlyph({
   name, size = "medium", color = "inherit", label, isDirectional, className, strokeWidth = 2, ...data
-}: IconProps & { className?: string; strokeWidth?: number; "data-slot"?: string }) {
+}: Omit<IconProps, "tile"> & { className?: string; strokeWidth?: number; "data-slot"?: string }) {
   const Component = resolveIcon(name);
   const a11y = label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true as const };
   const mirrored = isDirectional ?? DIRECTIONAL_ICONS.has(name);
@@ -123,12 +129,34 @@ export function IconGlyph({
   return <Component {...a11y} data-slot={slot} data-icon={name} strokeWidth={strokeWidth} className={classes} />;
 }
 
+const TILE_SIZE: Record<IconSize, string> = { small: "size-8", medium: "size-10", large: "size-12" };
+const TILE_ICON: Record<IconSize, string> = { small: "size-4", medium: "size-5", large: "size-6" };
+const TILE_GROUND: Record<IconColor, string> = {
+  inherit: "bg-ds-background-neutral",
+  default: "bg-ds-background-neutral",
+  subtle: "bg-ds-background-neutral",
+  brand: "bg-ds-background-brand-subtle",
+  danger: "bg-ds-background-danger",
+  warning: "bg-ds-background-warning",
+  success: "bg-ds-background-success",
+  information: "bg-ds-background-information",
+};
+
 /**
  * A Lucide icon by name. Apps never import `lucide-react` themselves; size,
  * colour and the accessible label live here.
  */
-export function Icon(props: IconProps) {
-  return <IconGlyph {...props} />;
+export function Icon({ tile, ...props }: IconProps) {
+  if (!tile) return <IconGlyph {...props} />;
+  const { size = "medium", color = "inherit" } = props;
+  return (
+    <span
+      data-slot="icon-tile"
+      className={cn("inline-grid shrink-0 place-items-center", TILE_SIZE[size], TILE_GROUND[color], tile === "circle" ? "rounded-ds-full" : "rounded-ds-medium")}
+    >
+      <IconGlyph {...props} className={TILE_ICON[size]} />
+    </span>
+  );
 }
 
 /** Marks `<Icon>` elements, so fields can tell an icon from a text addon (`prefix={<Icon name="search" />}`). */

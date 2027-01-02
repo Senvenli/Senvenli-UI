@@ -84,11 +84,18 @@ export type TextProps = {
   isNumeric?: boolean;
   /** One line, cut with an ellipsis where its container ends (a table cell, a card title). */
   truncate?: boolean;
+  /**
+   * At most this many lines, the last one cut with an ellipsis (a description in a list). Screen readers still read all
+   * of it. Use it only where the whole text is a press away; it takes the place of `truncate`.
+   */
+  maxLines?: 2 | 3 | 4 | 5;
   children: React.ReactNode;
 };
 
+const MAX_LINES = { 2: "line-clamp-2", 3: "line-clamp-3", 4: "line-clamp-4", 5: "line-clamp-5" } as const;
+
 /** One run of app text on the type scale. Legal text keeps `body`; never smaller. */
-export function Text({ size: sizeProp, tone = "default", weight = "regular", elementType = "span", isNumeric, truncate, children }: TextProps) {
+export function Text({ size: sizeProp, tone = "default", weight = "regular", elementType = "span", isNumeric, truncate, maxLines, children }: TextProps) {
   const Element = elementType;
   const size = sizeProp ?? "body";
   const inHeading = React.useContext(InHeadingContext);
@@ -110,7 +117,7 @@ export function Text({ size: sizeProp, tone = "default", weight = "regular", ele
         weight === "medium" && "font-medium",
         elementType === "p" && "m-0 max-w-[70ch]",
         isNumeric && "tabular-nums",
-        truncate && "block max-w-full truncate",
+        maxLines ? cn(MAX_LINES[maxLines], "max-w-full break-words") : truncate && "block max-w-full truncate",
       )}
     >
       {children}

@@ -34,11 +34,88 @@ export type TableCardsProps<T> = {
 
 const valueOf = <T,>(row: T, column: TableColumn<T>) => (column.render ? column.render(row) : ((row as Record<string, unknown>)[column.key] as React.ReactNode));
 const stopPress = (event: React.SyntheticEvent) => event.stopPropagation();
+const isEmpty = (value: unknown) => value == null || value === "" || typeof value === "boolean";
 const isText = (value: unknown): value is string | number => typeof value === "string" || typeof value === "number";
+
+type Placed<T> = { row: T; columns: readonly TableColumn<T>[] };
+
+/** The columns of one place that have something to show for this row. */
+const placed = <T,>({ row, columns }: Placed<T>, place: NonNullable<TableColumn<T>["cardPlace"]>) =>
+  columns
+    .filter((column) => column.cardPlace === place)
+    .map((column) => ({ column, value: valueOf(row, column), description: column.description?.(row) }))
+    .filter(({ value, description }) => !isEmpty(value) || !isEmpty(description));
+
+/** The column's name, which the card does not show, for screen readers. */
+const HiddenLabel = ({ children }: { children: string }) => <span className="sr-only">{children}: </span>;
+const plain = (value: React.ReactNode) => (isText(value) ? <bdi>{value}</bdi> : value);
+
+/** `cardPlace="end"`: beside the title, never cut. */
+function CardEnd<T>(props: Placed<T>) {
+  const items = placed(props, "end");
+  if (items.length === 0) return null;
+  return (
+    <span data-slot="table-card-end" className="flex shrink-0 flex-col items-end text-end tabular-nums">
+      {items.map(({ column, value, description }) => (
+        <span key={column.key} className="flex flex-col items-end">
+          <span className="font-medium whitespace-nowrap">
+            <HiddenLabel>{column.header}</HiddenLabel>
+            {plain(value)}
+          </span>
+          {!isEmpty(description) && <span className="text-body-small text-ds-text-subtle">{plain(description)}</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** `status` and `meta` share a line, which wraps rather than cuts; each `text` column has a line of its own. */
+function CardLines<T>(props: Placed<T>) {
+  const status = placed(props, "status");
+  const meta = [...status.map((item) => ({ ...item, value: null })), ...placed(props, "meta")].flatMap(({ column, value, description }) => [
+    ...(isEmpty(value) ? [] : [{ key: column.key, label: column.header, value }]),
+    ...(isEmpty(description) ? [] : [{ key: `${column.key}-description`, label: null, value: description }]),
+  ]);
+  const badges = status.filter(({ value }) => !isEmpty(value));
+  const text = placed(props, "text");
+  return (
+    <>
+      {(badges.length > 0 || meta.length > 0) && (
+        <span data-slot="table-card-meta" className="flex min-w-0 flex-wrap items-center gap-x-ds-100 gap-y-ds-050 text-body-small text-ds-text-subtle">
+          {badges.map(({ column, value }) => (
+            <span key={column.key} data-slot="table-card-status" className="inline-flex max-w-full items-center">
+              <HiddenLabel>{column.header}</HiddenLabel>
+              {plain(value)}
+            </span>
+          ))}
+          {meta.length > 0 && (
+            <span className="min-w-0 break-words">
+              {meta.map(({ key, label, value }, index) => (
+                <React.Fragment key={key}>
+                  {index > 0 && " · "}
+                  {label && <HiddenLabel>{label}</HiddenLabel>}
+                  {plain(value)}
+                </React.Fragment>
+              ))}
+            </span>
+          )}
+        </span>
+      )}
+      {text.map(({ column, value, description }) => (
+        <span key={column.key} data-slot="table-card-text" className="min-w-0 text-body-small break-words">
+          <HiddenLabel>{column.header}</HiddenLabel>
+          {plain(value)}
+          {!isEmpty(description) && <span className="block text-ds-text-subtle">{plain(description)}</span>}
+        </span>
+      ))}
+    </>
+  );
+}
 
 /**
  * @internal A Table below its `collapseBelow` breakpoint: one card per row in a GridList. The row header is
- * the card's title (with its description); every other column is a label–value line. Selection and
+ * the card's title (with its description); every other column is a label–value line, or stands where its
+ * `cardPlace` puts it. Selection and
  * `onRowAction` behave as in the table; sorting stays with the app (the cards keep the current order).
  */
 export function TableCards<T>({
@@ -58,7 +135,9 @@ export function TableCards<T>({
   const header = columns.find((column) => column.key === rowHeaderKey) ?? columns[0];
   // Actions sit at the card's top end, beside the title; every other column is a label–value line.
   const actions = columns.filter((column) => column !== header && column.isActions);
-  const rest = columns.filter((column) => column !== header && !column.isActions);
+  const others = columns.filter((column) => column !== header && !column.isActions);
+  const rest = others.filter((column) => !column.cardPlace);
+  const isPlaced = rest.length < others.length;
   return (
     <AriaGridList
       aria-label={label}
@@ -112,15 +191,26 @@ export function TableCards<T>({
                   ) : (
                     <>
                       <span className="flex min-w-0 flex-col">
-                        <span data-slot="table-card-title" className="truncate font-medium">
-                          {isText(title) ? <bdi>{title}</bdi> : title}
-                        </span>
+                        {isPlaced ? (
+                          <span className="flex min-w-0 items-start justify-between gap-ds-100">
+                            {/* A short card has room for a long name: it wraps and is never cut. */}
+                            <span data-slot="table-card-title" className="min-w-0 font-medium break-words">
+                              {isText(title) ? <bdi>{title}</bdi> : title}
+                            </span>
+                            <CardEnd row={item.row} columns={others} />
+                          </span>
+                        ) : (
+                          <span data-slot="table-card-title" className="truncate font-medium">
+                            {isText(title) ? <bdi>{title}</bdi> : title}
+                          </span>
+                        )}
                         {header?.description && (
                           <span data-slot="table-card-description" className="truncate text-body-small text-ds-text-subtle">
                             {header.description(item.row)}
                           </span>
                         )}
                       </span>
+                      {isPlaced && <CardLines row={item.row} columns={others} />}
                       {rest.length > 0 && (
                         <dl data-slot="table-card-fields" className="m-0 grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-ds-200 gap-y-ds-050 text-body-small">
                           {rest.map((column) => {

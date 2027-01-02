@@ -172,10 +172,30 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "tile",
+        "type": "\"circle\" | \"square\"",
+        "required": false,
+        "origin": "own",
+        "description": "Stands the icon on a tinted ground in its `color`: a `square` with the theme's corners, or a `circle`. For the start\nof a row, a card or a step. The ground is 32, 40 or 48px by `size`, and the icon in it 16, 20 or 24px; `inherit`,\n`default` and `subtle` give a neutral ground. Not for a button: that is an icon-only Button.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "square"
+          ]
+        }
       }
     ]
   },
   "tokens": [
+    "ds-background-brand-subtle",
+    "ds-background-danger",
+    "ds-background-information",
+    "ds-background-neutral",
+    "ds-background-success",
+    "ds-background-warning",
     "ds-icon",
     "ds-icon-brand",
     "ds-icon-danger",
@@ -183,6 +203,8 @@
     "ds-icon-subtle",
     "ds-icon-success",
     "ds-icon-warning",
+    "ds-radius-full",
+    "ds-radius-medium",
     "ds-size-icon",
     "ds-size-icon-large",
     "ds-size-icon-small"

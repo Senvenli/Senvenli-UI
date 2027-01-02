@@ -10,4 +10,5 @@ export default [
   { id: "photo-manager", title: "A photo manager", description: "Drop files on the grid or the drop zone, watch them upload, reorder, crop, and make one the cover (always the first photo)." },
   { id: "documents", title: "Tiles that open", description: "An icon as the media, and a press or Enter that opens the tile." },
   { id: "radius", title: "Radius", description: "`radius` on every tile (and on a stack list's frame); `full` stops at the largest surface corner." },
+  { id: "flat", title: "Rows without a box", description: "`variant=\"flat\"` drops the box, for a list right on the page or inside a card." },
 ] satisfies ExampleMeta[];
