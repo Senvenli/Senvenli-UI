@@ -51,6 +51,11 @@ describe("Table cardPlace", () => {
     expect([...card.querySelectorAll("dt")].map((dt) => dt.textContent)).toEqual(["City"]);
   });
 
+  it("wraps a long name instead of cutting it", () => {
+    show(<Table aria-label="Orders" columns={COLUMNS} rows={ROWS} collapseBelow="md" />);
+    expect(slot(cards()[0]!, "title")!.className).not.toMatch(/truncate|line-clamp/);
+  });
+
   it("leaves no dot, badge or line behind for an empty value", () => {
     show(<Table aria-label="Orders" columns={COLUMNS} rows={ROWS} collapseBelow="md" />);
     const card = cards()[1]!;

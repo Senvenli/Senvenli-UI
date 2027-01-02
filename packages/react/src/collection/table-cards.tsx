@@ -193,8 +193,8 @@ export function TableCards<T>({
                       <span className="flex min-w-0 flex-col">
                         {isPlaced ? (
                           <span className="flex min-w-0 items-start justify-between gap-ds-100">
-                            {/* A short card has room for a long name: two lines before it is cut. */}
-                            <span data-slot="table-card-title" className="line-clamp-2 min-w-0 font-medium break-words">
+                            {/* A short card has room for a long name: it wraps and is never cut. */}
+                            <span data-slot="table-card-title" className="min-w-0 font-medium break-words">
                               {isText(title) ? <bdi>{title}</bdi> : title}
                             </span>
                             <CardEnd row={item.row} columns={others} />
