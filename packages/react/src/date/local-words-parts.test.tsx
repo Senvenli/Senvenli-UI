@@ -31,7 +31,7 @@ describe("the app's words in the calendar's headings and a date field's parts", 
 
   it("writes the separators, the day period and the spoken month", () => {
     registerLocalWords(appWords);
-    const root = show(<DatePicker label="Start" granularity="minute" defaultValue={new CalendarDateTime(2027, 2, 12, 14, 5)} />);
+    const root = show(<DatePicker label="Start" granularity="hour" defaultValue={new CalendarDateTime(2027, 2, 12, 14, 5)} />);
     expect(textOf(root)).toContain("2.12.2027");
     expect(textOf(root)).toContain("m.d.");
     expect(screen.getAllByRole("spinbutton")[0]!.getAttribute("aria-valuetext")).toContain("shkurt");
