@@ -86,7 +86,8 @@ export function hasLocalWords(): boolean {
 
 /** Text `Intl` wrote in `tag`, after the app's registered word hook (if any). */
 export function localWords(tag: string, text: string, part?: Intl.DateTimeFormatPartTypes): string {
-  return wordsHook ? wordsHook(tag, text, part) : text;
+  if (!wordsHook) return text;
+  return part ? wordsHook(tag, text, part) : wordsHook(tag, text);
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
