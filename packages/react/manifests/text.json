@@ -199,6 +199,21 @@
         }
       },
       {
+        "name": "maxLines",
+        "type": "4 | 2 | 3 | 5",
+        "required": false,
+        "origin": "own",
+        "description": "At most this many lines, the last one cut with an ellipsis (a description in a list). Screen readers still read all\nof it. Use it only where the whole text is a press away; it takes the place of `truncate`.",
+        "schema": {
+          "enum": [
+            4,
+            2,
+            3,
+            5
+          ]
+        }
+      },
+      {
         "name": "children",
         "type": "React.ReactNode",
         "required": true,

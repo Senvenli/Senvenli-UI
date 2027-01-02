@@ -73,6 +73,9 @@
               },
               "copyValue": {
                 "type": "string"
+              },
+              "isTotal": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -132,6 +135,9 @@
               },
               "copyValue": {
                 "type": "string"
+              },
+              "isTotal": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -168,11 +174,27 @@
             3
           ]
         }
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "origin": "own",
+        "default": "\"start\"",
+        "description": "Where the values of `rows` stand: `start` (default) in their own column, or `end` against the far edge, for prices and\nother figures that are compared. With `end` label and value stay on one line in a narrow container too.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
       }
     ]
   },
   "tokens": [
     "ds-border",
+    "ds-border-bold",
     "ds-space-025",
     "ds-space-100",
     "ds-space-200",
