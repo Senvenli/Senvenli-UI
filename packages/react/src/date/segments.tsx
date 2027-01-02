@@ -16,6 +16,7 @@ import { CalendarDate, GregorianCalendar, toCalendar, type Calendar } from "@int
 import { cn } from "../utils";
 import { FormSubmittedContext } from "../form/validation";
 import { dateIncompleteLabel, monthHasDaysLabel, type DatePartName } from "../i18n";
+import { hasLocalWords, localWords } from "../intl-locale";
 
 /**
  * One segment: the active one fills with the brand colour; an empty one shows its placeholder ("GG",
@@ -310,6 +311,7 @@ function Segment({ segment, fixed, hidden, minuteStep, onReport, id, formValue, 
   slot?: "start" | "end";
 }) {
   const state = useFieldState();
+  const { locale } = useLocale();
   const index = state ? state.segments.indexOf(segment) : -1;
   // Only with an `id`, so a field without one renders exactly as before.
   const targetId = id !== undefined && state && index >= 0 && index === firstTypedIndex(state.segments, hidden) ? id : undefined;
@@ -332,15 +334,24 @@ function Segment({ segment, fixed, hidden, minuteStep, onReport, id, formValue, 
   }
   if (hidden.size && state && index >= 0 && !visibleIndexes(state.segments, hidden).has(index)) return watcher;
   const dateTimeBreak = segment.type === "literal" && state !== null && isDateTimeBreak(state.segments, index);
+  // The app's own words (`registerLocalWords`) in what Intl wrote: the separators, AM and PM, and the value a screen
+  // reader hears ("2 – February"). Without a hook the segment renders exactly as before.
+  const hooked = hasLocalWords();
+  const text = hooked && (segment.type === "literal" || (segment.type === "dayPeriod" && !segment.isPlaceholder)) ? localWords(locale, segment.text) : segment.text;
+  const own = (props: React.ComponentProps<"span">) => {
+    const named = targetId !== undefined ? withId(props, targetId) : props;
+    const spoken = named["aria-valuetext"];
+    return hooked && spoken && !segment.isPlaceholder ? { ...named, "aria-valuetext": localWords(locale, spoken) } : named;
+  };
   const element = (
     <DateSegment
       // The id is set on the element itself: React Aria's prop merge would swap it for its own on the server.
-      {...(targetId !== undefined ? { render: (props: React.ComponentProps<"span">) => <span {...withId(props, targetId)} /> } : null)}
+      {...(targetId !== undefined || hooked ? { render: (props: React.ComponentProps<"span">) => <span {...own(props)} /> } : null)}
       segment={segment}
       data-slot="date-segment"
       className={segment.type !== "literal" ? SEGMENT : dateTimeBreak ? LITERAL_BREAK : LITERAL}
     >
-      {dateTimeBreak ? breakAtLastSpace(segment.text) : undefined}
+      {dateTimeBreak ? breakAtLastSpace(text) : text !== segment.text ? text : undefined}
     </DateSegment>
   );
   const shown = segment.type === "minute" && minuteStep && minuteStep > 1 ? (

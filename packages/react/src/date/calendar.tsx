@@ -302,7 +302,7 @@ function CalendarBody({
               <CalendarGridHeader>
                 {(day) => (
                   <CalendarHeaderCell data-slot="calendar-weekday" className="h-6 text-body-small font-normal text-ds-text-subtlest">
-                    {day}
+                    {localWords(locale, day)}
                   </CalendarHeaderCell>
                 )}
               </CalendarGridHeader>
@@ -480,7 +480,7 @@ function RangeCalendarBody({
               <CalendarGridHeader>
                 {(day) => (
                   <CalendarHeaderCell data-slot="calendar-weekday" className="h-6 text-body-small font-normal text-ds-text-subtlest">
-                    {day}
+                    {localWords(locale, day)}
                   </CalendarHeaderCell>
                 )}
               </CalendarGridHeader>
